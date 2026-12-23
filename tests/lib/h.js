@@ -70,7 +70,7 @@ async function device(browser, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1024, height: 1366 }, timezoneId: o.tz || 'Europe/Paris' });
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push(String(e)));
-  page.on('console', m => { if (m.type() == 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push('console:' + m.text()) });
+  page.on('console', m => { if (m.type() == 'error' && !/Failed to load resource|net::ERR|Fetch API cannot load file:.*v=build/.test(m.text())) errs.push('console:' + m.text()) });
   await page.addInitScript(({ seed, cfg, dev, off }) => {
     const R = Date; if (window.__off == null) window.__off = off || 0;
     class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + window.__off) } static now() { return R.now() + window.__off } }

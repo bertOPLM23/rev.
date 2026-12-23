@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://yjhkaecnjyyhhbjjospa.supabase.co" crossorigin>
 <style>
 :root{--bg:#f7f3ea;--card:#fffdf8;--ink:#15201b;--mut:#4f5d56;--line:#e3ddcf;--pri:#173d32;--onp:#f7f3ea;--acc:#173d32;--acc2:#2b5f7a;--ok:#1f5c47;--ko:#a83a2f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1915;--card:#15241e;--ink:#eef0e8;--mut:#a3b0a8;--line:#23362e;--pri:#e9efe6;--onp:#0f2a22;--acc:#a9dcc0;--acc2:#7fb3cc;--ok:#7fd6a4;--ko:#f09a8f;color-scheme:dark}}
@@ -164,7 +165,7 @@ textarea.ext{min-height:72px;font-size:16px}
 .row[aria-checked="true"] .swt::after{transform:translateX(20px)}
 .opt .ot{flex:1}
 .opt.hit{border-color:color-mix(in srgb,var(--ok) 60%,var(--line));background:color-mix(in srgb,var(--ok) 9%,var(--card))}
-.opt.dim{opacity:.5}
+.opt.dim{opacity:.68}
 .opt.miss{border:1.5px dashed var(--ok)}
 .mkr{flex:none;margin-left:auto;color:var(--ok);font-weight:700}
 .tg2{flex:none;margin-left:auto;align-self:center;font-size:12px;font-weight:600;color:var(--ko);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--ko) 12%,var(--card))}
@@ -1564,7 +1565,30 @@ html[data-nx="1"][data-desk="1"][data-theme="dark"] #app .dock.nxd .b.ok{backgro
  html[data-nx="1"] #app :is(.tb .tgs,.tb .bk,.tb>.sbt,.dock.nxd .b.nxad:not(.ok)){background:var(--g-sol);-webkit-backdrop-filter:none;backdrop-filter:none}
  html[data-nx="1"] #app .dock.nxd .b.ok{background:color-mix(in srgb,var(--acc) 85%,#000);-webkit-backdrop-filter:none;backdrop-filter:none}
  html[data-nx="1"][data-theme="dark"] #app .dock.nxd .b.ok{background:var(--acc)}}
-</style></head>
+</style>
+<style id="hig-fix">
+/* ===== 15/11/2026 — conformité HIG : zones de contact (cible 44 px, minimum 28), contraste, libellés ===== */
+html[data-nx="1"] #app .nxsq{position:relative}
+html[data-nx="1"] #app .nxsq::after{content:"";position:absolute;inset:-8px}
+html[data-nx="1"] #app .nxsq.nxkq::after{inset:-11px}
+html[data-nx="1"] .nxtg .nxths{position:relative}
+html[data-nx="1"] .nxtg .nxths::after{content:"";position:absolute;inset:-3px -1px}
+.cbtn{position:relative}
+.cbtn .hgx{position:absolute;inset:-5px}
+html:not([data-desk="1"]) #app .seg button{min-height:44px}
+.ts button{min-height:44px;padding:8px 6px}
+#app .hgl{display:block;margin:14px 2px 6px;font-size:13px;font-weight:600;color:var(--mut)}
+#app .hgl+input,#app .hgl+textarea{margin-top:0}
+#app .hm{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+@media (max-width:359px){html[data-nx="1"] #app .tb .nxtg .tg{width:44px;min-width:44px}}
+/* ===== 16/11/2026 — suite de l'audit : zones de contact de l'édition et de la recherche ===== */
+#app .erh{min-height:44px}
+html[data-nx="1"] #app .nxsqx{position:relative}
+html[data-nx="1"] #app .nxsqx::after{content:"";position:absolute;inset:-8px}
+html[data-nx="1"] #app .nxsfb{position:relative}
+html[data-nx="1"] #app .nxsfb::after{content:"";position:absolute;inset:-4px -6px}
+</style>
+</head>
 <body><div id="mesh" aria-hidden="true"><i></i></div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lg-dock" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB" filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse"><feImage id="lg-map" x="0" y="0" width="100" height="60" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="28" xChannelSelector="R" yChannelSelector="B"/></filter></svg><main><div id="app"></div></main><input type="file" id="fi" accept="image/*" hidden><input type="file" id="fb" accept="application/json,.json" hidden>
 <script>
 const D=[
@@ -1825,7 +1849,7 @@ function pvHTML(){if(!PV)return"";
    +'<div class="pvs"></div><div class="pvh">Filtrer</div>'+[["all","Tous"],["f","Dossiers"],["fc","Flashcards"],["qcm","QCM"]].concat(cfg.srs?[["due","À réviser"]]:[]).map(([v,l])=>row("ft",v,l,ft==v)).join("")
    +row("flt","",fo?"Masquer la recherche par nom":"Rechercher par nom…",false,"search")
    +(act?'<div class="pvs"></div>'+row("rsf","","Réinitialiser tri et filtre",false,"reset"):"")}
- return '<div class="pvx" data-a="pvc"></div><div class="pvm" role="menu" aria-label="'+(PV=="more"?"Affichage, tri et réglages":PV=="view"?"Affichage":"Trier et filtrer")+'"><div class="pvsc" tabindex="-1">'+m+'</div></div>'}
+ return '<div class="pvx" data-a="pvc"></div><div class="pvm"><div class="pvsc" tabindex="-1" role="menu" aria-label="'+(PV=="more"?"Affichage, tri et réglages":PV=="view"?"Affichage":"Trier et filtrer")+'">'+m+'</div></div>'}
 // hauteur du menu = place disponible sous le bouton ; estompage en haut/en bas quand il y a de la suite
 function pvEdges(el){if(!el)return;const up=el.scrollTop>2,dn=el.scrollTop+el.clientHeight<el.scrollHeight-2;el.classList.toggle("fu",up);el.classList.toggle("fd",dn)}
 function pvFit(){const m=document.querySelector(".pvm"),sc=document.querySelector(".pvsc");if(!m||!sc)return;
@@ -2071,7 +2095,30 @@ const qs=()=>{if(!cfg.code)return;clearTimeout(tm);tm=setTimeout(sync,view=="stu
 const save=()=>{TDv++;persist();qs()};
 const SB="https://yjhkaecnjyyhhbjjospa.supabase.co",SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqaGthZWNuanl5aGhiampvc3BhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyMTk4NDEsImV4cCI6MjEwNTc5NTg0MX0.CG_Ga7Mgi6JaqmCcx2yIhyVZ3iSTRKTyVKK8QGw8NJA";
 const hash=async c=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("revis:"+c)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-const rpc=async(f,b)=>{const r=await fetch(SB+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:SK,Authorization:"Bearer "+SK,"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);const x=await r.text();return x?JSON.parse(x):null};
+/* 27/11/2026 : ONL = hash du code dont les données en ligne ont été lues pendant cette ouverture de l'app.
+   Toute écriture (push, envoi ou suppression d'image) est refusée tant que ONL ne correspond pas au code : rien ne part de la copie locale avant. */
+let ONL=null;const RPW=/^revis_(n_)?push$|^revis_img_(put|del)$/;
+/* revis-own = empreinte (16 premiers caractères du hash) du code dont viennent les données de cet appareil, notée à chaque lecture en ligne */
+const OWK="revis-own",ownGet=()=>{try{return localStorage.getItem(OWK)}catch(e){return null}},ownSet=h=>{try{localStorage.setItem(OWK,h.slice(0,16))}catch(e){}};
+const rpc=async(f,b)=>{if(RPW.test(f)&&(!b||!ONL||b.p_hash!==ONL))throw new Error("nopull");const r=await fetch(SB+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:SK,Authorization:"Bearer "+SK,"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);const x=await r.text();return x?JSON.parse(x):null};
+/* 27/11/2026 : changement de compte. Les cartes de deux comptes ne sont jamais mélangées : une sauvegarde est exportée,
+   la copie locale de l'ancien compte est effacée de l'appareil, puis les données du nouveau code sont lues en ligne. */
+function acctPend(){let o=null;try{o=JSON.parse(localStorage.getItem(SYK))}catch(e){}const ow=ownGet();
+ if(!o||!o.sv||o.h!==ow||o.g!==S.gid)return -1;return S.nodes.filter(n=>n.k!="set"&&vers(n)>(o.sv[n.id]??-1)).length}
+function acctAsk(c){const k=acctPend();
+ const st=k===0?"Elles sont toutes enregistrées en ligne avec ton ancien code : tu les retrouveras en le saisissant à nouveau. "
+  :k>0?"Attention : "+(k>1?k+" modifications récentes n\'ont pas encore été envoyées en ligne. ":"1 modification récente n\'a pas encore été envoyée en ligne. ")
+  :"Impossible de vérifier qu\'elles sont toutes enregistrées en ligne. ";
+ AS={k:"conf",title:"Changer de compte ?",text:"Ce code est celui d\'un autre compte. Pour ne jamais mélanger les cartes de deux comptes, celles de cet appareil vont être remplacées ici par celles de ce code. "+st+"Une sauvegarde de cet appareil est d\'abord exportée.",ok:"Exporter et changer",danger:1};
+ CF=()=>{try{A.exp()}catch(e){}acctSwitch(c)};asRender()}
+async function acctSwitch(c){if(busy){setTimeout(()=>acctSwitch(c),400);return}
+ clearTimeout(tm);try{clearInterval(xt)}catch(e){}try{if(ws)ws.close()}catch(e){}
+ ONL=null;U=null;cur=0;view="browse";deck=null;ex=null;menu=pend=null;selm=false;selset.clear();AS=null;CF=null;
+ IMG.forEach((v,k)=>{idel(k)});IMG.clear();UP=null;
+ ["revis-last","revis-exam","revis-up","revis-cu0",SYK,OWK].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ REC=[];try{await recPersist()}catch(e){}
+ S={n:10,nodes:[],gid:uid()};TDv++;setPull();persist();
+ cfg.code=c;saveCfg();sm="";asRender();render();rt();await sync()}
 // ---- fusion de synchro : contenu par paquet (le plus récent), progression carte par carte (la révision la plus récente) ----
 let mDirty=false;
 const PF=["st","s","df","l","k","d","b","n","m","t","f","w"];
@@ -2242,7 +2289,7 @@ async function sync1(){
  busy=true;clearTimeout(tm);sm="Synchronisation…";ui();
  try{const h=await H(),r=await rpc("revis_pull",{p_hash:h}),lg=((r&&r.nodes)||[]).some(n=>n.d),rm=new Map(((r&&r.nodes)||[]).map(n=>{if(n.k=="img"&&n.d){if(!IMG.has(n.id)){IMG.set(n.id,n.d);iput(n.id,n.d)}const{d,...o}=n;n=o}return[n.id,n]})),ln=new Map(S.nodes.map(n=>[n.id,n]));
   const keep=new Set(view=="study"||view=="exam"?(deck.virt?[...deck.own.values()].map(n=>n.id):[deck.id]):view=="edit"?[ed.id]:[]);
-  mDirty=false;S.nodes=merge(S.nodes,[...rm.values()],keep);setPull();TDv++;S.nodes.forEach(n=>{if(n.k=="img"&&n.x&&IMG.has(n.id)){IMG.delete(n.id);idel(n.id)}});
+  ONL=h;ownSet(h);mDirty=false;S.nodes=merge(S.nodes,[...rm.values()],keep);setPull();TDv++;S.nodes.forEach(n=>{if(n.k=="img"&&n.x&&IMG.has(n.id)){IMG.delete(n.id);idel(n.id)}});
   const ch=S.nodes.some(n=>ln.get(n.id)!==n);
   if(cur&&(!G(cur)||G(cur).x))cur=0;
   persist();
@@ -2275,6 +2322,7 @@ async function sync(){
  busy=true;clearTimeout(tm);sm="Synchronisation…";ui();
  try{const h=await H(),st=syGet(h);let r;CSV=st.sv;
   try{r=await rpc("revis_n_pull",{p_hash:h,p_since:st.rev||0})}catch(e){if(e.message=="404"){V2=false;busy=false;return sync1()}throw e}
+  ONL=h;ownSet(h);
   ((r&&r.nodes)||[]).forEach(hlcNode);
   const dirty=new Set(),rm=new Map(((r&&r.nodes)||[]).map(n=>{if(n.k=="img"&&n.d){if(!IMG.has(n.id)){IMG.set(n.id,n.d);iput(n.id,n.d)}dirty.add(n.id);const{d,...o}=n;n=o}return[n.id,n]})),ln=new Map(S.nodes.map(n=>[n.id,n]));
   const keep=new Set(view=="study"||view=="exam"?(deck.virt?[...deck.own.values()].map(n=>n.id):[deck.id]):view=="edit"?[ed.id]:[]);
@@ -2337,7 +2385,7 @@ const killIds=ids=>{const b=uid(),now=hlc(),ds=new Map(ids.map(i=>[i,new Set(des
  save();clearTimeout(gct);gct=setTimeout(()=>{gc();save()},8000);return b};
 const vis=()=>{const z=fq.trim();let l=z?desc(cur).filter(n=>nm(n.name).includes(nm(z))):kidsS(cur);if(ft=="f"||ft=="fc"||ft=="qcm")l=l.filter(n=>n.k==ft);else if(ft=="due")l=l.filter(n=>dn(n)>0);return l};
 const listHTML=()=>{const l=vis();return l.length?(cfg.nx?nxList(l):l.map(n=>vmode()=="grid"?tile(n):item(n,fq.trim())).join("")):'<div class="empty">'+(fq.trim()||ft!="all"?"Aucun résultat.":"Rien ici pour l\'instant.<br>Ajoute un dossier ou un paquet.")+'</div>'};
-function searchResultsHTML(){const q=nm(sq.trim());if(q.length<2)return '<p class="help">Tape au moins 2 lettres.</p>';
+function searchResultsHTML(){const q=nm(sq.trim());if(q.length<2)return '<p class="help">Saisis au moins 2 lettres.</p>';
  const packs=desc(0).filter(n=>n.k=="fc"||n.k=="qcm"),res=[];
  packs.forEach(p=>{p.items.forEach(it=>{if(it.im)return;const t=p.k=="fc"?it.q+" "+(it.a||""):it.q+" "+(it.o||[]).map(o=>o.t).join(" ");if(nm(t).includes(q))res.push({p,disp:it.q})})});
  if(!res.length)return '<p class="help">Aucun résultat pour « '+esc(sq)+' ».</p>';
@@ -2372,7 +2420,7 @@ const crumbs=()=>{const t=view=="browse"?(cur?G(cur).p:null):cur;
  if(t==null)return '<div class="tb"><span></span>'+tg(2)+'</div>';
  const anc=path(cur);
  let m='<div class="crw"><button class="bk" data-a="cd" data-v="'+t+'" data-drop="'+t+'">'+ic("chev",22)+'<span>'+esc(t?G(t).name:"Accueil")+'</span></button>'
-  +(cur?'<button class="cbtn" data-a="cro" aria-label="Voir tous les niveaux" aria-expanded="'+cropen+'">'+ic(NXB?"lay":"more",16)+'</button>':"");
+  +(cur?'<button class="cbtn" data-a="cro" aria-label="Voir tous les niveaux" aria-expanded="'+cropen+'">'+ic(NXB?"lay":"more",16)+'<span class="hgx" aria-hidden="true"></span></button>':"");
  if(cropen&&cur)m+='<div class="cmenu"><button data-a="cd" data-v="0">'+ic("home",17)+'<span>Accueil</span></button>'
   +anc.slice(0,-1).map(n=>'<button data-a="cd" data-v="'+n.id+'">'+ic("f",17,n.c)+'<span>'+esc(n.name)+'</span></button>').join("")
   +'<div class="cur">'+ic("f",17,G(cur).c)+'<span>'+esc(G(cur).name)+'</span></div></div>';
@@ -2417,10 +2465,10 @@ const A={
  stf(){A.st(1)},
  async syn(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(20));cfg.code=[...r].map(x=>a[x%32]).join("");saveCfg();rt();render();await sync()},
  async join(){const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!=20){sm="Le code compte 20 caractères.";return render()}
-  try{const hh=await hash(c);let r;try{r=await rpc("revis_n_ver",{p_hash:hh})}catch(e){if(e.message!="404")throw e;r=await rpc("revis_pull",{p_hash:hh})}if(r==null){sm="Code inconnu.";return render()}cfg.code=c;saveCfg();rt();await sync()}catch(e){sm="Impossible de joindre le serveur.";render()}},
+  try{const hh=await hash(c);let r;try{r=await rpc("revis_n_ver",{p_hash:hh})}catch(e){if(e.message!="404")throw e;r=await rpc("revis_pull",{p_hash:hh})}if(r==null){sm="Code inconnu.";return render()}const ow=ownGet();if(ow&&ow!==hh.slice(0,16)){acctAsk(c);return}cfg.code=c;saveCfg();rt();await sync()}catch(e){sm="Impossible de joindre le serveur.";render()}},
  sy(){sync()},
  async syd(){if(sySt()=="err")return A.set();if(!busy)await sync();if(sySt()=="err")return A.set();flash(busy?"Synchronisation…":sm||"Synchronisé")},
- unsyn(){cfg.code=null;syF=0;syOk=0;saveCfg();sm="";if(ws)ws.close();render()},
+ unsyn(){cfg.code=null;ONL=null;syF=0;syOk=0;saveCfg();sm="";if(ws)ws.close();render()},
  ipad(){cfg.ipad=!cfg.ipad;saveCfg();setIp();render()},
  sel(){selm=!selm;om=false;PV=null;selset.clear();menu=pend=null;render()},
  pv(v){PV=PV==v?null:v;if(PV)sfx("panel");render()},
@@ -3186,7 +3234,7 @@ function render0(){
  }else if(view=="col"){
   h=crumbs()+'<h1>Couleur du dossier</h1><div class="pal">'+PAL.map((c,i)=>'<button class="pc" data-a="setc" data-v="'+c+'">'+ic("f",34,c)+'<span>'+PN[i]+'</span></button>').join("")+'</div><div class="dock"><button class="b" data-a="cd" data-v="'+cur+'">Annuler</button></div>';
  }else if(view=="name"){
-  h=crumbs()+'<h1>'+(ed.m=="new"?"Nouveau dossier":"Renommer")+'</h1><input id="nm" maxlength="60" placeholder="Nom" value="'+(ed.m=="ren"?esc(G(ed.id).name):"")+'"><p class="help" id="msg"></p><div class="dock"><button class="b" data-a="cd" data-v="'+cur+'">Annuler</button><button class="b ok" data-a="ok">Enregistrer</button></div>';
+  h=crumbs()+'<h1>'+(ed.m=="new"?"Nouveau dossier":"Renommer")+'</h1><label class="hgl" for="nm">Nom</label><input id="nm" maxlength="60" placeholder="Ex. Biologie cellulaire" value="'+(ed.m=="ren"?esc(G(ed.id).name):"")+'"><p class="help" id="msg"></p><div class="dock"><button class="b" data-a="cd" data-v="'+cur+'">Annuler</button><button class="b ok" data-a="ok">Enregistrer</button></div>';
  }else if(view=="move"&&cfg.nx){
   h=crumbs()+'<h1>Déplacer '+(ed.ids.length==1?'« '+esc(G(ed.ids[0]).name)+' »':ed.ids.length+' éléments')+'</h1>'+nxMoveHTML();
  }else if(view=="move"){
@@ -3201,10 +3249,10 @@ function render0(){
    +'<div class="bar"><i style="width:'+(impStep==1?"50%":"100%")+'"></i></div>'
    +(cfg.nx?'<div class="nxst2" aria-label="Étape '+impStep+' sur 2"><span class="'+(impStep==1?"ion":"idn")+'"><i aria-hidden="true">'+(impStep==1?"1":"✓")+'</i>Copier le prompt</span><span class="ln" aria-hidden="true"></span><span class="'+(impStep==2?"ion":"")+'"><i aria-hidden="true">2</i>Coller la réponse</span></div>':'');
   if(impStep==1){h+='<p class="help">Ce prompt demande à Claude de générer, à partir de ton cours, jusqu\'à 60 flashcards et 40 QCM — sans rien inventer, sans rien simplifier. Pour un long cours, envoie-le par parties.</p>'
-   +'<textarea id="pr" readonly>'+esc(PR)+'</textarea><button class="b'+(impCp||cfg.nx?" ok":"")+'" data-a="cp">'+(impCp?"Copié ✓":"Copier le prompt")+'</button>'
+   +'<textarea id="pr" readonly aria-label="Prompt à copier">'+esc(PR)+'</textarea><button class="b'+(impCp||cfg.nx?" ok":"")+'" data-a="cp">'+(impCp?"Copié ✓":"Copier le prompt")+'</button>'
    +'<p class="help">Colle ton cours juste après ce texte, envoie le tout à Claude, puis reviens coller sa réponse à l\'étape suivante.</p>'
    +'<div class="dock"><button class="b" data-a="cd" data-v="'+cur+'">Annuler</button><button class="b ok" data-a="impn">Suivant</button></div>'}
-  else{h+='<p class="help">Il sera ajouté dans : '+where()+'</p><input id="nm" maxlength="60" placeholder="Nom du paquet"><textarea id="tx" placeholder="Colle ici le texte renvoyé par Claude"></textarea><p class="help" id="msg"></p><div class="dock"><button class="b" data-a="impb">Précédent</button><button class="b ok" data-a="add">Ajouter</button></div>'}
+  else{h+='<p class="help">Il sera ajouté dans : '+where()+'</p><label class="hgl" for="nm">Nom du paquet</label><input id="nm" maxlength="60" placeholder="Ex. Cours 9 : La méiose"><label class="hgl" for="tx">Réponse de Claude</label><textarea id="tx" placeholder="Colle ici le texte renvoyé par Claude"></textarea><p class="help" id="msg"></p><div class="dock"><button class="b" data-a="impb">Précédent</button><button class="b ok" data-a="add">Ajouter</button></div>'}
  }else if(view=="edit"){
   const n=G(ed.id);
   h=crumbs()+'<h1>'+esc(n.name)+'</h1><p class="help">'+(n.k=="fc"?"Ajoute une image au recto ou au verso d\'une carte.":"Ajoute une image ou une explication à chaque question. L\'explication s\'affiche une fois la question validée.")+'</p>';
@@ -3820,7 +3868,7 @@ if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: da
   var bar='<div class="sch"><div class="chips" role="group" aria-label="Type de résultat">'+chip(0,"all","Tout")+chip(0,"f","Dossiers ("+F.length+")")+chip(0,"p","Paquets ("+P.length+")")+chip(0,"c","Cartes ("+C.length+")")+chip(0,"q","Questions ("+Qs.length+")")+'</div>'
    +'<div class="chips">'+(cfg.srs?'<button class="chip'+(SF.due?" on":"")+'" data-a="sdue" aria-pressed="'+SF.due+'">À revoir</button>':'')+'<button class="chip'+(SF.hard?" on":"")+'" data-a="shard" aria-pressed="'+SF.hard+'">Ratées souvent</button></div>'
    +'<select id="ss" aria-label="Chercher dans">'+sc.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]==SF.scope?" selected":"")+'>'+esc(o[1])+'</option>'}).join("")+'</select></div>';
-  if(!has&&!act)return bar+'<p class="help">Tape au moins 2 lettres, ou choisis un filtre.</p>';
+  if(!has&&!act)return bar+'<p class="help">Saisis au moins 2 lettres, ou choisis un filtre.</p>';
   var W=SF.w,out="",total=0;
   var sec=function(t,n){return '<small class="srh">'+t+' ('+n+')</small>'};
   if((W==="all"||W==="f")&&F.length){out+=sec("DOSSIERS",F.length);F.slice(0,12).forEach(function(n){var k=kids(n.id).length,d=cfg.srs?cnN(n).r:0;out+='<button class="opt" data-a="cd" data-v="'+n.id+'"><span class="ic">'+ic("f",20,n.c)+'</span><span class="ot"><span>'+esc(n.name)+'</span><small>'+esc(pathTxt(n))+' · '+pl(k,"élément","éléments")+(d?' · '+d+' à revoir':'')+'</small></span></button>'});if(F.length>12)out+='<p class="help">Et '+(F.length-12)+' autres dossiers.</p>';total+=F.length}
@@ -3894,7 +3942,7 @@ if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: da
   var h=$q(".qb .hint");
   if(h&&!h.dataset.dt){
    h.dataset.dt="1";
-   h.textContent+=view==="exam"?" Double-tape pour passer à la suivante.":($q(".qb .res")?" Double-tape pour continuer.":" Double-tape n'importe où pour valider.");
+   h.textContent+=view==="exam"?" Touche deux fois pour passer à la suivante.":($q(".qb .res")?" Touche deux fois pour continuer.":" Touche deux fois n'importe où pour valider.");
   }
  }
  if(app&&window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(sync)}).observe(app,{childList:true});
@@ -4458,6 +4506,112 @@ html[data-nx="1"] body #app .dock.nxd .nxrv{transition:scale var(--pr-out),min-h
 html.rqmin[data-nx="1"] body #app .dock.nxd:has(>.nxrv){max-width:210px}
 html.rqmin[data-nx="1"] body #app .dock.nxd:has(>.nxrv)>.nxad{width:0!important;min-width:0!important;padding:0!important;margin-left:-6px;opacity:0;pointer-events:none}
 html.rqmin[data-nx="1"] body #app .dock.nxd:has(>.nxrv)>.nxrv{min-height:42px;height:42px;font-size:15px}
+
+/* ---- Arrondis concentriques (27/10/2026) : rayon de l'enfant = rayon du parent − écart entre leurs bords ---- */
+#asd{--cr-sheet:32px;--cr-pad:17px}
+html body #asd .shc :is(.asg,.empty,.er){border-radius:calc(var(--cr-sheet) - var(--cr-pad))}
+html body #app .nxsfp #ss{border-radius:calc(20px - 11px)}
+html body #app #cols .cw.on{border-radius:calc(22px - 6px)}
+html body #app .item.tile .cb{border-radius:50%}
+html body #app .nxog>.opt:first-child{border-top-left-radius:calc(24px - 5px);border-top-right-radius:calc(24px - 5px)}
+html body #app .nxog>.opt:last-child{border-bottom-left-radius:calc(24px - 5px);border-bottom-right-radius:calc(24px - 5px)}
 </style>
-<script>/* service worker vide (aucun cache) : voir sw.js */if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+<script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
+const BUILD="2026-11-27a";
+(function(){
+ if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
+ /* vérification de version : au lancement (après 2,5 s) et au retour sur l'app (au plus une fois par minute).
+    Si le site a un autre BUILD, la nouvelle page est rangée dans le cache du service worker, puis l'app recharge
+    une seule fois, quand on est sur l'écran des dossiers (jamais au milieu d'une révision ou d'un examen). */
+ var CN="rev-shell-v1",RK="revis-reload",RX=new RegExp("const "+"BUILD=\"([^\"]+)\""),last=0,nb=null,chk=false;
+ function calm(){try{return view=="browse"&&!AS&&!menu&&!busy}catch(e){return true}}
+ function go(b){var k=null;try{k=sessionStorage.getItem(RK)}catch(e){}if(k===b)return;try{sessionStorage.setItem(RK,b)}catch(e){}
+  Promise.resolve().then(function(){return typeof stFlush=="function"?stFlush():0}).catch(function(){}).then(function(){location.reload()})}
+ function tryGo(){if(!nb)return;if(calm())go(nb);else setTimeout(tryGo,3000)}
+ async function check(){if(chk||navigator.onLine===false)return;chk=true;last=Date.now();
+  try{var r=await fetch("./?v=build",{cache:"no-cache"});if(!r.ok||r.redirected)return;
+   var t=await r.text(),m=t.match(RX);if(!m||m[1]===BUILD)return;
+   if(window.caches){var c=await caches.open(CN);await c.put(new URL("./",location.href).href,new Response(t,{headers:{"Content-Type":"text/html; charset=utf-8"}}))}
+   nb=m[1];tryGo()}catch(e){}finally{chk=false}}
+ setTimeout(check,2500);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-last>6e4)check()});
+})();</script>
+<script>
+/* 15/11/2026 — conformité HIG (graphiques) : tout le calendrier d'activité est une zone de contact.
+   On pose ou on glisse le doigt sur la grille : le jour le plus proche est sélectionné (les cases seules font 12 à 15 px sur iPhone).
+   Pendant le glissement, rien n'est reconstruit (pas de render) ; au lever du doigt, l'action normale « hmd » est appelée. */
+(function(){
+ var cur=null,hm=null,moved=false;
+ function near(x,y){
+  var best=null,bd=1e9,cs=hm.querySelectorAll('i[data-a="hmd"]');
+  for(var i=0;i<cs.length;i++){var r=cs[i].getBoundingClientRect();if(!r.width)continue;
+   var dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),d=dx*dx+dy*dy;if(d<bd){bd=d;best=cs[i]}}
+  return best}
+ function show(c){
+  if(!c||c===cur)return;var o=hm.querySelector("i.on");if(o)o.classList.remove("on");c.classList.add("on");cur=c;
+  var p=hm.parentNode&&hm.parentNode.querySelector(".hmd"),t=c.getAttribute("title")||"";
+  if(p&&t)p.textContent=t.charAt(0).toUpperCase()+t.slice(1)}
+ document.addEventListener("pointerdown",function(e){
+  var h=e.target&&e.target.closest&&e.target.closest(".hm");if(!h||e.pointerType==="mouse")return;
+  hm=h;cur=null;moved=false;show(near(e.clientX,e.clientY))},true);
+ document.addEventListener("pointermove",function(e){if(!hm)return;moved=true;show(near(e.clientX,e.clientY))},true);
+ function end(e){if(!hm)return;var c=cur,h=hm;hm=null;cur=null;
+  if(e.type==="pointerup"&&c&&(moved||!(e.target&&e.target.closest&&e.target.closest('i[data-a="hmd"]')))&&h.isConnected)c.click()}
+ document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+})();
+</script>
+<script>
+/* 16/11/2026 — suite de l'audit (accessibilité, clavier, couleur de la barre d'état). Aucune donnée touchée.
+   A. Feuilles (role=dialog) : au clavier, le focus entre dans la feuille, Tab y reste, et il revient au bouton d'origine à la fermeture.
+      Rien ne bouge au toucher ou à la souris (kb=false) : le clavier virtuel ne s'ouvre donc jamais tout seul.
+   B. Options des feuilles de choix (role=menuitemradio) : leur groupe .asg reçoit role=menu.
+   C. Écrans sans titre (révision, examen, recherche) : un h1 lu par VoiceOver, invisible à l'écran (.vh).
+   D. meta theme-color : suit le thème réellement affiché (data-theme), pas seulement celui du système. */
+(function(){
+ var R=document.documentElement,app=document.getElementById("app"),kb=false,opener=null,wasOpen=false;
+ var FOC='button:not([disabled]),input:not([disabled]):not([type=hidden]),textarea:not([disabled]),select:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
+ function dlg(){var l=document.querySelectorAll('.shd [role="dialog"],.shd .sh'),i=l.length;while(i--){if(l[i].getBoundingClientRect().height>0)return l[i]}return null}
+ function items(d){return Array.prototype.filter.call(d.querySelectorAll(FOC),function(e){var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden"})}
+ function desc(e){var t=e&&e.closest&&e.closest("[data-a]");return t?{a:t.getAttribute("data-a"),v:t.getAttribute("data-v")}:null}
+ function find(o){if(!o)return null;var l=document.querySelectorAll('[data-a="'+o.a+'"]');for(var i=0;i<l.length;i++){if((l[i].getAttribute("data-v")||null)===(o.v||null)&&l[i].getBoundingClientRect().width>0&&!l[i].closest(".shd"))return l[i]}return null}
+ function enter(d){var c=d.querySelector(".shc"),f=(c&&items(c)[0])||items(d)[0];if(f)try{f.focus({preventScroll:true})}catch(e){}}
+ function aria(){var g=document.querySelectorAll(".shd .asg");for(var i=0;i<g.length;i++){if(!g[i].getAttribute("role")&&g[i].querySelector('[role="menuitemradio"]'))g[i].setAttribute("role","menu")}}
+ function check(){
+  aria();var d=dlg();
+  if(d){wasOpen=true;if(kb&&!d.contains(document.activeElement))enter(d)}
+  else if(wasOpen){wasOpen=false;var o=opener;opener=null;if(kb&&o)setTimeout(function(){if(dlg())return;var e=find(o);if(e)try{e.focus({preventScroll:true})}catch(x){}},40)}
+ }
+ document.addEventListener("pointerdown",function(e){kb=false;if(!dlg())opener=desc(e.target)},true);
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Tab"||e.key==="Enter"||e.key===" "||e.key==="Escape"||e.key.indexOf("Arrow")===0)kb=true;
+  if((e.key==="Enter"||e.key===" ")&&!dlg())opener=desc(e.target);
+  if(e.key!=="Tab")return;var d=dlg();if(!d)return;var it=items(d);if(!it.length)return;
+  var a=document.activeElement,first=it[0],last=it[it.length-1];
+  if(!d.contains(a)){e.preventDefault();(e.shiftKey?last:first).focus()}
+  else if(!e.shiftKey&&a===last){e.preventDefault();first.focus()}
+  else if(e.shiftKey&&a===first){e.preventDefault();last.focus()}
+ },true);
+ if(window.MutationObserver){
+  var tk=0,soon=function(){if(!tk)tk=requestAnimationFrame(function(){tk=0;check()})};
+  /* léger : on ne surveille que l'arrivée / le départ des feuilles (enfants directs de body), puis l'intérieur de chaque feuille */
+  var mo=new MutationObserver(function(){var l=document.querySelectorAll("body>.shd");for(var i=0;i<l.length;i++){if(!l[i]._hg){l[i]._hg=1;mo.observe(l[i],{childList:true,subtree:true})}}soon()});
+  mo.observe(document.body,{childList:true});
+ }
+ /* C. titre principal */
+ var T={study:"Révision",exam:"Examen",search:"Recherche"};
+ function h1(){
+  if(!app||typeof view==="undefined")return;var t=T[view],old=app.querySelector(":scope>h1.hgh");
+  if(!t||app.querySelector("h1:not(.hgh)")){if(old)old.remove();return}
+  if(old){if(old.textContent!==t)old.textContent=t;return}
+  var h=document.createElement("h1");h.className="vh hgh";h.textContent=t;app.insertBefore(h,app.firstChild);
+ }
+ if(app&&window.MutationObserver)new MutationObserver(h1).observe(app,{childList:true});
+ h1();
+ /* D. couleur de la barre d'état */
+ function tc(){var c=R.getAttribute("data-theme")==="dark"?"#0d1915":"#f7f3ea",m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++){if(m[i].getAttribute("content")!==c)m[i].setAttribute("content",c)}}
+ if(window.MutationObserver)new MutationObserver(tc).observe(R,{attributes:true,attributeFilter:["data-theme"]});
+ tc();
+})();
+</script>
 </body></html>
