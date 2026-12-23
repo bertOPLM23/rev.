@@ -34,7 +34,7 @@ async function run(b) {
   F = await mv(F, await empty()); await T('touchEnd', [F]); await p.waitForTimeout(400); s = await st();
   t.ok(s.P == 'zC,zC,zC' && !s.on && !s.g && !s.ck, 'lâché hors d\'un dossier : les 3 paquets vont dans le dossier ouvert, plus de fantôme ni de cases', JSON.stringify(s));
   const fl = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => /déplacés? dans/.test(e.textContent) && e.children.length < 3).map(e => e.textContent.trim()).slice(0, 1).join());
-  t.ok(/3 éléments déplacés dans « Gamma »/.test(fl), 'toast « 3 éléments déplacés dans « Gamma » »', fl);
+  t.ok(/3 éléments déplacés dans «\sGamma\s»/.test(fl), 'toast « 3 éléments déplacés dans « Gamma » »', fl);
   await p.evaluate(() => { const b = [...document.querySelectorAll('body button')].find(e => /^Annuler$/.test(e.textContent.trim()) && e.offsetParent); b && b.click() }); await p.waitForTimeout(300);
   t.ok((await st()).P == 'zD,zD,zA', '« Annuler » remet les 3 paquets en place', (await st()).P);
   // un dossier ne va jamais dans lui-même

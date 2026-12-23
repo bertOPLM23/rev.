@@ -10,9 +10,10 @@ async function run(b) {
   await p.waitForTimeout(300);
   const cs = (s, k, ps) => p.evaluate(([s, k, ps]) => { const e = document.querySelector(s); return e ? getComputedStyle(e, ps || null)[k] : null }, [s, k, ps]);
   // 1) matière : capsule du haut et barre du bas portent le verre sur ::before, liseré irisé sur ::after
-  t.ok(/conic-gradient/.test(await cs('#app .dock.nxd', 'backgroundImage', '::after')), 'barre du bas : liseré irisé');
-  t.ok(/conic-gradient/.test(await cs('#app .tb .nxtg', 'backgroundImage', '::after')), 'capsule du haut : liseré irisé');
-  t.ok((await cs('#app .dock.nxd .nxad', 'backgroundColor')) == 'rgba(0, 0, 0, 0)', '« + » sans fond propre : il fait partie de la capsule');
+  // 23/12/2026 (audit, constats 16 et 17) : contour régulier au lieu du liseré irisé partiel, « + » vert pâle avec son propre fond, fondu opaque derrière la barre
+  t.ok(/linear-gradient/.test(await cs('#app .dkf', 'backgroundImage', '::before')), 'barre du bas : fondu opaque derrière les boutons');
+  t.ok(!/conic-gradient/.test(await cs('#app .tb .nxtg', 'backgroundImage', '::after')), 'capsule du haut : contour régulier');
+  t.ok((await cs('#app .dock.nxd .nxad', 'backgroundColor')) != 'rgba(0, 0, 0, 0)', '« + » avec son propre fond, distinct de la liste');
   t.ok((await p.evaluate(() => document.documentElement.dataset.desk)) == '1' && (await cs('#app .dock.nxd', 'backdropFilter', '::before')) == 'none', 'Mac (data-desk) : pas de flou en temps réel');
   // 2) barre du bas réduite en descendant, de retour en remontant et en haut de page
   const st = () => p.evaluate(() => ({ min: document.documentElement.classList.contains('rqmin'), w: Math.round(document.querySelector('#app .dock.nxd').getBoundingClientRect().width) }));
