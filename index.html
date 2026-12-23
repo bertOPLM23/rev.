@@ -1773,7 +1773,7 @@ function infoHTML(n){const ps=packsOf(n),its=ps.flatMap(p=>p.items||[]),d0=day()
  return h}
 // ---- feuilles d'actions ----
 const asR=(a,id,label,icon,cls)=>'<button type="button" class="asr'+(cls?" "+cls:"")+'" data-a="'+a+'" data-v="'+(id==null?"":id)+'">'+ic(icon,20)+'<span>'+label+'</span></button>';
-const asShell=(title,body)=>'<div class="shb" data-a="asc"></div><section class="sh" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="shg"></div><header class="shh"><span></span><b>'+esc(title)+'</b><button type="button" class="b sm" data-a="asc">Fermer</button></header><div class="shc">'+body+'</div></section>';
+const asShell=(title,body,nox)=>'<div class="shb" data-a="asc"></div><section class="sh'+(nox?' cf':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="shg"></div><header class="shh">'+(nox?'<span></span>':'<button type="button" class="shx" data-a="asc" aria-label="Fermer">'+ic("x",20)+'</button>')+'<b>'+esc(title)+'</b><span></span></header><div class="shc">'+body+'</div></section>';
 function revHTML(){const p=RVP;if(!p)return"";const fc=p.t=="fc",row=(m,ic0,t,sb,n,c)=>'<button type="button" class="asr rvo'+(c||"")+'" data-a="rv" data-v="'+m+'"'+(n?"":" disabled")+'>'+ic(ic0,20)+'<span class="rvl"><b>'+t+'</b><small>'+sb+'</small></span><span class="rvn">'+n+'</span></button>';
  const nl=cfg.nl?"Jamais vues. Limite du jour : "+newLeft()+" restante"+(newLeft()>1?"s":""):"Jamais vues";
  return asShell("Réviser",'<p class="cft">Que veux-tu réviser maintenant ?</p><div class="asg">'+row("new","sp",fc?"Nouvelles cartes uniquement":"Nouvelles questions uniquement",nl,p.N)+row("rev","clk",fc?"Anciennes cartes à revoir":"Anciennes questions à revoir","Déjà vues, à réviser aujourd\'hui",p.R)+row("both","lay","Les deux","Par défaut : à revoir d\'abord, puis nouvelles",p.R+p.N," rvd")+'</div>')}
@@ -1788,9 +1788,10 @@ function freeHTML(){const n=FRP&&G(FRP.id);if(!n||n.x)return"";
  return asShell("Révision libre",b)}
 function asHTML(){if(!AS)return"";
  if(AS.k=="nxp")return AS.w=="sync"?asShell("Synchronisation",'<div class="nxpb">'+syncUI()+'</div>'):AS.w=="bk"?asShell("Sauvegarde",'<div class="nxpb">'+bkUI()+'</div>'):asShell("Corbeille",nxTrashHTML(true));
+ if(AS.k=="nam")return namHTML();if(AS.k=="col")return colHTML();if(AS.k=="mov")return movHTML();
  if(AS.k=="nxr")return nxRevHTML();if(AS.k=="nfd")return nfdHTML();if(AS.k=="dst")return asShell("Ranger dans",nxDstH([],imp2.p||0,null,"dsv")+'<button type="button" class="b" data-a="nfd" data-v="imp">Nouveau dossier</button>');if(AS.k=="nxv")return nxValHTML();if(AS.k=="nxa")return nxAddHTML();
  if(AS.k=="fix")return fixHTML();if(AS.k=="rev")return revHTML();if(AS.k=="free")return freeHTML();if(AS.k=="card")return cardHTML();if(AS.k=="goal")return goalHTML();
- if(AS.k=="conf")return asShell(AS.title,'<p class="cft">'+esc(AS.text)+'</p><div class="cfb"><button type="button" class="b" data-a="asc">'+esc(AS.no||"Annuler")+'</button><button type="button" class="b '+(AS.danger?"dg":"ok")+'" data-a="ascf">'+esc(AS.ok)+'</button></div>');
+ if(AS.k=="conf")return asShell(AS.title,'<p class="cft">'+esc(AS.text)+'</p><div class="cfb"><button type="button" class="b" data-a="asc">'+esc(AS.no||"Annuler")+'</button><button type="button" class="b '+(AS.danger?"dg":"ok")+'" data-a="ascf">'+esc(AS.ok)+'</button></div>',1);
  if(AS.k=="info"){const n=G(AS.id);if(!n||n.x)return"";const u=both(n.id);return u.length>1?asShell(cqB(n),u.map(p=>'<h3 class="rvt">'+(p.k=="fc"?"Flashcards":"QCM")+'</h3><div class="asg">'+infoHTML(p)+'</div>').join("")):asShell(n.name,'<div class="asg">'+infoHTML(n)+'</div>')}
  if(AS.k=="sel"){const ns=[...selset].map(G).filter(n=>n&&!n.x);if(!ns.length)return"";
   const ps=ns.every(isPack),same=ps&&ns.length>1&&ns.every(n=>n.k==ns[0].k),pinned=ns.every(n=>n.pn);let a="";
@@ -1827,8 +1828,10 @@ function asRender(){let el=document.getElementById("asd");
  const html=asHTML();if(!html){AS=null;ASP=null;if(el){el.remove();if(!document.querySelector(".shd:not(.asd)"))document.documentElement.classList.remove("sho")}return}
  const fresh=!el;if(!el){el=document.createElement("div");el.id="asd";el.className="shd asd";document.body.appendChild(el);sfx("panel")}else el.classList.add("still");
  const af=document.activeElement,fk=!fresh&&af&&el.contains(af)&&af.dataset&&af.dataset.a?[af.dataset.a,af.dataset.v]:null;
+ if(!fresh&&el._s===AS&&/^(nam|nfd|col)$/.test(AS.k)&&af&&el.contains(af)&&af.tagName=="INPUT"){document.documentElement.classList.add("sho");return}
+ const sc0=el._k===AS.k?((el.querySelector(".shc")||{}).scrollTop||0):0;
  if(AS&&AS.k=="nxp"&&el._h){const a=document.activeElement;if(el._h===html||(a&&el.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName))){document.documentElement.classList.add("sho");return}}
- el.innerHTML=html;el._h=html;document.documentElement.classList.add("sho");asPop(el);
+ el.innerHTML=html;el._h=html;el._k=AS.k;el._s=AS;document.documentElement.classList.add("sho");asPop(el);if(sc0){const c=el.querySelector(".shc");if(c)c.scrollTop=sc0}
  if(fk)[...el.querySelectorAll('[data-a="'+fk[0]+'"]')].some(b=>{if(b.dataset.v!==fk[1])return false;try{b.focus({preventScroll:true})}catch(e){}return true})}
 function dupNodes(ids){const ns=ids.map(G).filter(isPack).filter(n=>!n.x);if(!ns.length)return;const made=[];
  ns.forEach(n=>{const c=cp(n);c.id=uid();c.name=pairOf(n)?cqB(n)+" (copie) · "+(n.k=="fc"?"Flashcards":"QCM"):n.name+" (copie)";["h","hu","pn","pu","o","ou","last","x","xt","xb","xr","xp"].forEach(f=>delete c[f]);(c.items||[]).forEach(i=>PFX.forEach(f=>delete i[f]));c.u=hlc();S.nodes.push(c);made.push(c.id)});
@@ -2000,7 +2003,8 @@ function fcHTML(){
  return '<h2 class="h2">À revoir ces 7 prochains jours</h2><div class="pn"><div class="fc7" role="img" aria-label="Révisions prévues sur 7 jours : '+c.join(", ")+'">'+b+'</div><p class="hmd">'+(tot?tot+" à réviser cette semaine"+(late?", dont "+late+" en retard (comptée"+(late>1?"s":"")+" aujourd\'hui)":"")+".":"Rien à réviser ces 7 prochains jours.")+' Les cartes jamais vues ne sont pas comptées.</p></div>'}
 function statsHTML(){
  const logs=S.nodes.filter(n=>n.k=="log"&&!n.x),cnt=d=>logs.reduce((s,l)=>s+((l.h||{})[d]||0),0),d0=day(),wd=(new Date(d0*864e5).getUTCDay()+6)%7,W=(typeof innerWidth=="number"&&innerWidth>=700)?26:18,st=d0-wd-(W-1)*7;
- let cells="";for(let d=st;d<st+W*7;d++){if(d>d0){cells+='<i class="fu"></i>';continue}const c=cnt(d),l=!c?0:c<10?1:c<30?2:c<60?3:4;cells+='<i class="l'+l+(d==(hmSel??d0)?" on":"")+'" data-a="hmd" data-v="'+d+'" title="'+dstr(d)+' : '+c+' révision'+(c>1?"s":"")+'"></i>'}
+ const nzd=[];for(let d=st;d<=d0;d++){const c=cnt(d);if(c)nzd.push(c)}nzd.sort((a,b)=>a-b);const hq=Math.max(40,nzd.length?nzd[Math.floor((nzd.length-1)*.9)]:0)/4;
+ let cells="";for(let d=st;d<st+W*7;d++){if(d>d0){cells+='<i class="fu"></i>';continue}const c=cnt(d),l=!c?0:Math.min(4,1+Math.floor(c/hq));cells+='<i class="l'+l+(d==(hmSel??d0)?" on":"")+'" data-a="hmd" data-v="'+d+'" title="'+dstr(d)+' : '+c+' révision'+(c>1?"s":"")+'"></i>'}
  let t30=0;for(let d=d0-29;d<=d0;d++)t30+=cnt(d);let k=0,d=cnt(d0)?d0:d0-1;while(cnt(d)>0){k++;d--}
  const today=cnt(d0);
  if(cfg.nx)return nxStats(logs,d0,cells,t30,k,today);
@@ -2399,10 +2403,10 @@ const G=id=>{const a=S.nodes;if(a!==GA||a.length!==GN){GI=new Map();a.forEach((n
  kids0=p=>S.nodes.filter(n=>n.p==p&&!n.x).sort((a,b)=>(a.k=="f"?0:1)-(b.k=="f"?0:1)||a.name.localeCompare(b.name,"fr",{numeric:true})),
  kids=p=>{if(!RM)return kids0(p);if(!RM.ch){RM.ch=new Map();S.nodes.forEach(n=>{if(n.x)return;const k=String(n.p),l=RM.ch.get(k);l?l.push(n):RM.ch.set(k,[n])})}
   const k=String(p);let r=RM.k.get(k);if(!r){r=(RM.ch.get(k)||[]).slice().sort((a,b)=>(a.k=="f"?0:1)-(b.k=="f"?0:1)||a.name.localeCompare(b.name,"fr",{numeric:true}));RM.k.set(k,r)}return r.slice()},desc=id=>kids(id).flatMap(n=>[n,...desc(n.id)]),path=id=>id?[...path(G(id).p),G(id)]:[];
-const tree=(p,d,ex)=>kids(p).filter(n=>n.k=="f"&&!ex.includes(n.id)).map(n=>'<button class="opt" style="margin-left:'+d*16+'px;width:calc(100% - '+d*16+'px)" data-a="mvto" data-v="'+n.id+'">'+ic("f",18,n.c)+'<span>'+esc(n.name)+'</span>'+(n.id==same()?' <span class="tag">actuel</span>':'')+'</button>'+tree(n.id,d+1,ex)).join("");
 const same=()=>{const s=new Set(ed.ids.map(i=>G(i).p));return s.size==1?[...s][0]:null};
 const CK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',setIp=()=>{document.documentElement.dataset.ipad=cfg.ipad?"1":"0"};
-const side=(p,d)=>kidsS(p).filter(n=>n.k=="f").map(n=>'<button class="sd'+(n.id==cur?" on":"")+'" style="padding-left:'+(12+d*14)+'px" data-a="cd" data-drop="'+n.id+'" data-v="'+n.id+'">'+ic("f",18,fcol(n))+'<span>'+esc(n.name)+'</span>'+(cfg.srs?(k=>k?'<em><span class="vh">, à réviser : </span>'+k+'</em>':'')(cn(pks(n).filter(p=>!hidRel(p,0))).r):'')+'</button>'+side(n.id,d+1)).join("");
+const fcI=n=>fcol(n)||"var(--mut)";
+const side=(p,d)=>kidsS(p).filter(n=>n.k=="f").map(n=>'<button class="sd'+(n.id==cur?" on":"")+'" style="padding-left:'+(12+d*14)+'px" data-a="cd" data-drop="'+n.id+'" data-v="'+n.id+'">'+ic("f",18,fcI(n))+'<span>'+esc(n.name)+'</span>'+(cfg.srs?(k=>k?'<em><span class="vh">, à réviser : </span>'+k+'</em>':'')(cn(pks(n).filter(p=>!hidRel(p,0))).r):'')+'</button>'+side(n.id,d+1)).join("");
 const PAL=["","#d9694a","#e09a2b","#c9a227","#4aa36a","#2fa3a3","#4a86e0","#8a6fd6","#d867a6"],PN=["Par défaut","Corail","Orange","Jaune","Vert","Turquoise","Bleu","Violet","Rose"];
 const nm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 // homonyme au même endroit (même dossier parent, même type), hors corbeille
@@ -2455,18 +2459,20 @@ const crumbs=()=>{const t=view=="browse"?(cur?G(cur).p:null):cur;
  let m='<div class="crw"><button class="bk" data-a="cd" data-v="'+t+'" data-drop="'+t+'" aria-label="'+esc(t?G(t).name:"Accueil")+'">'+ic("chev",22)+'<span>'+esc(t?G(t).name:"Accueil")+'</span></button>'
   +(cur&&anc.length>1?'<button class="cbtn" data-a="cro" aria-label="Voir le chemin" aria-expanded="'+cropen+'">'+ic("cdn",16)+'<span class="hgx" aria-hidden="true"></span></button>':"");
  if(cropen&&cur)m+='<div class="cmenu"><button data-a="cd" data-v="0">'+ic("home",17)+'<span>Accueil</span></button>'
-  +anc.slice(0,-1).map(n=>'<button data-a="cd" data-v="'+n.id+'">'+ic("f",17,fcol(n))+'<span>'+esc(n.name)+'</span></button>').join("")
-  +'<div class="cur">'+ic("f",17,fcol(G(cur)))+'<span>'+esc(G(cur).name)+'</span></div></div>';
+  +anc.slice(0,-1).map(n=>'<button data-a="cd" data-v="'+n.id+'">'+ic("f",17,fcI(n))+'<span>'+esc(n.name)+'</span></button>').join("")
+  +'<div class="cur">'+ic("f",17,fcI(G(cur)))+'<span>'+esc(G(cur).name)+'</span></div></div>';
  return '<div class="tb">'+m+'</div>'+tg(1)+'</div>'};
 const where=()=>cur?esc(G(cur).name):"l'accueil";
-const impDstH=()=>{const p=imp2.p&&G(imp2.p)&&!G(imp2.p).x?imp2.p:0,L=p?path(p):[];return '<span class="nxmvi">'+(p?ic("f",22,fcol(G(p))):ic("home",22))+'</span><span class="nxst"><small>Ranger dans</small><b>'+esc(p?L.map(x=>x.name).join(" › "):"Accueil")+'</b></span><span class="nxsc" aria-hidden="true">'+ic("cr",16)+'</span>'},
+const impDstH=()=>{const p=imp2.p&&G(imp2.p)&&!G(imp2.p).x?imp2.p:0,L=p?path(p):[];return '<span class="nxmvi">'+(p?ic("f",22,fcI(G(p))):ic("home",22))+'</span><span class="nxst"><small>Ranger dans</small><b>'+esc(p?L.map(x=>x.name).join(" › "):"Accueil")+'</b></span><span class="nxsc" aria-hidden="true">'+ic("cr",16)+'</span>'},
  impDst=()=>{const e=$("im-dst");if(e)e.innerHTML=impDstH()};
 // bouton principal de l'import : il suit l'avancement (n = nombre d'éléments reconnus dans la réponse collée)
+const impW=()=>typeof innerWidth=="number"&&innerWidth>=768&&innerHeight>520; // grand écran : chaque étape a son bouton, la barre du bas n'apparaît que pour créer
 const impBt=()=>{const c=(a,l,i,d)=>'<button type="button" class="b ok" data-a="'+a+'"'+(d?" disabled":"")+'>'+(i?ic(i,20):"")+'<span>'+l+'</span></button>';
  if(imp2.w=="mn")return c("imn","Créer et écrire la première "+((imp2.k||"fc")=="fc"?"carte":"question"),"");
  if(String(imp2.tx||"").trim())return '<button type="button" class="b" data-a="imx">Effacer</button>'+c("add",imp2.mode=="add"?"Ajouter au paquet":"Créer le cours","",!imp2.n);
+ if(impW())return "";
  return impCp||imp2.mode=="add"&&imp2.v===0?c("pst","Coller la réponse","pst"):c("cp","Copier la consigne","cpy")},
- impUp=()=>{const d=$("imd");if(d){const h=impBt();if(d._h!==h){d.innerHTML=h;d._h=h}}const f=$("imf");if(f)f.hidden=!(String(imp2.tx||"").trim()||imp2.mode=="add")};
+ impUp=()=>{const d=$("imd");if(d){const h=impBt();if(d._h!==h){d.innerHTML=h;d._h=h}}const f=$("imf");if(f)f.hidden=!(String(imp2.tx||"").trim()||imp2.mode=="add");const q=$("im2");if(q)q.hidden=!!String(imp2.tx||"").trim()};
 if(typeof document!="undefined")document.addEventListener("input",e=>{const t=e.target;if(view=="imp"&&t&&t.id=="nm")imp2.nm=t.value});
 function parseAll(t){
  const L=String(t||"").split("\n").map(s=>s.trim()).filter(Boolean),fc=[],qcm=[],notes=[];let skip=0,c=null;
@@ -2533,11 +2539,11 @@ const A={
  undo(){if(U&&Date.now()-U.t<8600){const d=U.k=='b';if(undoRun()){render();unflash();flash(d?'Suppression annulée':'Action annulée')}}},
  pick(id){const on=selset.has(id);both(id).forEach(n=>on?selset.delete(n.id):selset.add(n.id));pend=null;render()},
  selall(){const ids=vis().map(n=>n.id),a=ids.every(i=>selset.has(i));a?selset.clear():ids.forEach(i=>selset.add(i));render()},
- smv(){ed={ids:[...selset]};view="move";render()},
+ smv(){ed={ids:[...selset]};AS={k:"mov"};asRender()},
  sren(){A.ren([...selset][0])},
- scol(){ed={ids:[...selset].filter(i=>G(i)&&G(i).k=="f")};view="col";render()},
- col(id){ed={ids:[id]};view="col";render()},
- setc(c){const ns=ed.ids.map(G).filter(Boolean),snap=snapF(ns,['c']);ns.forEach(n=>{if(c)n.c=c;else delete n.c;n.u=hlc()});save();A.cd(cur);undoP(snap,'Couleur modifiée',true)},
+ scol(){ed={ids:[...selset].filter(i=>G(i)&&G(i).k=="f")};AS={k:"col"};asRender()},
+ col(id){ed={ids:[id]};AS={k:"col"};asRender()},
+ setc(c){const ns=ed.ids.map(G).filter(Boolean),snap=snapF(ns,['c']);ns.forEach(n=>{if(c)n.c=c;else delete n.c;n.u=hlc()});save();shEnd();undoP(snap,'Couleur modifiée',true)},
  hide(id){const ns=both(id).filter(n=>!n.x);if(!ns.length)return;const val=!ns[0].h;flagSet(ns,'h','hu',val,(ns[0].k=='f'?'Dossier ':ns.length>1?'Cours ':'Paquet ')+(val?'exclu des révisions':'inclus dans les révisions'))},
  shid(){const ns=[...selset].map(G).filter(n=>n&&!n.x);if(!ns.length)return;const val=!ns.every(n=>n.h);selm=false;selset.clear();flagSet(ns,'h','hu',val,(u=>u>1?u+(val?' éléments exclus des révisions':' éléments inclus dans les révisions'):(val?'Exclu des révisions':'Inclus dans les révisions'))(cntU(ns.map(n=>n.id))))},
  sdel(){const k=cntU([...selset]);if(!k)return;const b=killIds([...selset]);selm=false;selset.clear();pend=null;render();undoB(b,k>1?k+' éléments supprimés':'Élément supprimé')},
@@ -2578,17 +2584,17 @@ const A={
  tre(){const rs=trashRoots();if(!rs.length)return;CF=()=>{rs.forEach(n=>purgeNodes([n,...tdesc(n.id,n.xb)]));save();render();flash('Corbeille vidée')};AS={k:'conf',title:'Vider la corbeille ?',text:rs.length+(rs.length>1?' éléments seront effacés':' élément sera effacé')+' définitivement. Cette action est irréversible.',ok:'Vider',danger:1};asRender()},
  del(id){const ns=both(id);if(!ns.length)return;const b=killIds(ns.map(n=>n.id));pend=menu=null;render();undoB(b,(ns[0].k=='f'?'Dossier':ns.length>1?'Cours':'Paquet')+' supprimé')},
  del1(id){const n=G(id);if(!n)return;const b=killIds([id]);pend=menu=null;render();undoB(b,n.k=="qcm"?"QCM supprimés":"Flashcards supprimées")},
- nf(){ed={m:"new"};view="name";render()},
- ren(id){const b=both(id);ed={m:"ren",id:b[0].id,id2:b[1]?b[1].id:null};view="name";render()},
- ok(){const fv=ed.force;ed.force=null;const v=fv!=null?fv:$("nm").value.trim();if(!v){$("msg").textContent="Donne un nom.";return}
-  if(fv==null&&ed.id2){const d=["Flashcards","QCM"].map(x=>dupOf((G(ed.id)||{}).p,v+" · "+x,["fc","qcm"])).find(x=>x&&x.id!==ed.id&&x.id!==ed.id2);if(d){const e0=ed;dupAsk(cqB(d)||d.name,"un cours",()=>{if(ed!==e0||view!="name")return;ed.force=v;A.ok()},true);return}}
+ nf(){ed={m:"new"};AS={k:"nam"};namGo()},
+ ren(id){const b=both(id);ed={m:"ren",id:b[0].id,id2:b[1]?b[1].id:null};AS={k:"nam"};namGo()},
+ ok(){const fv=ed.force;ed.force=null;const nmi=$("nmn"),v=fv!=null?fv:nmi?nmi.value.trim():"";if(!v){AS={k:"nam",v:"",er:"Donne un nom."};asRender();return}
+  if(fv==null&&ed.id2){const d=["Flashcards","QCM"].map(x=>dupOf((G(ed.id)||{}).p,v+" · "+x,["fc","qcm"])).find(x=>x&&x.id!==ed.id&&x.id!==ed.id2);if(d){const e0=ed;dupAsk(cqB(d)||d.name,"un cours",()=>{if(ed!==e0)return;ed.force=v;A.ok()},true);return}}
   else if(fv==null){const p0=ed.m=="ren"?(G(ed.id)||{}).p:cur,k0=ed.m=="ren"?(G(ed.id)||{}).k:"f",d=dupOf(p0,v,k0=="f"?["f"]:["fc","qcm"],ed.m=="ren"?ed.id:null);
-   if(d&&!(ed.m=="ren"&&nm(G(ed.id).name.trim())==nm(v))){const e0=ed;dupAsk(d.name,d.k=="f"?"un dossier":"un paquet",()=>{if(ed!==e0||view!="name")return;ed.force=v;A.ok()},ed.m=="ren");return}}
-  if(ed.m=="ren"&&ed.id2){const ns=[ed.id,ed.id2].map(G).filter(Boolean),b=cqB(ns[0])||"";if(b!=v){const snap=snapF(ns,["name"]);ns.forEach(n=>{n.name=v+" · "+(n.k=="fc"?"Flashcards":"QCM");n.u=hlc()});save();A.cd(cur);undoP(snap,"Renommé",true);return}A.cd(cur);return}
-  if(ed.m=="ren"){const n0=G(ed.id);if(n0&&n0.name!=v){const snap=snapF([n0],["name"]);n0.name=v;n0.u=hlc();save();A.cd(cur);undoP(snap,"Renommé",true);return}}
-  if(ed.m=="new")S.nodes.push({id:uid(),p:cur,k:"f",name:v,u:hlc()});else{const n=G(ed.id);n.name=v;n.u=hlc()}save();A.cd(cur)},
- mv(id){ed={ids:both(id).map(n=>n.id)};view="move";render()},
- mvto(id){moveIds(ed.ids,nid(id));A.cd(cur)},
+   if(d&&!(ed.m=="ren"&&nm(G(ed.id).name.trim())==nm(v))){const e0=ed;dupAsk(d.name,d.k=="f"?"un dossier":"un paquet",()=>{if(ed!==e0)return;ed.force=v;A.ok()},ed.m=="ren");return}}
+  if(ed.m=="ren"&&ed.id2){const ns=[ed.id,ed.id2].map(G).filter(Boolean),b=cqB(ns[0])||"";if(b!=v){const snap=snapF(ns,["name"]);ns.forEach(n=>{n.name=v+" · "+(n.k=="fc"?"Flashcards":"QCM");n.u=hlc()});save();shEnd();undoP(snap,"Renommé",true);return}shEnd();return}
+  if(ed.m=="ren"){const n0=G(ed.id);if(n0&&n0.name!=v){const snap=snapF([n0],["name"]);n0.name=v;n0.u=hlc();save();shEnd();undoP(snap,"Renommé",true);return}}
+  if(ed.m=="new")S.nodes.push({id:uid(),p:cur,k:"f",name:v,u:hlc()});else{const n=G(ed.id);n.name=v;n.u=hlc()}save();shEnd()},
+ mv(id){ed={ids:both(id).map(n=>n.id)};AS={k:"mov"};asRender()},
+ mvto(id){if(id==="")return;moveIds(ed.ids,nid(id));shEnd()},
  imp(v){view="imp";impStep=2;impCp=false;menu=pend=null;Object.assign(imp2,{p:cur,w:v=="mn"?"mn":"ia",tx:"",nm:"",v:false,n:0});render();scrollTo(0,0)},
  imw(v){imp2.w=v;render()},
  imk(v){imp2.k=v;render()},
@@ -2709,7 +2715,7 @@ function hsync(){if(typeof history=="undefined"||!history.pushState)return;const
  hs.push(k);history.pushState(st,"")}catch(e){}}
 function restore(s){const i=s.k.indexOf(":"),p=i<0?s.k:s.k.slice(0,i),v=i<0?"":s.k.slice(i+1);
  if(view=="exam"&&ex&&!ex.done)clearInterval(xt);
- menu=pend=null;om=false;dr=null;
+ menu=pend=null;om=false;dr=null;if(AS){AS=null;CF=null}
  if(p=="b")return A.cd(G(v)&&!G(v).x?v:0);
  cur=G(s.c)&&!G(s.c).x?s.c:0;
  if(p=="st"){view="stats";hmSel=null}else if(p=="set"){view="set";SETP=v||null}else if(p=="trash")view="trash";
@@ -2865,15 +2871,15 @@ document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset&&t.dataset.ex!=null&&view=="edit"){const n=G(ed.id),it=n.items[+t.dataset.ex],v=t.value.trim();if(v)it.e=v;else delete it.e;n.u=hlc();save();flash("Explication enregistrée")}
  else if(t.id=="fi"){const f=t.files[0];t.value="";if(!f||!pk)return;flash("Préparation de l'image…");if(pk.cb){const cb=pk.cb;pk=null;loadImg(f).then(src=>{unflash();cb(src)}).catch(()=>flash("Image illisible : essaie une photo JPEG ou PNG."));return}loadImg(f).then(src=>{const n=G(pk.id),it=n.items[pk.i];it[pk.f]=newImg(src);n.u=hlc();gc();save();render();pk=null}).catch(()=>flash("Image illisible : essaie une photo JPEG ou PNG."))}
  else if(t.id=="fb"){const f=t.files[0];t.value="";if(!f)return;f.text().then(x=>{const o=JSON.parse(x);if(!o||!Array.isArray(o.nodes)||!o.nodes.every(n=>n&&n.id!=null&&n.k))throw 0;AS={k:"nxp",w:"bk"};rs={nodes:o.nodes.filter(n=>!n.x),np:o.nodes.filter(n=>!n.x&&(n.k=="fc"||n.k=="qcm")).length,date:o.date?new Date(o.date).toLocaleDateString("fr",{day:"numeric",month:"long",year:"numeric"}):"date inconnue"};bm="";render()}).catch(()=>{bm="Ce fichier n'est pas une sauvegarde de rev.";AS={k:"nxp",w:"bk"};render()})}});
-document.addEventListener("click",e=>{if(sw||dd){sw=false;dd=false;return}const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){if(!SFXNO[t.dataset.a])sfxTap();const sv=AS,inS=!!(sv&&t.closest("#asd"));if(inS)AS=null;A[t.dataset.a](t.dataset.v);
+document.addEventListener("click",e=>{if(sw||dd){sw=false;dd=false;return}const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){if(!SFXNO[t.dataset.a])sfxTap();const sv=AS,inS=!!(sv&&t.closest("#asd")),av=t.dataset.a;if(inS&&!(sv.k=="nxv"&&sv.w=="snd"&&av!="asc"))AS=null;A[t.dataset.a](t.dataset.v);
  /* feuilles-pages (Synchronisation, Sauvegarde, Corbeille) : une action dans la feuille la laisse ouverte ; une confirmation ouverte depuis elle y revient */
- if(inS){if(sv.k=="nxp"){if(AS==null&&t.dataset.a!="asc")AS=sv;else if(AS&&AS.k=="conf")AS.back=sv}else if(sv.k=="conf"&&sv.back&&AS==null)AS=sv.back}
+ if(inS){if(sv.k=="nxp"){if(AS==null&&t.dataset.a!="asc")AS=sv;else if(AS&&AS.k=="conf")AS.back=sv}else if(AS&&(sv.k=="mov"&&AS.k=="nfd"||sv.k=="nam"&&AS.k=="conf"))AS.back=sv;else if(sv.back&&AS==null&&(av=="asc"||sv.back.k=="nxp"))AS=sv.back}
  asRender()}});
 document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("pvsc"))pvEdges(t)},true);
-if(typeof addEventListener=="function"){addEventListener("resize",()=>{if(PV)pvFit()});if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(PV)pvFit()})}
+if(typeof addEventListener=="function"){addEventListener("resize",()=>{if(PV)pvFit();if(view=="imp"&&!!document.getElementById("im2")!=(impW()&&imp2.w!="mn"))render()});if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(PV)pvFit()})}
 document.addEventListener("keydown",e=>{if(AS&&e.key=="Escape"){AS=null;CF=null;asRender()}else if(PV&&e.key=="Escape"){PV=null;render()}});
 document.addEventListener("keydown",e=>{const g=e.target.tagName;
- if(e.key=="Enter"&&e.target.id=="nm"&&view=="name")return A.ok();
+ if(e.key=="Enter"&&e.target.id=="nmn"&&AS&&AS.k=="nam"){e.preventDefault();const sv=AS;sv.v=e.target.value;AS=null;A.ok();if(AS&&AS.k=="conf")AS.back=sv;return asRender()}
  if(view!="study"||deck.k!="fc"||/BUTTON|INPUT|TEXTAREA/.test(g))return;
  if(e.key==" "||e.key=="Enter"){e.preventDefault();A.flip("k")}else if(back&&e.key=="ArrowRight")A.yes();else if(back&&e.key=="ArrowLeft")A.no();else if(back&&cfg.srs&&!deck.free&&/^[1-4]$/.test(e.key))A.rate(e.key)});
 document.addEventListener("pointerdown",e=>{if(anp&&view=="study"&&!(e.target.closest&&e.target.closest('.dock [data-a="next"],[data-a="hes"]')))A.anx()},{capture:true,passive:true});
@@ -2975,7 +2981,7 @@ const nxInfo=()=>{const ds=desc(cur),fcA=ds.filter(n=>n.k=="fc"),qcA=ds.filter(n
  inf=ps=>{const c=cn(ps),w=Math.min(c.w,newLeft());return{r:c.r,w,t:cfg.srs?c.r+w:ps.reduce((s,n)=>s+n.items.length,0)}};
  return{fcA,qcA,fcP,qcP,F:inf(fcP),Q:inf(qcP),nHid:fcA.length+qcA.length-fcP.length-qcP.length}};
 const nxPill=d=>d?'<span class="nxp"><span class="vh">À réviser : </span>'+d+'</span>':"";
-const nxFc=n=>{const c=n.k=="f"?fcol(n):"";return c?' style="--fc:'+esc(c)+'"':""};const icN=(n,z)=>ic(n.k=="f"?"f":n.k,z,n.k=="f"?fcol(n):n.c);
+const nxFc=n=>{const c=n.k=="f"?fcol(n):"";return c?' style="--fc:'+esc(c)+'"':""};const icN=(n,z)=>ic(n.k=="f"?"f":n.k,z,n.k=="f"?fcI(n):n.c);
 /* deux boutons Flashcards / QCM d'un cours (constat 4) */
 const cqBt=n=>n.map(p=>{const hd=hidRel(p,cur),d=cfg.srs?dn(p):0,l=p.k=="fc"?"Flashcards":"QCM";return '<button type="button" class="cqb'+(hd?" hid":"")+'" data-a="go" data-v="'+p.id+'" aria-label="'+l+(d?' '+d:'')+', '+(d?'à réviser, ':'')+esc(nmU(p))+(hd?', exclu des révisions':'')+'">'+ic(p.k,18)+'<span>'+l+'</span>'+(hd?eyeI(14):"")+(d?' <span class="nxp">'+d+'</span>':'')+'</button>'}).join("");
 /* une ligne = un dossier, un paquet seul, ou un cours (u = [flashcards, QCM]) */
@@ -3164,7 +3170,7 @@ let SETP=null,NXS=false;const NXH=new Set();
 // accès direct (maquette 3 validée le 11/10/2026) : interrupteur clair | sombre qui montre le mode actuel, puis Réglages
 const nxThSw=()=>{/* 23/12/2026 (constat 18, demande d'Idriss) : plus affiché ; le thème se change seulement dans les Réglages */const d=dark();return '<button type="button" class="nxths" data-a="th" role="switch" aria-checked="'+d+'" aria-label="Mode sombre"><i'+(d?'':' class="on"')+'>'+ic("sun",15)+'</i><i'+(d?' class="on"':'')+'>'+ic("moon",15)+'</i></button>'},
  nxSetB=()=>'<button class="tg'+(view=="set"?' on" aria-current="page':'')+'" data-a="set" aria-label="Réglages">'+ic("set",20)+'</button>';
-const nxTgS=s=>'<span class="tgs nxtg">'+(s==2||sySt()=="err"?sydH():"")+'<button class="tg" data-a="stats" aria-label="Statistiques"'+(view=="stats"?' aria-current="page"':'')+'>'+ic("st",20)+'</button>'+nxSetB()+'</span>';
+const nxTgS=s=>'<span class="tgs nxtg">'+(s==2||sySt()=="err"?sydH():"")+'<button class="tg'+(view=="stats"?' on" aria-current="page':'')+'" data-a="stats" aria-label="Statistiques">'+ic("st",20)+'</button>'+nxSetB()+'</span>';
 const NXC={red:"#d9694a",ora:"#e09a2b",yel:"#c9a227",grn:"#4aa36a",tea:"#2fa3a3",blu:"#4a86e0",vio:"#8a6fd6",pnk:"#d867a6",gry:"#8e8b82"};
 const NXHELP={
  srs:"Après chaque carte, tu notes ta réponse (Oubliée, Difficile, Bien, Facile). L\'app calcule quand tu risques de l\'oublier et te la repropose juste avant (méthode FSRS, celle d\'Anki). Désactivée : tout le paquet est proposé à chaque fois.",
@@ -3182,7 +3188,7 @@ function nxSetHTML(){let sp=SETP;const C=NXC;if(sp=="sync"||sp=="bk"){AS={k:"nxp
   return top+'<h1>'+T+'</h1><div class="nxspg">'+(sp=="sync"?syncUI():sp=="bk"?bkUI():'<p class="help">Choisis une teinte pour les accents, repères et éléments actifs. Elle s\'adapte au thème clair ou sombre pour rester lisible.</p><div id="accent-slot"></div>')+'</div>'}
  const chv='<span class="nxsc" aria-hidden="true">'+ic("cr",16)+'</span>';
  const tog=(t,sb,a,on,icn,c,hk)=>{const o=hk&&NXH.has(hk);return '<div class="nxsr">'+I(icn,c)+'<span class="nxst"><b>'+t+'</b>'+(sb?'<small>'+sb+'</small>':'')+'</span>'
-  +(hk?'<button type="button" class="nxsq'+(o?" on":"")+'" data-a="nxh" data-v="'+hk+'" aria-label="Aide : '+t+'" aria-expanded="'+o+'">i</button>':'')
+  +(hk?'<button type="button" class="nxsq'+(o?" on":"")+'" data-a="nxh" data-v="'+hk+'" aria-label="Aide : '+t+'" aria-expanded="'+o+'">'+ic("info",20)+'</button>':'')
   +'<button type="button" class="row nxsw" role="switch" aria-checked="'+!!on+'" aria-label="'+t+'" data-a="'+a+'"><span class="swt" aria-hidden="true"></span></button></div>'+(o?'<p class="nxsh">'+NXHELP[hk]+'</p>':'')};
  const val=(t,sb,v,a,dv,icn,c,sid)=>'<button type="button" class="nxsr nxsv" data-a="'+a+'"'+(dv!=null?' data-v="'+dv+'"':'')+'>'+I(icn,c)+'<span class="nxst"><b>'+t+'</b>'+(sb?'<small'+(sid?' id="'+sid+'"':'')+'>'+sb+'</small>':'')+'</span>'+(v?'<span class="nxsval">'+v+'</span>':'')+chv+'</button>';
  const grp=(t,rows)=>'<h2 class="nxsgt">'+t+'</h2><div class="nxsg">'+rows.join("")+'</div>';
@@ -3196,24 +3202,20 @@ function nxSetHTML(){let sp=SETP;const C=NXC;if(sp=="sync"||sp=="bk"){AS={k:"nxp
  const home="";
  /* constats 29 et 30 : tout l'affichage au même endroit, sans les options qui n'ont pas d'effet sur cet appareil ; transparence du verre et lumière sous le doigt fixées */
  const big=innerWidth>=768||Math.min(screen.width||0,screen.height||0)>=700;
- const app=grp("Affichage",[val("Thème","",thL(),"nxv","th","moon",C.vio),
+ const app=grp("Affichage et sons",[val("Thème","",thL(),"nxv","th","moon",C.vio),
   val("Taille du texte des révisions","",["Normale","Grande","Très grande"][cfg.fs||0],"nxv","fs","txt",C.gry),
   tog("Couleur des dossiers en évidence","Pastille colorée derrière chaque icône de dossier","fht",cfg.fh,"f",C.tea,"fh"),
   tog("Lignes serrées","Pour voir plus de dossiers à la fois","dens",cfg.cp,"vl",C.gry)]
   .concat(big?[tog("Mise en page grand écran","Dossiers dans une colonne à gauche","ipad",cfg.ipad,"vg",C.blu,"ipad")]:[])
   .concat([tog("Série et objectif du jour","Sur l\'accueil et dans les statistiques","sk",!cfg.nosk,"flame",C.red)])
-  .concat(cfg.srs?[tog("Révisions à venir","Graphique des 7 prochains jours, dans les statistiques","fcst",cfg.fc!==0,"cal",C.vio)]:[]));
- const snd=grp("Sons",[tog("Effets sonores","Sur les réponses, les boutons et le glisser-déposer","snd",!!cfg.snd,"snd",C.tea)]
-  .concat(cfg.snd?[val("Volume","",(cfg.sndv==null?60:cfg.sndv)+" %","nxv","sndv","snd",C.gry),
-   tog("Réponses des QCM","Un son quand ta réponse est juste ou fausse","sndq",cfg.sndq!==false,"qcm",C.grn),
-   tog("Boutons et panneaux","Un petit tic sur les boutons, un son à l\'ouverture d\'un panneau","snb",cfg.snb!==false,"play",C.blu),
-   tog("Glisser-déposer","Un son quand tu prends puis déposes un dossier ou un paquet","sndd",cfg.sndd!==false,"f",C.ora)]:[]));
+  .concat(cfg.srs?[tog("Révisions à venir","Graphique des 7 prochains jours, dans les statistiques","fcst",cfg.fc!==0,"st",C.vio)]:[])
+  .concat([val("Sons",cfg.snd?"Volume "+(cfg.sndv==null?60:cfg.sndv)+" %":"Réponses, boutons et glisser-déposer",cfg.snd?"Activés":"Désactivés","nxv","snd","snd",C.tea)]));
  const sto=stoHTML(),stoTx=sto.slice(sto.indexOf('id="sti">')+9,sto.lastIndexOf("</p>"));
  const data=grp("Données",[val("Synchronisation",cfg.code?"Entre tes appareils, avec ton code":"Retrouve tes paquets sur tes autres appareils",!cfg.code?"Désactivée":sySt()=="err"?"Échec":"Activée","nxsp","sync","cloud",C.tea),
   val("Sauvegarde",esc(bkInfo()),"","nxsp","bk","down",C.grn),
   '<div class="nxsr">'+I("info",C.gry)+'<span class="nxst"><b>Stockage sur cet appareil</b><small id="sti">'+stoTx+'</small></span></div>',
   val("Corbeille","Conservés 30 jours",nt?nt+(nt>1?" éléments":" élément"):"Vide","tr",null,"trash",C.gry)]);
- return crumbs()+'<h1>Réglages</h1><div class="sgrid nxset"><section class="sgc">'+rev+home+'</section><section class="sgc">'+app+snd+'</section><section class="sgc">'+data+'</section></div><div id="contrast-settings" hidden></div>'}  // le sélecteur de couleur vit dans sa sous-page : cet emplacement vide empêche son script de l'ajouter ici
+ return crumbs()+'<h1>Réglages</h1><div class="sgrid nxset"><section class="sgc">'+rev+home+'</section><section class="sgc">'+app+'</section><section class="sgc">'+data+'</section></div><div id="contrast-settings" hidden></div>'}  // le sélecteur de couleur vit dans sa sous-page : cet emplacement vide empêche son script de l'ajouter ici
 // feuille de choix d'une valeur
 function nxValHTML(){const w=AS.w,r=(a,v,l,on)=>'<button type="button" class="asr nxck" role="menuitemradio" aria-checked="'+on+'" data-a="'+a+'" data-v="'+v+'"><span>'+l+'</span>'+(on?'<i aria-hidden="true">'+CK+'</i>':'')+'</button>',
  p=t=>'<p class="help nxh">'+t+'</p>';
@@ -3221,7 +3223,9 @@ function nxValHTML(){const w=AS.w,r=(a,v,l,on)=>'<button type="button" class="as
  if(w=="nl")return asShell("Nouvelles cartes par jour",'<div class="asg">'+[10,20,30,50,0].map(v=>r("nl",v,v||"Sans limite",cfg.nl==v)).join("")+'</div>'+p("Cartes et questions jamais vues proposées chaque jour, pour garder une charge régulière. "+(cfg.nl?"Il en reste "+newLeft()+" aujourd\'hui, sur tous tes appareils. ":"")+""));
  if(w=="th")return asShell("Thème",'<div class="asg">'+[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(([v,l])=>r("thm",v,l,(TH||"auto")==v)).join("")+'</div>'+p("Automatique suit le réglage clair ou sombre de l\'appareil. Ton choix s\'applique sur tous tes appareils."));
  if(w=="fs")return asShell("Taille du texte des révisions",'<div class="asg">'+[[0,"Normale"],[1,"Grande"],[2,"Très grande"]].map(([v,l])=>r("fs",v,l,(cfg.fs||0)==v)).join("")+'</div>'+p("Questions, réponses et propositions, en révision comme en examen."));
- if(w=="sndv")return asShell("Volume des sons",'<div class="asg">'+[20,40,60,80,100].map(v=>r("sndv",v,v+" %",(cfg.sndv==null?60:cfg.sndv)==v)).join("")+'</div>'+p("Le bouton silencieux de l\'iPad ou de l\'iPhone peut couper les sons."));
+ if(w=="snd"){const t=(a,l,sb,on)=>'<button type="button" class="asr rvk" role="switch" aria-checked="'+!!on+'" data-a="'+a+'"><span class="rvl"><b>'+l+'</b><small>'+sb+'</small></span><span class="swt" aria-hidden="true"></span></button>',vo=cfg.sndv==null?60:cfg.sndv;
+  return asShell("Sons",'<div class="asg">'+t("snd","Effets sonores",cfg.snd?"Activés sur tous tes appareils":"Désactivés",cfg.snd)+'</div>'+(cfg.snd?'<span class="lbl" id="svl">Volume</span><div class="seg" role="radiogroup" aria-labelledby="svl">'+[20,40,60,80,100].map(v=>'<button type="button" role="radio" class="'+(vo==v?"on":"")+'" aria-checked="'+(vo==v)+'" data-a="sndv" data-v="'+v+'">'+v+' %</button>').join("")+'</div><span class="lbl">Quand jouer un son</span><div class="asg">'
+   +t("sndq","Réponses des QCM","Quand ta réponse est juste ou fausse",cfg.sndq!==false)+t("snb","Boutons et panneaux","Un petit tic sur les boutons, un son à l\'ouverture d\'un panneau",cfg.snb!==false)+t("sndd","Glisser-déposer","Quand tu prends puis déposes un dossier ou un paquet",cfg.sndd!==false)+'</div>'+p("Le bouton silencieux de l\'iPad ou de l\'iPhone peut couper les sons."):""))}
  if(w=="gl"&&window.glassUI)return asShell("Transparence du verre",glassUI().replace('<h2 class="h2">Liquid Glass</h2>',''));
  return ""}
 A.nxv=v=>{AS={k:"nxv",w:v};asRender()};
@@ -3236,18 +3240,30 @@ if(typeof addEventListener=="function")document.addEventListener("change",e=>{if
 let PVV=null;
 /* 23/12/2026 (constat 10) : on coche une destination, puis « Déplacer ici » (avant : un toucher déplaçait tout de suite, avec une flèche qui annonçait un écran suivant). Le même arbre sert à « Ranger dans » (nouveau paquet). */
 const nxDst=(v,d,icon,name,on,now,a)=>'<button type="button" class="nxsr nxmvr'+(on?" on":"")+'" role="radio" aria-checked="'+on+'" style="--d:'+d+'" data-a="'+a+'" data-v="'+v+'"><span class="nxmvi">'+icon+'</span><span class="nxst"><b>'+esc(name)+'</b>'+(now?'<small>Emplacement actuel</small>':'')+'</span><span class="cb'+(on?" on":"")+'">'+(on?CK:"")+'</span></button>';
-const nxTree=(p,d,ex,to,now,a)=>kids(p).filter(n=>n.k=="f"&&!ex.includes(n.id)).map(n=>nxDst(n.id,d,ic("f",20,fcol(n)),n.name,String(to)==String(n.id),now!=null&&String(now)==String(n.id),a)+nxTree(n.id,d+1,ex,to,now,a)).join("");
+const nxTree=(p,d,ex,to,now,a)=>kids(p).filter(n=>n.k=="f"&&!ex.includes(n.id)).map(n=>nxDst(n.id,d,ic("f",20,fcI(n)),n.name,String(to)==String(n.id),now!=null&&String(now)==String(n.id),a)+nxTree(n.id,d+1,ex,to,now,a)).join("");
 const nxDstH=(ex,to,now,a)=>'<div class="nxsg nxmv" role="radiogroup" aria-label="Destination">'+nxDst("0",0,ic("home",20),"Accueil",String(to)=="0",now!=null&&String(now)=="0",a)+nxTree(0,1,ex,to,now,a)+'</div>';
-const nxMoveHTML=()=>{const now=same(),ok=ed.to!=null&&!(now!=null&&String(now)==String(ed.to));return nxDstH(ed.ids,ed.to,now,"mvs")+'<div class="dkf" aria-hidden="true"></div><div class="dock"><button type="button" class="b" data-a="nfd">Nouveau dossier</button><button type="button" class="b ok" data-a="mvto" data-v="'+(ed.to==null?"":ed.to)+'"'+(ok?"":" disabled")+'>Déplacer ici</button></div>'};
-A.mvs=v=>{ed.to=v;render()};
+/* 23/12/2026 (second audit, 12) : nommer, choisir une couleur et déplacer s'ouvrent en feuille, comme la date d'examen ou « Ranger dans » (avant : trois pages entières pour des tâches courtes). La liste reste derrière. */
+const movHTML=()=>{const L=ed&&ed.ids?ed.ids.filter(i=>G(i)&&!G(i).x):[];if(!L.length)return"";ed.ids=L;if(ed.to!=null&&nid(ed.to)&&(!G(ed.to)||G(ed.to).x))ed.to=null;const now=same(),ok=ed.to!=null&&!(now!=null&&String(now)==String(ed.to)),k=cntU(L);
+ return asShell("Déplacer "+(k==1?"« "+nmU(G(L[0]))+" »":k+" éléments"),nxDstH(L,ed.to,now,"mvs")+'<div class="shf"><button type="button" class="b" data-a="nfd">Nouveau dossier</button><button type="button" class="b ok" data-a="mvto" data-v="'+(ed.to==null?"":ed.to)+'"'+(ok?"":" disabled")+'>Déplacer ici</button></div>')};
+A.mvs=v=>{ed.to=v;AS={k:"mov"};asRender()};
+const namHTML=()=>{const r=ed&&ed.m=="ren",n=r?G(ed.id):null;if(!ed||r&&(!n||n.x))return"";const w=cur?G(cur):null;
+ return asShell(r?"Renommer":"Nouveau dossier",'<label class="hgl" for="nmn">Nom</label><input id="nmn" maxlength="60" enterkeyhint="done" placeholder="'+(r&&n.k!="f"?"Ex. Cours 9 : La méiose":"Ex. Biologie cellulaire")+'" value="'+esc(AS.v!=null?AS.v:r?nmU(n):"")+'"><p class="help'+(AS.er?" pv-ko":"")+'" role="status">'+(AS.er?esc(AS.er):r?"":"Il sera créé dans "+(w?"« "+esc(w.name)+" »":"l\'accueil")+".")+'</p><button type="button" class="b ok rvgo" data-a="ok">'+(r?"Renommer":"Créer")+'</button>')};
+const namGo=()=>{asRender();const i=document.getElementById("nmn");if(i)try{i.focus();if(ed.m=="ren")i.select()}catch(e){}};
+const colHTML=()=>{const L=ed&&ed.ids?ed.ids.map(G).filter(n=>n&&!n.x):[];if(!L.length)return"";const c0=L[0].c||"",kn=PAL.indexOf(c0)>=0;
+ return asShell(L.length>1?"Couleur des dossiers":"Couleur du dossier",'<div class="pal">'+PAL.map((c,i)=>'<button type="button" class="pc'+(c==c0?" cur":"")+'" aria-pressed="'+(c==c0)+'" data-a="setc" data-v="'+c+'">'+ic("f",30,c||"var(--mut)")+'<span>'+PN[i]+'</span></button>').join("")
+  /* 21/10/2026 : le toucher doit tomber directement sur le vrai champ (un clic() programmatique ne marche pas sur iPad) ; pendant que le sélecteur est ouvert, render() est différé pour ne pas détruire le champ (COLP) */
+  +'<div class="pc pcc'+(c0&&!kn?" cur":"")+'"><span class="cwheel"></span><span>Autre…</span><input type="color" id="colx" aria-label="Choisir une couleur personnalisée" value="'+(c0&&!kn&&/^#[0-9a-f]{6}$/i.test(c0)?c0:"#d9694a")+'"></div></div>')};
+const shEnd=()=>{AS=null;ASP=null;selm=false;selset.clear();render()};
 A.nfd=v=>{const dst=v=="imp";AS={k:"nfd",p:nid(dst?imp2.p||0:ed.to!=null?ed.to:same()||0),dst};asRender();const i=document.getElementById("nfn");if(i)try{i.focus()}catch(e){}};
 A.nfk=()=>{const o=AS&&AS.k=="nfd"?AS:NFD,i=document.getElementById("nfn"),v=i?i.value.trim():"";if(!o)return;if(!v||dupOf(o.p,v,["f"])){AS={...o,er:v?"Un dossier porte déjà ce nom ici.":"Donne un nom.",v};asRender();return}
- const id=uid();S.nodes.push({id,p:o.p,k:"f",name:v,u:hlc()});save();if(o.dst){imp2.p=id;AS=null}else ed.to=id;AS=null;render()};
+ const id=uid();S.nodes.push({id,p:o.p,k:"f",name:v,u:hlc()});save();if(o.dst){imp2.p=id;AS=null}else{ed.to=id;AS=o.back||null}render()};
 A.dst=()=>{AS={k:"dst"};asRender()};
 A.dsv=v=>{imp2.p=nid(v);impDst()};
 let NFD=null;
-const nfdHTML=()=>{NFD=AS;const w=AS.p?G(AS.p):null;return asShell("Nouveau dossier",'<label class="hgl" for="nfn">Nom</label><input id="nfn" maxlength="60" enterkeyhint="done" placeholder="Ex. Biologie cellulaire" value="'+esc(AS.v||"")+'"><p class="help'+(AS.er?" pv-ko":"")+'">'+(AS.er?esc(AS.er):"Il sera créé dans "+(w?"« "+esc(w.name)+" »":"l\'accueil")+".")+'</p><button type="button" class="b ok rvgo" data-a="nfk">Créer le dossier</button>')};
-document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target&&e.target.id=="nfn"){e.preventDefault();AS=null;A.nfk();asRender()}});
+const nfdHTML=()=>{NFD=AS;const w=AS.p?G(AS.p):null;return asShell("Nouveau dossier",'<label class="hgl" for="nfn">Nom</label><input id="nfn" maxlength="60" enterkeyhint="done" placeholder="Ex. Biologie cellulaire" value="'+esc(AS.v||"")+'"><p class="help'+(AS.er?" pv-ko":"")+'">'+(AS.er?esc(AS.er):"Il sera créé dans "+(w?"« "+esc(w.name)+" »":"l\'accueil")+".")+'</p><button type="button" class="b ok rvgo" data-a="nfk">Créer</button>')};
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target&&e.target.id=="nfn"){e.preventDefault();A.nfk();asRender()}});
+/* le texte tapé survit à un rafraîchissement (synchronisation) pendant la saisie */
+document.addEventListener("input",e=>{const t=e.target;if(t&&AS&&(t.id=="nmn"&&AS.k=="nam"||t.id=="nfn"&&AS.k=="nfd"))AS.v=t.value});
 function nxTrashHTML(sheet){const rs=trashRoots(),now=Date.now(),pl=(k,a,b)=>k+" "+(k>1?b:a);
  let h=sheet?'<p class="help nxsqh">Les dossiers et paquets supprimés sont conservés 30 jours, puis effacés définitivement.</p>':'<div class="tb"><div class="crw"><button class="bk" data-a="set">'+ic("chev",22)+'<span>Réglages</span></button></div>'+tg(1)+'</div><h1>Corbeille</h1><p class="help nxsqh">Les dossiers et paquets supprimés sont conservés 30 jours, puis effacés définitivement.</p>';
  if(!rs.length)return h+'<div class="empty">La corbeille est vide.</div>';
@@ -3276,7 +3292,7 @@ function nxStats(logs,d0,cells,t30,k,today){const pl=(n,a,b)=>n+" "+(n>1?b:a);
  /* 23/12/2026 (constats 32 à 34, maquette F) : un seul bloc de chiffres (sans répétition), « À venir » avec le retard à part et « Étaler », calendrier avec mois et jours ; flamme = série partout */
  const ro=NXH.has("ret"),dueN=cfg.srs?(c=>c.r+Math.min(c.w,newLeft()))(cn(desc(0).filter(p=>isPack(p)&&!hidRel(p,0)))):0,tot=today+dueN,wl=k=>k==0?"auj.":k==1?"demain":new Date((d0+k)*864e5).toLocaleDateString("fr",{timeZone:"UTC",weekday:"short"});
  let h=crumbs()+'<h1>Statistiques</h1><div class="nxs2 nxst0"><div><h2 class="nxs">Aujourd\'hui</h2><div class="pn nxsum"><b class="nxsb">'+(cfg.srs&&tot?today+' sur '+tot:pl(today,"révision","révisions"))+'</b>'+(cfg.srs&&tot?'<div class="bar" role="img" aria-label="'+today+' révisions faites sur '+tot+'"><i style="width:'+Math.round(today/tot*100)+'%"></i></div>':'')
-  +'<div class="nxsl">'+(cfg.nosk?'':'<span>'+ic("flame",17)+'<b>'+k+'</b> '+(k>1?"jours d\'affilée":"jour d\'affilée")+'</span>')+(cfg.srs?'<span>'+ic("tgt",17)+(rp==null?'Mémorisation : bientôt':'<b class="nxkv'+rcl+'">'+rp+' %</b> de cartes retenues')+'<button type="button" class="nxsq nxkq'+(ro?" on":"")+'" data-a="nxh" data-v="ret" aria-label="Aide : cartes retenues" aria-expanded="'+ro+'">i</button></span>':'')+'</div>'
+  +'<div class="nxsl">'+(cfg.nosk?'':'<span>'+ic("flame",17)+'<b>'+k+'</b> '+(k>1?"jours d\'affilée":"jour d\'affilée")+'</span>')+(cfg.srs?'<span>'+ic("tgt",17)+(rp==null?'Mémorisation : bientôt':'<b class="nxkv'+rcl+'">'+rp+' %</b> de cartes retenues')+'<button type="button" class="nxsq nxkq'+(ro?" on":"")+'" data-a="nxh" data-v="ret" aria-label="Aide : cartes retenues" aria-expanded="'+ro+'">'+ic("info",20)+'</button></span>':'')+'</div>'
   +(ro&&cfg.srs?'<p class="nxsh nxkh">'+(rp==null?"Le pourcentage s\'affiche après 20 révisions de cartes déjà apprises ("+rn+" pour l\'instant).":"Cartes déjà apprises que tu as retrouvées ces 30 derniers jours, sur "+rn+" révisions. Ton objectif : "+tg+" %.")+'</p>':'')+'</div></div>';
  const x=hmSel??d0,c=(()=>{let s=0;logs.forEach(l=>{s+=(l.h||{})[x]||0});return s})();
  if(fcOn){const N=7,cc=Array(N).fill(0);let late=0;allPacks().forEach(p=>(p.items||[]).forEach(i=>{if(i.d==null)return;const j=i.d-d0;if(j<0)late++;else if(j<N)cc[j]++}));const mx=Math.max(1,...cc),su=cuAct();
@@ -3358,14 +3374,6 @@ function render0(){
    +'</section><section class="sgc">'+sec("Données")+syncUI()+'<h2 class="h2">Sauvegarde</h2>'+bkUI()
    +stoHTML()+'<h2 class="h2">Corbeille</h2><button class="item row" data-a="tr"><span class="tx"><b>Éléments supprimés</b><small>'+(n=>n?n+(n>1?" éléments":" élément")+" · conservés 30 jours":"Vide · les suppressions sont conservées 30 jours")(trashRoots().length)+'</small></span><i class="chv">'+ic("cr",16)+'</i></button>'
    +'</section></div><div class="dock"><button class="b" data-a="cd" data-v="'+cur+'">Fermer</button></div>';
- }else if(view=="col"){
-  h=crumbs()+'<h1>Couleur du dossier</h1><div class="pal">'+PAL.map((c,i)=>'<button class="pc" data-a="setc" data-v="'+c+'">'+ic("f",34,c)+'<span>'+PN[i]+'</span></button>').join("")+'</div><div class="dock"><button class="b" data-a="cd" data-v="'+cur+'">Annuler</button></div>';
- }else if(view=="name"){
-  h=crumbs()+'<h1>'+(ed.m=="new"?"Nouveau dossier":"Renommer")+'</h1><label class="hgl" for="nm">Nom</label><input id="nm" maxlength="60" placeholder="Ex. Biologie cellulaire" value="'+(ed.m=="ren"?esc(G(ed.id).name):"")+'"><p class="help" id="msg"></p><div class="dock"><button class="b" data-a="cd" data-v="'+cur+'">Annuler</button><button class="b ok" data-a="ok">Enregistrer</button></div>';
- }else if(view=="move"&&cfg.nx){
-  h=crumbs()+'<h1>Déplacer '+(ed.ids.length==1?'« '+esc(G(ed.ids[0]).name)+' »':ed.ids.length+' éléments')+'</h1>'+nxMoveHTML();
- }else if(view=="move"){
-  h=crumbs()+'<h1>Déplacer '+(ed.ids.length==1?'« '+esc(G(ed.ids[0]).name)+' »':ed.ids.length+' éléments')+'</h1><button class="opt" data-a="mvto" data-v="0">'+ic("home",18)+'<span>Accueil</span>'+(same()===0?' <span class="tag">actuel</span>':'')+'</button>'+tree(0,1,ed.ids)+'<div class="dock"><button class="b" data-a="cd" data-v="'+cur+'">Annuler</button></div>';
  }else if(view=="search"&&cfg.nx){
   h='<div class="nxsqt"><label class="nxsqf">'+ic("search",19)+'<input id="sq" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-label="Rechercher" placeholder="Dossiers, paquets, cartes" value="'+esc(sq)+'"><button type="button" class="nxsqx" data-a="nxsqc" aria-label="Effacer">×</button></label><button type="button" class="nxsqa" data-a="cd" data-v="'+cur+'">Annuler</button></div><div id="sres">'+searchResultsHTML()+'</div>';
  }else if(view=="search"){
@@ -3374,11 +3382,11 @@ function render0(){
  }else if(view=="imp"){
   /* 23/12/2026 (constats 25 à 28, maquette E) : un seul écran et un seul bouton principal, qui change : Copier la consigne → Coller la réponse → Créer. Destination modifiable, création à la main. Vocabulaire neutre à l'écran (choix d'Idriss) ; la consigne, elle, est écrite pour Claude. */
   const mn=imp2.w=="mn";
-  h=crumbs()+'<h1>'+(mn?"Paquet vide":"Nouveau cours")+'</h1><div class="seg nxseg" role="radiogroup" aria-label="Comment créer les cartes">'+[["ia","Avec ton IA"],["mn","À la main"]].map(([v,l])=>'<button type="button" role="radio" aria-checked="'+((v=="mn")==mn)+'" class="'+((v=="mn")==mn?"on":"")+'" data-a="imw" data-v="'+v+'">'+l+'</button>').join("")+'</div>';
+  h=crumbs()+'<h1>Nouveau cours</h1><div class="seg nxseg" role="radiogroup" aria-label="Comment créer les cartes">'+[["ia","Avec ton IA"],["mn","À la main"]].map(([v,l])=>'<button type="button" role="radio" aria-checked="'+((v=="mn")==mn)+'" class="'+((v=="mn")==mn?"on":"")+'" data-a="imw" data-v="'+v+'">'+l+'</button>').join("")+'</div>';
   const dst='<button type="button" class="nxsr nxdst" id="im-dst" data-a="dst">'+impDstH()+'</button>';
   if(mn)h+='<div class="imf"><label class="hgl" for="nm">Nom du paquet</label><input id="nm" maxlength="60" placeholder="Ex. Cours 9 : La méiose" value="'+esc(imp2.nm||"")+'"><span class="hgl">Type</span><div class="seg" role="radiogroup" aria-label="Type de paquet">'+[["fc","Flashcards"],["qcm","QCM"]].map(([v,l])=>'<button type="button" role="radio" aria-checked="'+((imp2.k||"fc")==v)+'" class="'+((imp2.k||"fc")==v?"on":"")+'" data-a="imk" data-v="'+v+'">'+l+'</button>').join("")+'</div>'+dst+'<p class="help" id="msg" role="status"></p></div>';
-  else h+='<h2 class="nxs"><i class="stn">1</i>Copie la consigne</h2><div class="pn imp1"><p>Colle-la dans ton IA et joins ton cours : PDF, photos, captures ou texte.</p>'+(impCp?'<p class="imok">'+CK+'<span>Consigne copiée</span></p>':'')+'<div class="imr">'+(impCp?'<button type="button" class="b sm" data-a="cp">Copier à nouveau</button>':'')+'<button type="button" class="b sm" data-a="impv" aria-expanded="'+!!imp2.v+'">'+(imp2.v?"Masquer la consigne":"Lire la consigne")+'</button></div><textarea id="pr" readonly aria-label="Consigne à copier"'+(imp2.v?'':' hidden')+'>'+esc(PR)+'</textarea></div>'
-   +'<h2 class="nxs"><i class="stn">2</i>Colle la réponse</h2><p class="help imh">Copie-la avec le bouton « Copier » de ton IA, sans la modifier.</p><textarea id="tx" aria-label="Réponse de ton IA" placeholder="Le texte complet renvoyé par ton IA">'+esc(imp2.tx||"")+'</textarea><p class="help" id="msg" role="status"></p><div class="imf" id="imf"'+(imp2.tx||imp2.mode=="add"?'':' hidden')+'><label class="hgl" for="nm" id="nml">Nom du cours</label><input id="nm" maxlength="60" placeholder="Ex. Cours 9 : La méiose" value="'+esc(imp2.nm||"")+'">'+dst+'</div>';
+  else h+='<h2 class="nxs"><i class="stn">1</i>Copie la consigne</h2><div class="pn imp1"><p>Colle-la dans ton IA et joins ton cours : PDF, photos, captures ou texte.</p>'+(impCp?'<p class="imok">'+CK+'<span>Consigne copiée</span></p>':'')+'<div class="imr">'+(impCp?'<button type="button" class="b sm" data-a="cp">Copier à nouveau</button>':impW()?'<button type="button" class="b sm ok" data-a="cp">'+ic("cpy",18)+'<span>Copier la consigne</span></button>':'')+'<button type="button" class="b sm" data-a="impv" aria-expanded="'+!!imp2.v+'">'+(imp2.v?"Masquer la consigne":"Lire la consigne")+'</button></div><textarea id="pr" readonly aria-label="Consigne à copier"'+(imp2.v?'':' hidden')+'>'+esc(PR)+'</textarea></div>'
+   +'<h2 class="nxs"><i class="stn">2</i>Colle la réponse</h2><p class="help imh">Copie-la avec le bouton « Copier » de ton IA, sans la modifier.</p><textarea id="tx" aria-label="Réponse de ton IA" placeholder="Le texte complet renvoyé par ton IA">'+esc(imp2.tx||"")+'</textarea>'+(impW()?'<div class="imr" id="im2"'+(String(imp2.tx||"").trim()?' hidden':'')+'><button type="button" class="b sm'+(impCp?' ok':'')+'" data-a="pst">'+ic("pst",18)+'<span>Coller la réponse</span></button></div>':'')+'<p class="help" id="msg" role="status"></p><div class="imf" id="imf"'+(imp2.tx||imp2.mode=="add"?'':' hidden')+'><label class="hgl" for="nm" id="nml">Nom du cours</label><input id="nm" maxlength="60" placeholder="Ex. Cours 9 : La méiose" value="'+esc(imp2.nm||"")+'">'+dst+'</div>';
   h+='<div class="dkf" aria-hidden="true"></div><div class="dock" id="imd">'+impBt()+'</div>';
  }else if(view=="edit"){
   const n=G(ed.id);
@@ -3425,7 +3433,7 @@ function render0(){
    if(!val&&qNoKey(it))h+='<p class="help qnk" role="status">Cette question n\'a aucune bonne réponse définie : elle ne peut pas être validée.</p><button type="button" class="lnk qnk" data-a="qfx">'+(it.fx?"Retirer de « À corriger »":"Signaler à corriger")+'</button>';
    h+='</div><div class="dock">'+(!val&&qNoKey(it)?'<button class="b" data-a="qskip">Passer</button>':'<button class="b ok'+(val&&anp?" an":"")+'" data-a="'+(val?"next":"val")+'"'+(!val&&!qvOk()?' disabled':'')+'>'+(val?(idx+1>=n?"Voir le score":"Suivant"):"Valider")+'</button>')+'</div>'}
  }
- if(cfg.nx&&/^(col|stats)$/.test(view))h=h.replace(/<div class="dock"><button class="b" data-a="cd" data-v="[^"]*">(Annuler|Fermer)<\/button><\/div>/,"");
+ if(cfg.nx&&view=="stats")h=h.replace(/<div class="dock"><button class="b" data-a="cd" data-v="[^"]*">(Annuler|Fermer)<\/button><\/div>/,"");
  const ap=$("app");if(ap.dataset)ap.dataset.view=view;document.documentElement.setAttribute("data-home",view=="browse"&&!cur?"1":"0");ap.innerHTML=h;hsync();asRender();{const sc=document.querySelector(".pvsc");if(sc){pvFit();sc.scrollTop=pvTop;pvEdges(sc)}}
  if(view=="set")stoFill();
  if(document.querySelector&&val){const e=document.querySelector(".opt.ko,.opt.miss"),r=e||document.querySelector(".res");if(r&&r.scrollIntoView)r.scrollIntoView({block:e?"center":"nearest",behavior:"smooth"})}
@@ -3866,7 +3874,7 @@ if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: da
   return kids(pid).filter(qhas).map(function(n){
    var f=n.k==="f",s=stOf(n),op=XS.open.has(n.id);
    var h='<div class="xr'+(hidRel(n,cur)?" hid":"")+'" style="padding-left:'+d*16+'px" data-open="'+(op?1:0)+'"><button class="xc" data-a="xsel" data-v="'+n.id+'" aria-pressed="'+(s.s===2?"true":s.s===1?"mixed":"false")+'" aria-label="Sélectionner '+esc(n.name)+'"><span class="cb'+(s.s===2?" on":s.s===1?" on mix":"")+'">'+(s.s===2?CK:s.s===1?DASH:"")+'</span></button>'
-    +'<button class="xn" data-a="xfo" data-v="'+n.id+'" aria-expanded="'+op+'"><span class="ic">'+ic(f?"f":"qcm",19,f?fcol(n):n.c)+'</span><span class="xtt">'+esc(f?n.name:cqB(n)||n.name)+'</span>'+(n.h?eyeI(14):'')+'<small>'+s.c+'/'+s.t+'</small><i class="chv">'+ic("cr",15)+'</i></button></div>';
+    +'<button class="xn" data-a="xfo" data-v="'+n.id+'" aria-expanded="'+op+'"><span class="ic">'+ic(f?"f":"qcm",19,f?fcI(n):n.c)+'</span><span class="xtt">'+esc(f?n.name:cqB(n)||n.name)+'</span>'+(n.h?eyeI(14):'')+'<small>'+s.c+'/'+s.t+'</small><i class="chv">'+ic("cr",15)+'</i></button></div>';
    if(op){
     if(f)h+=rows(n.id,d+1);
     else h+=n.items.map(function(it,i){var k=n.id+"#"+i,on=XS.sel.has(k);return '<div class="xr xq" style="padding-left:'+(d+1)*16+'px"><button class="xc" data-a="xsel" data-v="'+k+'" aria-pressed="'+on+'" aria-label="Sélectionner la question"><span class="cb'+(on?" on":"")+'">'+(on?CK:"")+'</span></button><button class="xn" data-a="xsel" data-v="'+k+'"><span class="xtt">'+fmt(it.q)+'</span></button></div>'}).join("");
@@ -3910,21 +3918,10 @@ if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: da
   var P=[["","Par défaut"],["#d04a4a","Rouge"],["#d9694a","Corail"],["#e09a2b","Orange"],["#c9a227","Jaune"],["#8fb339","Lime"],["#4aa36a","Vert"],["#2f8f6a","Forêt"],["#4fbf9f","Menthe"],["#2fa3a3","Turquoise"],["#4fb3e8","Ciel"],["#4a86e0","Bleu"],["#3a66c0","Marine"],["#5a5bd6","Indigo"],["#8a6fd6","Violet"],["#d867a6","Rose"],["#c73c8d","Fuchsia"],["#a8734a","Brun"],["#7c8aa0","Ardoise"]];
   PAL.length=0;PN.length=0;P.forEach(function(x){PAL.push(x[0]);PN.push(x[1])});
  })();
- var COLP=false,COLPEND=false,oRender=render;render=function(){if(COLP&&view==='col'){COLPEND=true;return}return oRender.apply(this,arguments)};
- function colUI(){
-  if(view!=="col")return;var pal=$q("#app .pal");if(!pal)return;
-  var n0=ed&&ed.ids&&ed.ids.length?G(ed.ids[0]):null,cur0=n0&&n0.c?n0.c:"";
-  [].forEach.call(pal.querySelectorAll(".pc"),function(b){if(b.dataset.v===cur0)b.classList.add("cur")});
-  if(pal.querySelector(".pcc"))return;
-  var known=PAL.indexOf(cur0)>=0,t=document.createElement("div");t.className="pc pcc"+(cur0&&!known?" cur":"");
-  t.innerHTML='<span class="cwheel"></span><span>Autre…</span><input type="color" aria-label="Choisir une couleur personnalisée" value="'+(cur0&&!known&&/^#[0-9a-f]{6}$/i.test(cur0)?cur0:"#d9694a")+'">';
-  /* 21/10/2026 : le toucher doit tomber directement sur le vrai champ (un clic() programmatique ne marche pas sur iPad : le bouton paraissait mort) ; pendant que le sélecteur est ouvert, render() est différé pour ne pas détruire le champ */
-  var ci=t.querySelector("input");
-  ci.addEventListener("focus",function(){COLP=true});
-  ci.addEventListener("change",function(e){COLP=false;A.setc(e.target.value)});
-  ci.addEventListener("blur",function(){setTimeout(function(){if(COLP){COLP=false;if(COLPEND){COLPEND=false;render()}}},400)});
-  pal.appendChild(t);
- }
+ var COLP=false,COLPEND=false,oRender=render;render=function(){if(COLP&&AS&&AS.k==='col'&&byId("colx")){COLPEND=true;return}COLP=false;return oRender.apply(this,arguments)};
+ document.addEventListener("focusin",function(e){if(e.target&&e.target.id==="colx")COLP=true});
+ document.addEventListener("change",function(e){if(e.target&&e.target.id==="colx"){COLP=false;COLPEND=false;A.setc(e.target.value)}});
+ document.addEventListener("focusout",function(e){if(e.target&&e.target.id==="colx")setTimeout(function(){if(COLP){COLP=false;if(COLPEND){COLPEND=false;render()}}},400)});
 
  /* ========== 3. Recherche : dossiers, paquets, cartes, questions + filtres ========== */
  var SF={w:"all",due:false,hard:false,scope:"0"};
@@ -4019,7 +4016,7 @@ if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: da
   var b=document.createElement("button");b.type="button";b.className="tg sbt"+(cfg.sb?"":" on");b.setAttribute("data-a","sbt");b.setAttribute("aria-label",sbLabel());b.title=sbLabel();b.innerHTML=ICO;tb.insertBefore(b,tb.firstChild);
  }
 
- function sync(){colUI();searchUI();sbBtn()}
+ function sync(){searchUI();sbBtn()}
  if(app&&window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(sync)}).observe(app,{childList:true});
  sync();
 })();
@@ -4609,7 +4606,8 @@ html[data-nx="1"] body #app .dock.nxd .nxrv{-webkit-backdrop-filter:none!importa
 html[data-nx="1"] .pvm,html[data-nx="1"] #asd .sh,html[data-nx="1"] #bbd .bbm{background:var(--vl-fp)!important;-webkit-backdrop-filter:var(--vl-bfp)!important;backdrop-filter:var(--vl-bfp)!important;box-shadow:var(--vl-hi),var(--vl-shp)!important}
 html[data-nx="1"] .pvm::before,html[data-nx="1"] #asd .sh::before{opacity:.5}
 /* sur le verre, plus transparent qu'avant, le gris secondaire est un peu foncé pour que le contraste ne baisse pas (mesuré) */
-html[data-nx="1"] body #app .tb .nxtg,html[data-nx="1"] .pvm,html[data-nx="1"] #asd .sh,html[data-nx="1"] #bbd .bbm{--mut:color-mix(in srgb,var(--mut) 72%,var(--ink))}
+html[data-nx="1"] body #app .tb .nxtg,html[data-nx="1"] .pvm,html[data-nx="1"] #asd .sh,html[data-nx="1"] #bbd .bbm{--mut:var(--mutd)}
+:root{--mutd:color-mix(in srgb,var(--mut) 72%,var(--ink))}
 /* liseré irisé (anneau d'1,2 px découpé par un masque : ne teinte pas l'intérieur) */
 html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg)::after,html[data-nx="1"] body #app .tb .nxtg::after,html[data-nx="1"] body #app .dock.nxd::after,html[data-nx="1"] .pvm::after,html[data-nx="1"] #asd .sh::after,html[data-nx="1"] #bbd .bbm::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:3;
  background:conic-gradient(from 210deg,rgb(255 150 150/0) 0deg,rgb(255 170 130/var(--vl-ra)) 30deg,rgb(255 235 160/0) 80deg,rgb(255 255 255/0) 160deg,rgb(120 215 255/var(--vl-ra)) 205deg,rgb(185 145 255/calc(var(--vl-ra)*.8)) 245deg,rgb(255 150 150/0) 300deg);
@@ -4745,7 +4743,6 @@ html[data-nx="1"] body #app .sb .sd{min-height:44px;border-radius:16px;font-size
 html[data-nx="1"] body #app .sb .sd>span{flex:1;min-width:0;white-space:normal;overflow-wrap:break-word}
 html[data-nx="1"] body #app .sb .sd em{font-style:normal;font-size:14px;color:inherit;opacity:.85;font-variant-numeric:tabular-nums}
 html[data-nx="1"] body #app .sb .sd.on{background:var(--acc);color:var(--onp,#fff);font-weight:600}
-html[data-nx="1"] body #app .sb .sd.on svg{color:inherit!important}
 @media (min-width:768px) and (max-width:1499px){html[data-nx="1"] body #app .nxg:not(.tiles){grid-template-columns:minmax(0,1fr)}}
 /* constat 9 : colonnes entières, fond jusqu'au bout */
 html[data-nx="1"] body #app #cols{overflow-x:auto;scroll-snap-type:x proximity;gap:0;padding:0;border-radius:22px;background:var(--card);border:1px solid var(--line)}
@@ -4981,9 +4978,119 @@ html[data-nx="1"] body #app .nxset>.sgc:nth-child(n+2)>.nxsgt:first-child{margin
  html[data-nx="1"] #app .nxset>.sgc:nth-child(3){grid-column:1;grid-row:2}
 }
 
+/* ===== 23/12/2026 — second audit (cohérence visuelle), numéros 1 à 12 et 14 à 21 =====
+   Règles à garder : un seul contour (--line) ; deux boutons (plein = action principale, capsule à contour = le reste), 54 px en bas d'écran ou de feuille, 44 px ailleurs ;
+   vert pâle (--sel) = ce qui est choisi, vert foncé (--acc) = action principale et cases cochées ; doré = le temps (série, examen, retard) ; New York = logo et titres d'écran. */
+:root{--sel:#dfe8e1;--selb:#b9c9be;--sw:#1f5c47;--btb:#a3aca6}
+:root[data-theme="dark"]{--sel:#1d3a30;--selb:#35594b;--sw:#3d8b69;--btb:#5f7168}
+/* 1. un seul contour, complet et régulier */
+@media (prefers-contrast:no-preference){html:root,html:root[data-theme]{--lq-edge-hi:var(--line);--lq-rim:var(--line)}}
+html[data-nx="1"] body #app :is(.nxg:not(.tiles),.nxsg,.nxqq,.nxog,.nxel,.item.tile,.rqcard,.chip.nxc),html[data-nx="1"] body #asd .asg{border:1px solid var(--line)!important;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 5%,transparent)!important}
+html[data-nx="1"] body #asd .asg{box-shadow:none!important;background:var(--card)}
+html[data-nx="1"] body #asd.pop .asg{border:0!important;background:none}
+html[data-nx="1"] body #asd.pop .asg+.asg{border-top:1px solid var(--line)!important}
+html[data-nx="1"] body :is(#asd,.shd) .sh{border-color:var(--line)}
+/* 2. un seul bouton secondaire */
+html[data-nx="1"] body :is(#app,#asd,.shd) .b:not(.rb):not(.nxrv):not(.nxad):not(.rqt){border-radius:999px;white-space:nowrap}
+html[data-nx="1"] body :is(#app,#asd,.shd) .b:not(.ok):not(.rb):not(.nxad):not(.rqt),html[data-nx="1"] body :is(#app,#asd) :is(.rqbtn,.rqcap),html[data-nx="1"] body :is(#app,#asd,.shd) .menu button{background:var(--card)!important;background-image:none!important;border:1px solid var(--btb)!important;border-radius:999px;box-shadow:none!important;text-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--ink);font-weight:600}
+html[data-nx="1"] body :is(#app,#asd,.shd) :is(.b.dg,.menu .dg):not(.rqt){color:var(--ko)!important;border-color:color-mix(in srgb,var(--ko) 45%,var(--card))!important}
+html[data-nx="1"] body :is(#app,#asd) :is(.rqbtn,.rqcap),html[data-nx="1"] body :is(#app,#asd,.shd) .menu button,html[data-nx="1"] body :is(#asd,.shd) .shc>.b:not(.rvgo),html[data-nx="1"] body #asd .nxpb .b{min-height:var(--b2);height:auto;font-size:16px;padding:0 18px}
+html[data-nx="1"] body :is(#app,#asd,.shd) .menu{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:10px 0 0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:auto}
+html[data-nx="1"] body :is(#app,#asd,.shd) .menu::before,html[data-nx="1"] body :is(#app,#asd,.shd) .menu::after{display:none}
+html[data-nx="1"] body :is(#app,#asd,.shd) .menu button{flex:1 1 auto;width:auto;margin:0;text-align:center;justify-content:center}
+@media (hover:hover) and (pointer:fine){html[data-nx="1"] body :is(#app,#asd,.shd) .b:not(.ok):not(.rb):not(.nxad):not(.rqt):hover,html[data-nx="1"] body :is(#app,#asd) :is(.rqbtn,.rqcap):hover,html[data-nx="1"] body :is(#app,#asd,.shd) .menu button:hover{background:color-mix(in srgb,var(--ink) 4%,var(--card))!important}}
+/* 3. une police pour les questions, les nombres et l'aide */
+html[data-nx="1"] body #app .qb .q{font-family:-apple-system,system-ui,"SF Pro Text",sans-serif;font-weight:500}
+html[data-nx="1"] body #app .nxsb,html[data-nx="1"] body #app .nxk b,#bbd .bbt{font-family:-apple-system,system-ui,"SF Pro Text",sans-serif;font-variant-numeric:tabular-nums}
+html[data-nx="1"] body #app .nxsq{border:0;background:none;color:var(--mut);font:inherit}
+html[data-nx="1"] body #app .nxsq.on{color:var(--acc)}
+html[data-nx="1"] body #app .nxsl .nxsq svg{color:inherit}
+/* 4. rien ne se lit derrière les barres ni sous les messages */
+:root{--vl-fp:#fffdf8}:root[data-theme="dark"]{--vl-fp:#15241e}
+html.sc[data-nx="1"] body #app .tb::before{content:"";position:absolute;z-index:-1;left:-100vw;right:-100vw;top:calc(-8px - env(safe-area-inset-top,0px));bottom:-12px;pointer-events:none;background:linear-gradient(var(--bg) calc(100% - 14px),color-mix(in srgb,var(--bg) 0%,transparent))}
+@media (min-width:768px){html.sc[data-nx="1"] body #app .tb::before{left:-14px;right:-14px}}
+html body .ts{background:var(--ink)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-nx="1"] body #app .dock.rqsd{background:var(--card)!important;border:1px solid var(--line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-nx="1"] body #app .dock.rqsd{background-image:none!important;box-shadow:0 8px 24px -12px var(--g-sh)!important}html[data-nx="1"] body #app .dock.rqsd::before,html[data-nx="1"] body #app .dock.rqsd::after{display:none!important}
+/* 6. ce qui est choisi : vert pâle partout */
+html[data-nx="1"] body #app .sb .sd.on{background:var(--sel)!important;color:var(--ink)!important}
+html[data-nx="1"] body #app :is(#cols .cw.on,.item.sel),html[data-nx="1"] body #app .nxi.sel,html[data-nx="1"] body :is(#app,#asd) .nxmvr.on{background:var(--sel)!important;background-image:none!important;color:var(--ink)}
+html[data-nx="1"] body :is(#app,#asd,.shd) .seg,html[data-nx="1"] body #app .nxsg2{background:var(--card);border:1px solid var(--line);padding:3px}
+html[data-nx="1"] body :is(#app,#asd,.shd) .seg button,html[data-nx="1"] body #app .nxsg2 button{border-radius:12px}
+html[data-nx="1"] body :is(#app,#asd,.shd) .seg button.on,html[data-nx="1"] body #app .nxsg2 button.on{background:var(--sel)!important;background-image:none!important;color:var(--ink)!important;font-weight:600;box-shadow:inset 0 0 0 1px var(--selb)!important}
+html[data-nx="1"] body :is(#app,.shd) .chip.on{background:var(--sel)!important;background-image:none!important;color:var(--ink)!important;border-color:var(--selb)!important;box-shadow:none!important}
+html[data-nx="1"] body :is(#app,#asd,.shd) .cb svg{color:inherit;stroke:currentColor}
+/* 7. un seul interrupteur */
+html[data-nx="1"] body :is(#app,#asd) [aria-checked="true"] .swt{background:var(--sw)!important;background-image:none!important}
+/* 9. dossier rempli partout */
+html[data-nx="1"] body #app #lst .nxg :is(.ic,.tic) svg[style*="fill"]>*,html[data-nx="1"] body #app .cw>svg[style*="fill"]>*{fill:inherit}
+/* 10. doré = le temps : dans les Statistiques, seule la série */
+html[data-nx="1"] body #app .nxsl svg:has(+.nxkv),html[data-nx="1"] body #app .nxsl .nxsq svg{color:color-mix(in srgb,var(--acc) 60%,var(--mut))!important}
+/* 10. l'explication n'est plus bleue */
+html[data-nx="1"] body #app .ex{background:color-mix(in srgb,var(--acc) 6%,var(--card));border:1px solid var(--line)}
+html[data-nx="1"] body #app .ex>b{color:color-mix(in srgb,var(--acc) 60%,var(--mut))}
+/* 11. croix à gauche */
+.shx{justify-self:start;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-4px 0 -4px -6px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);cursor:pointer;transition:scale .16s var(--ez-out),background-color .15s ease}
+.shx:active{scale:var(--pr-1)}.shx:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.shx:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}}
+html[data-nx="1"] body #asd .sh.cf .shh{padding-top:16px;grid-template-columns:minmax(0,1fr)}html[data-nx="1"] body #asd .sh.cf .shh span{display:none}html[data-nx="1"] body #asd .sh.cf .shh b{white-space:normal;text-align:center;font-size:17px}
+/* 12. nommer, couleur, déplacer */
+html[data-nx="1"] body #asd .shf{position:sticky;bottom:-18px;z-index:2;display:flex;gap:10px;margin:0 -16px -18px;padding:12px 16px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--vl-fp) 82%,transparent)}
+html[data-nx="1"] body #asd .shf .b{flex:1 1 0;min-width:0;padding:0 10px}
+html[data-nx="1"] body #asd .hgl{font-size:16px;color:color-mix(in srgb,var(--mut) 60%,var(--ink));margin:4px 4px 0}
+html[data-nx="1"] body #asd .shc>.lbl{margin:12px 8px 0;font-size:16px}
+html[data-nx="1"] body #asd .pal{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+html[data-nx="1"] body #asd .pc{position:relative;min-height:76px;box-sizing:border-box;justify-content:center;padding:10px 4px;border:1px solid var(--line);border-radius:16px;background:var(--card);background-image:none;box-shadow:none;color:var(--ink);font:400 14px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer}
+html[data-nx="1"] body #asd .pc span:not(.cwheel){font-size:14px}
+html[data-nx="1"] body #asd .pc.cur{background:var(--sel);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+html[data-nx="1"] body #asd .pcc .cwheel{width:28px;height:28px}
+html[data-nx="1"] body #asd .pcc input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;border:0;padding:0;cursor:pointer}
+html[data-nx="1"] body #asd .pcc:active{scale:1;transform:none}html[data-nx="1"] body #asd .pcc{transition:none}
+html[data-nx="1"] body #asd .shf{border-radius:0 0 22px 22px}@media (max-width:599px){html[data-nx="1"] body #asd .shf{border-radius:0}}
+html[data-nx="1"] body #asd .help:empty{display:none}
+/* 14. Nouveau cours */
+html[data-nx="1"] body #app #imd:empty,html[data-nx="1"] body #app .dkf:has(+#imd:empty){display:none!important}
+html[data-nx="1"] body #app #im2{display:flex;gap:8px;margin-top:10px}html[data-nx="1"] body #app #im2[hidden]{display:none!important}
+html[data-nx="1"] body #app #im2 .b{flex:0 0 auto;width:auto;margin:0}
+/* 16. QCM corrigé : tout sur la même ligne, étiquettes alignées à droite */
+html[data-nx="1"] body #app .nxog .opt{position:relative;align-items:center;padding-top:10px;padding-bottom:10px}
+html[data-nx="1"] body #app .nxog .opt :is(.cb,.ot,b,.tg2){margin-top:0;margin-bottom:0;top:auto;align-self:center;translate:none}
+html[data-nx="1"] body #app .nxog .opt>.vh{position:absolute;right:0}
+/* 17. en-tête de révision : deux boutons identiques, fondu au lieu du trait */
+html[data-nx="1"] body #app .nxrh{background:none!important;box-shadow:none!important;clip-path:none!important}
+html[data-nx="1"] body #app .nxrh::before{content:"";display:block;position:absolute;z-index:-1;left:-100vw;right:-100vw;top:-60px;bottom:0;pointer-events:none;background:var(--bg)}
+html.sc[data-nx="1"] body #app .nxrh::before{bottom:-14px;background:linear-gradient(var(--bg) calc(100% - 14px),color-mix(in srgb,var(--bg) 0%,transparent))}
+html[data-nx="1"] body #app .nxrh :is(.nxrbk,.tg){background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-nx="1"] body #app .nxrh :is(.nxrbk,.tg,.nxtg)::after,html[data-nx="1"] body #app .nxrh .nxtg::before{display:none!important}
+/* même dessin pour le bouton retour des autres écrans */
+html[data-nx="1"] body #app .tb :is(.bk,.tg:not(.nxtg .tg)){background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg)::after{display:none!important}
+/* 18. statistiques */
+html[data-nx="1"] body #app .nxst0>div{display:flex;flex-direction:column}
+html[data-nx="1"] body #app .nxst0>div>.pn{flex:1 1 auto}
+html[data-nx="1"] body #app .nxst0 .nxsum{display:flex;flex-direction:column;justify-content:center}
+html[data-nx="1"] body #app :is(.hm,.lgs) i.l1{background:color-mix(in srgb,var(--acc) 20%,var(--card))!important}
+html[data-nx="1"] body #app :is(.hm,.lgs) i.l2{background:color-mix(in srgb,var(--acc) 42%,var(--card))!important}
+html[data-nx="1"] body #app :is(.hm,.lgs) i.l3{background:color-mix(in srgb,var(--acc) 68%,var(--card))!important}
+@media (min-width:1000px){html[data-nx="1"] body #app .hm i{aspect-ratio:auto;height:22px}}
+/* 19. largeur des boutons */
+html[data-nx="1"] body #app .done .b{display:flex;align-items:center;justify-content:center;width:100%;max-width:560px;min-height:var(--b1);margin-left:auto;margin-right:auto;font-size:17px;box-sizing:border-box}
+html[data-nx="1"] body #app[data-view=edit] .cimpb{align-self:flex-start;justify-self:start;width:auto;max-width:none}
+/* 20. vignettes assez larges pour « Flashcards » */
+@media (min-width:768px){html[data-nx="1"] body #app .nxg.tiles{grid-template-columns:repeat(auto-fill,minmax(min(212px,calc(50% - 6px)),1fr))}}
+/* 21. pas de transition sur « toutes les propriétés » */
+html[data-nx="1"] body #app :is(.item>.main,.nxday){transition-property:scale,background-color,border-radius!important}
+
+html[data-nx="1"] body #app .nxlt .rqbtn{border-radius:999px}
+/* petits écrans (320 px) */
+@media (max-width:374px){html[data-nx="1"] body #app .nxlt{padding:4px 4px 4px 10px;gap:8px}html[data-nx="1"] body #app .nxlt .rqbtn{padding:0 10px;font-size:14px}}
+html[data-nx="1"] body :is(#app,#asd,.shd) .seg button{white-space:nowrap}
+@media (max-width:374px){html[data-nx="1"] body #asd .shf .b{flex:1 1 auto;font-size:16px;padding:0 6px}html[data-nx="1"] body #asd .seg button{font-size:14px;padding-left:2px;padding-right:2px}
+html[data-nx="1"] body #app .nxog .opt .tg2{white-space:normal;max-width:58px;text-align:right}}
+
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-23b";
+const BUILD="2026-12-23c";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});

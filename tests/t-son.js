@@ -15,8 +15,17 @@ async function run(b) {
   t.ok((await eng()).ctx === false, 'aucun contexte audio créé tant que les sons sont désactivés');
   // 2) activation : les lignes de catégories et de volume apparaissent
   await d1.page.evaluate(() => A.snd());
-  let ui = await d1.page.evaluate(() => ({ rows: [...document.querySelectorAll('#app [data-a="snd"],#app [data-a="sndq"],#app [data-a="snb"],#app [data-a="sndd"],#app [data-a="nxv"][data-v="sndv"]')].map(x => x.dataset.a + (x.dataset.v ? ':' + x.dataset.v : '')).join(','), txt: /Volume/.test(document.querySelector('#app').innerText) }));
-  t.ok(ui.rows === 'snd,nxv:sndv,sndq,snb,sndd', 'réglages : interrupteur, trois catégories et volume affichés une fois activé', ui.rows);
+  const uiR = await d1.page.evaluate(() => { const r = document.querySelector('#app [data-a="nxv"][data-v="snd"]'); return r && r.textContent });
+  t.ok(/Sons/.test(uiR) && /Activés/.test(uiR) && /Volume 60 %/.test(uiR), 'réglages : une seule ligne « Sons », avec l\'état et le volume', uiR);
+  const rows = () => d1.page.evaluate(() => [...document.querySelectorAll('#asd [data-a="snd"],#asd [data-a="sndq"],#asd [data-a="snb"],#asd [data-a="sndd"],#asd [data-a="sndv"]')].map(x => x.dataset.a + (x.dataset.v ? ':' + x.dataset.v : '')).join(','));
+  await d1.page.evaluate(() => document.querySelector('#app [data-a="nxv"][data-v="snd"]').click());
+  t.ok(await rows() === 'snd,sndv:20,sndv:40,sndv:60,sndv:80,sndv:100,sndq,snb,sndd', 'feuille « Sons » : interrupteur, volume, trois catégories', await rows());
+  await d1.page.evaluate(() => document.querySelector('#asd [data-a="sndv"][data-v="80"]').click());
+  t.ok(await d1.page.evaluate(() => cfg.sndv === 80 && !!document.querySelector('#asd [data-a="sndv"][data-v="80"].on')), 'changer le volume laisse la feuille ouverte');
+  await d1.page.evaluate(() => { document.querySelector('#asd [data-a="snd"]').click() });
+  t.ok(await rows() === 'snd' && await d1.page.evaluate(() => !cfg.snd), 'interrupteur coupé : volume et catégories masqués, feuille toujours ouverte', await rows());
+  await d1.page.evaluate(() => { document.querySelector('#asd [data-a="snd"]').click(); document.querySelector('#asd [data-a="asc"]').click() });
+  t.ok(await d1.page.evaluate(() => cfg.snd && !document.getElementById('asd')), 'la croix ferme la feuille');
   await got(d1);
   // 3) QCM juste / faux
   await d1.page.evaluate(() => { cur = nid('f2'); view = 'browse'; A.cd(nid('f2')) });

@@ -68,9 +68,9 @@ async function run(b) {
   await click('.shd button:has-text("Annuler")'); await p.waitForTimeout(500); await p.evaluate(() => A.cd('f1'));
 
   // 6) Déplacer en deux temps
-  await p.evaluate(() => A.mv('z1')); await p.waitForTimeout(200); await click('#app .nxmvr[data-v="f3"]');
+  await p.evaluate(() => A.mv('z1')); await p.waitForTimeout(200); await click('#asd .nxmvr[data-v="f3"]');
   t.ok(await p.evaluate(() => G('z1').p === 'f1'), 'choisir une destination ne déplace rien');
-  await click('#app .dock .b.ok');
+  await click('#asd .shf .b.ok');
   t.ok(await p.evaluate(() => G('z1').p === 'f3' && G('z2').p === 'f3'), '« Déplacer ici » déplace le cours entier (les deux paquets)');
 
   // 7) thème : seulement dans les Réglages
@@ -88,7 +88,7 @@ async function run(b) {
       const g = [...document.querySelectorAll('.nxset .nxsgt')].map(h => { const a = h.getBoundingClientRect(), b = h.nextElementSibling.getBoundingClientRect(); return { n: h.textContent, x: Math.round(a.left), t: a.top + scrollY, b: b.bottom + scrollY } });
       const e = [], xs = [...new Set(g.map(z => z.x))]; for (const x of xs) { const c = g.filter(z => z.x === x).sort((a, b) => a.t - b.t); for (let i = 1; i < c.length; i++) e.push(Math.round(c[i].t - c[i - 1].b)) }
       return { cols: xs.length, e, ordre: g.map(z => z.n).join() } });
-    t.ok(r.cols === cols && r.e.every(v => v >= 20 && v <= 40 && v === r.e[0]) && r.ordre === 'Révision,Affichage,Sons,Données', 'Réglages en ' + w + ' px : ' + cols + ' colonne(s), aucun trou entre les groupes', JSON.stringify(r));
+    t.ok(r.cols === cols && r.e.every(v => v >= 20 && v <= 40 && v === r.e[0]) && r.ordre === 'Révision,Affichage et sons,Données', 'Réglages en ' + w + ' px : ' + cols + ' colonne(s), aucun trou entre les groupes', JSON.stringify(r));
   }
   return t;
 }
