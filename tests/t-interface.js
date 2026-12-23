@@ -79,6 +79,17 @@ async function run(b) {
   await p.evaluate(() => A.set()); await p.waitForTimeout(150);
   t.ok(await cnt('#app .nxths') === 0 && /Thème/.test(await txt('#app')) && !/Transparence du verre|Lumière sous le doigt|Mise en page grand écran/.test(await txt('#app')), 'Réglages : Thème présent, réglages de verre et options sans effet sur iPhone absents');
   t.ok(!d.errs.length, 'aucune erreur JavaScript', d.errs.join(' | '));
+
+  // 8) Réglages sur grand écran (capture d'Idriss du 23/12/2026) : chaque colonne s'empile seule, sans trou, avec le même espace entre les groupes
+  await p.evaluate(() => { cfg.ipad = true; cfg.snd = 1; document.documentElement.dataset.ipad = '1' });
+  for (const [w, cols] of [[1220, 2], [1440, 2], [1180, 2], [1700, 3], [820, 1]]) {
+    await p.setViewportSize({ width: w, height: 760 }); await p.evaluate(() => { cfg.ipad = true; document.documentElement.dataset.ipad = '1'; render() }); await p.waitForTimeout(120);
+    const r = await p.evaluate(() => {
+      const g = [...document.querySelectorAll('.nxset .nxsgt')].map(h => { const a = h.getBoundingClientRect(), b = h.nextElementSibling.getBoundingClientRect(); return { n: h.textContent, x: Math.round(a.left), t: a.top + scrollY, b: b.bottom + scrollY } });
+      const e = [], xs = [...new Set(g.map(z => z.x))]; for (const x of xs) { const c = g.filter(z => z.x === x).sort((a, b) => a.t - b.t); for (let i = 1; i < c.length; i++) e.push(Math.round(c[i].t - c[i - 1].b)) }
+      return { cols: xs.length, e, ordre: g.map(z => z.n).join() } });
+    t.ok(r.cols === cols && r.e.every(v => v >= 20 && v <= 40 && v === r.e[0]) && r.ordre === 'Révision,Affichage,Sons,Données', 'Réglages en ' + w + ' px : ' + cols + ' colonne(s), aucun trou entre les groupes', JSON.stringify(r));
+  }
   return t;
 }
 module.exports = { run };

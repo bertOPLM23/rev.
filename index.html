@@ -4964,10 +4964,26 @@ html[data-nx="1"] body #app .nxq{border:1px solid var(--fieldb);box-shadow:none;
 html[data-nx="1"] body #app:has(.empty .b.ok) .dock.nxd .nxad.wide{background:#dfe8e1!important;color:#173d32!important}
 html[data-theme="dark"][data-nx="1"] body #app:has(.empty .b.ok) .dock.nxd .nxad.wide{background:#1d3a30!important;color:#cfeadc!important}
 html[data-nx="1"] body #app .xtree .xtt{white-space:normal;overflow-wrap:break-word}
+/* même espace avant chaque groupe des Réglages quand ils sont empilés ; aucun en tête de colonne */
+html[data-nx="1"] body #app .nxset>.sgc:nth-child(n+2)>.nxsgt:first-child{margin-top:20px}
+@media (min-width:1500px){html[data-ipad="1"][data-nx="1"] body #app .nxset>.sgc>.nxsgt:first-child{margin-top:8px}}
+/* 23/12/2026 (capture d'Idriss) : Réglages sur deux colonnes, plus de trou sous « Révision ». Avant, « Données » attendait la fin de la colonne de droite (même rangée de grille) ; maintenant chaque colonne s'empile seule. L'ordre du document ne change pas (téléphone, clavier, VoiceOver). */
+@media (min-width:1100px) and (max-width:1499px){
+ html[data-ipad="1"][data-nx="1"] #app .nxset{grid-template-rows:auto 1fr}
+ html[data-ipad="1"][data-nx="1"] #app .nxset>.sgc:nth-child(2){grid-column:2;grid-row:1/span 2}
+ html[data-ipad="1"][data-nx="1"] body #app .nxset>.sgc:nth-child(2)>.nxsgt:first-child{margin-top:8px}
+ html[data-ipad="1"][data-nx="1"] #app .nxset>.sgc:nth-child(3){grid-column:1;grid-row:2}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:700px) and (max-width:1099px){
+ html[data-nx="1"] #app .nxset{grid-template-rows:auto 1fr}
+ html[data-nx="1"] #app .nxset>.sgc:nth-child(2){grid-column:2;grid-row:1/span 2}
+ html[data-nx="1"] body #app .nxset>.sgc:nth-child(2)>.nxsgt:first-child{margin-top:8px}
+ html[data-nx="1"] #app .nxset>.sgc:nth-child(3){grid-column:1;grid-row:2}
+}
 
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-23a";
+const BUILD="2026-12-23b";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
