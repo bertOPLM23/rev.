@@ -104,7 +104,7 @@ html[data-ipad="1"] .qb{padding:26px}
 }
 .item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .item.dragging{opacity:.4}
-.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.94;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:rotate(2deg)}
+:is(.ghost,.ghostx){position:fixed;z-index:50;pointer-events:none;opacity:.94;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:rotate(2deg)}
 .over{outline:2px solid var(--acc);outline-offset:2px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}
 .item.sel{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,var(--card))}
 .ic svg{transition:color .15s}
@@ -314,11 +314,11 @@ select{font:inherit;color:var(--ink);background:var(--g-fill);border:1px solid v
 .erq{flex:1;min-width:0;overflow-wrap:anywhere}
 .erh svg{flex:none;color:var(--mut)}
 .cimpb{align-self:flex-start}
-.shd{position:fixed;left:0;right:0;top:0;height:100%;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+:is(.shd,.shdx){position:fixed;left:0;right:0;top:0;height:100%;z-index:80;display:flex;align-items:flex-end;justify-content:center}
 .shb{position:absolute;inset:0;background:rgba(20,18,16,.34);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .sh{position:relative;width:100%;max-width:560px;max-height:calc(100% - 20px - env(safe-area-inset-top,0px));display:flex;flex-direction:column;box-sizing:border-box;border-radius:22px 22px 0 0;background:rgb(var(--g-rgb)/calc(.78 + var(--gt)*.2));-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);border:1px solid var(--g-edge);border-bottom:0;box-shadow:var(--g-rim),0 -20px 50px -20px var(--g-sh);padding-bottom:env(safe-area-inset-bottom,0px);animation:shup .24s cubic-bezier(.2,.7,.3,1)}
 @keyframes shup{from{transform:translateY(28px);opacity:0}}
-@media (min-width:600px){.shd{align-items:center}.sh{border-radius:22px;border-bottom:1px solid var(--g-edge);max-height:min(88%,740px)}}
+@media (min-width:600px){:is(.shd,.shdx){align-items:center}.sh{border-radius:22px;border-bottom:1px solid var(--g-edge);max-height:min(88%,740px)}}
 .shg{width:38px;height:5px;border-radius:999px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin:8px auto 2px;flex:none}
 .shh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px 10px;flex:none}
 .shh b{font-weight:600;font-size:16px;white-space:nowrap}
@@ -385,9 +385,9 @@ button[data-a="cp"]{flex:none}
 .tg{position:relative}
 .tg .dot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg)}
 .pvx{position:fixed;inset:0;z-index:70}
-.pvm{position:absolute;right:0;top:calc(100% + 8px);z-index:71;width:max-content;min-width:236px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:6px;border-radius:22px;background:rgb(var(--g-rgb)/calc(.82 + var(--gt)*.16));-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);border:1px solid var(--g-edge);box-shadow:var(--g-rim),0 18px 44px -14px var(--g-sh);animation:pvin .16s ease}
+:is(.pvm,.pvmx){position:absolute;right:0;top:calc(100% + 8px);z-index:71;width:max-content;min-width:236px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:6px;border-radius:22px;background:rgb(var(--g-rgb)/calc(.82 + var(--gt)*.16));-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);border:1px solid var(--g-edge);box-shadow:var(--g-rim),0 18px 44px -14px var(--g-sh);animation:pvin .16s ease}
 @keyframes pvin{from{opacity:0;transform:translateY(-4px) scale(.98)}}
-.pvm{display:flex;flex-direction:column;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}
+:is(.pvm,.pvmx){display:flex;flex-direction:column;max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px)}
 .pvsc{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 28%,transparent) transparent;border-radius:16px}
 .pvsc::-webkit-scrollbar{width:5px}.pvsc::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 28%,transparent);border-radius:3px}
 .pvsc.fd{-webkit-mask-image:linear-gradient(#000,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000,#000 calc(100% - 30px),transparent)}
@@ -416,7 +416,7 @@ button[data-a="cp"]{flex:none}
 .asr+.asr{border-top:1px solid var(--line)}
 .asr svg{flex:none;color:var(--mut)}
 .asr.dg,.asr.dg svg{color:var(--ko)}
-.asd .shh{display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center}.asd .shh .b{justify-self:end}.asd .shh b{overflow:hidden;text-overflow:ellipsis;min-width:0}
+:is(.asd,.asdx) .shh{display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;align-items:center}:is(.asd,.asdx) .shh .b{justify-self:end}:is(.asd,.asdx) .shh b{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .inf{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:12px 0}
 .inf+.inf{border-top:1px solid var(--line)}
 .inf span{color:var(--mut);font-size:14px;flex:none}.inf b{font-weight:500;text-align:right}
@@ -449,12 +449,12 @@ body::after{-webkit-backdrop-filter:blur(var(--g-blur)) saturate(2);backdrop-fil
 html.lgr .dock{-webkit-backdrop-filter:url(#lg-dock) blur(calc(6px + var(--gt)*16px)) saturate(2.1);backdrop-filter:url(#lg-dock) blur(calc(6px + var(--gt)*16px)) saturate(2.1)}
 .bk,.tb .tg,.hd .tg{-webkit-backdrop-filter:blur(var(--g-blur)) saturate(2);backdrop-filter:blur(var(--g-blur)) saturate(2)}
 .cmenu{background:rgb(var(--g-rgb)/calc(.5 + var(--gt)*.34));-webkit-backdrop-filter:blur(calc(22px + var(--gt)*26px)) saturate(2);backdrop-filter:blur(calc(22px + var(--gt)*26px)) saturate(2)}
-.pvm{background:rgb(var(--g-rgb)/calc(.64 + var(--gt)*.2));-webkit-backdrop-filter:blur(40px) saturate(2);backdrop-filter:blur(40px) saturate(2)}
+:is(.pvm,.pvmx){background:rgb(var(--g-rgb)/calc(.64 + var(--gt)*.2));-webkit-backdrop-filter:blur(40px) saturate(2);backdrop-filter:blur(40px) saturate(2)}
 .sh{background:rgb(var(--g-rgb)/calc(.66 + var(--gt)*.2));-webkit-backdrop-filter:blur(46px) saturate(2.1);backdrop-filter:blur(46px) saturate(2.1)}
 .shb{background:rgba(20,18,16,.3);-webkit-backdrop-filter:blur(10px) saturate(1.25);backdrop-filter:blur(10px) saturate(1.25)}
 
 /* reflets spéculaires : arête lumineuse + éclat diagonal sur les grandes surfaces vitrées */
-.dock::before,.sh::before,.cmenu::before,.pvm::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,rgb(255 255 255/var(--g-gl1)),rgb(255 255 255/0) 36%,rgb(255 255 255/0) 64%,rgb(255 255 255/var(--g-gl2)))}
+.dock::before,.sh::before,.cmenu::before,:is(.pvm,.pvmx)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,rgb(255 255 255/var(--g-gl1)),rgb(255 255 255/0) 36%,rgb(255 255 255/0) 64%,rgb(255 255 255/var(--g-gl2)))}
 .b.ok{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 22px -12px var(--g-sh)}
 .card.flip{will-change:transform}
 
@@ -502,9 +502,9 @@ html.qz #app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:non
  .sh{transform-origin:50% 100%;animation:shs .36s var(--ez-sh) backwards,shf .22s ease-out backwards}
  .shb{animation:shf .3s ease-out backwards}
  .card.flip{animation:flips .4s var(--spring) backwards}
- .cmenu,.pvm{animation:mns .18s var(--ez-out) backwards,shf .18s ease-out backwards}
+ .cmenu,:is(.pvm,.pvmx){animation:mns .18s var(--ez-out) backwards,shf .18s ease-out backwards}
  .cmenu{transform-origin:0 0}
- .pvm{transform-origin:100% 0}
+ :is(.pvm,.pvmx){transform-origin:100% 0}
  .ts{animation:tss .3s var(--ez-out) backwards,shf .2s ease-out backwards}
  .swt::after{transition:transform .2s var(--ez-out)}
  .xn .chv{transition:transform .4s var(--spring-soft)}
@@ -545,7 +545,7 @@ html.qz #app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:non
 /* 1. matière : vibrance du flou (saturation + luminosité) et reflet de surface en couche */
 .dock,.bk,.hd .tg,.sh{-webkit-backdrop-filter:var(--g-bf);backdrop-filter:var(--g-bf)}
 .cmenu{-webkit-backdrop-filter:blur(calc(22px + var(--gt)*26px)) saturate(2.2) brightness(var(--g-br));backdrop-filter:blur(calc(22px + var(--gt)*26px)) saturate(2.2) brightness(var(--g-br))}
-.pvm{-webkit-backdrop-filter:blur(40px) saturate(2.2) brightness(var(--g-br));backdrop-filter:blur(40px) saturate(2.2) brightness(var(--g-br))}
+:is(.pvm,.pvmx){-webkit-backdrop-filter:blur(40px) saturate(2.2) brightness(var(--g-br));backdrop-filter:blur(40px) saturate(2.2) brightness(var(--g-br))}
 .item,.card,.card.back,.qb,.pn,.st,.er,.resume,.hero,.pc,.chip:not(.on),.seg,.code,.menu button,.opt:not(.s):not(.hit):not(.ko):not(.miss),.b:not(.ok):not(.dg){background-image:var(--g-sheen-img)}
 
 /* 2. lumière : reflet qui suit le doigt (position posée par le JS, opacité pilotée par :active) */
@@ -585,7 +585,7 @@ button.opt[aria-disabled="true"]::before{display:none}
 html[data-ipad="1"] #app:not([data-view="browse"]):not([data-view="study"]):not([data-view="exam"]){max-width:min(920px,100%)}
 @media (min-width:768px){
  .sh{max-width:680px}
- .pvm{min-width:300px}
+ :is(.pvm,.pvmx){min-width:300px}
  .cmenu{min-width:300px}
 }
 
@@ -906,7 +906,7 @@ html.sho .b.ok.liquid-btn{animation-play-state:paused}
 #app[data-view=stats] .hero::before{opacity:.2}  /* le grand chiffre terracotta reste net */
 
 /* ---------- panneau de verre ---------- */
-#app :is(.pn,.st,.hero,.er,.item.row,.xtree),.shd :is(.asg,.er,.cpw),html[data-ipad="1"] .sb{
+#app :is(.pn,.st,.hero,.er,.item.row,.xtree),:is(.shd,.shdx) :is(.asg,.er,.cpw),html[data-ipad="1"] .sb{
  border:1px solid;border-color:var(--lq-edge-hi) var(--lq-rim) var(--lq-rim) var(--lq-edge-hi);
  background-color:var(--lq-panel);background-image:linear-gradient(180deg,var(--lq-drop-gl),transparent 40%);background-clip:padding-box;
  box-shadow:inset 0 1px 0 var(--lq-inner-hi),inset 0 -10px 20px -16px var(--lq-inner-lo),0 10px 24px -18px var(--lq-drop);
@@ -914,7 +914,7 @@ html.sho .b.ok.liquid-btn{animation-play-state:paused}
 #app .pn.dayc{background-image:linear-gradient(180deg,var(--lq-drop-gl),transparent 40%)}
 
 /* ---------- gouttes : boutons secondaires, puces, retour, icônes, résultats de recherche ---------- */
-:is(#app,.shd) :is(.b:not(.ok):not(.dg):not(.cta):not(.rb),.menu button:not(.ok):not(.dg),.chip:not(.on)),#app #sres .opt,#app :is(.bk,.cbtn),#app .hd .tg{
+:is(#app,:is(.shd,.shdx)) :is(.b:not(.ok):not(.dg):not(.cta):not(.rb),.menu button:not(.ok):not(.dg),.chip:not(.on)),#app #sres .opt,#app :is(.bk,.cbtn),#app .hd .tg{
  border:1px solid;border-color:var(--lq-edge-hi) var(--lq-rim) var(--lq-rim) var(--lq-edge-hi);
  background-color:var(--lq-drop-fill);background-image:linear-gradient(180deg,var(--lq-drop-gl),transparent 46%);background-clip:padding-box;
  box-shadow:inset 0 1px 0 var(--lq-inner-hi),inset 0 -6px 12px -8px var(--lq-inner-lo),0 6px 16px -10px var(--lq-drop);
@@ -923,20 +923,20 @@ html.sho .b.ok.liquid-btn{animation-play-state:paused}
 #app :is(.bk,.cbtn),#app .hd .tg{background-color:var(--g-sol)}
 #app .hd .tg.fxb.on{border-color:color-mix(in srgb,var(--acc) 55%,var(--lq-edge-hi))}
 /* bouton d'action hors de la barre du bas (Modifier, Enregistrer…) : goutte d'accent */
-:is(#app,.shd) .b.ok:not(.cta):not(.an){
+:is(#app,:is(.shd,.shdx)) .b.ok:not(.cta):not(.an){
  border:1px solid rgb(255 255 255/.32);color:var(--onp);
  background:linear-gradient(180deg,rgb(255 255 255/.22) 0,rgb(255 255 255/.05) 16%,transparent 22%),linear-gradient(180deg,var(--acc) 0,var(--lq-btn-mid) 60%,var(--lq-btn-lo));
  box-shadow:inset 0 1px 0 rgb(255 255 255/.5),inset 0 -4px 10px -2px rgb(0 0 0/.16),0 2px 6px -2px rgb(0 0 0/.18),0 10px 22px -12px color-mix(in srgb,var(--acc) 75%,transparent);
  text-shadow:0 1px 1px var(--lq-tsh);
 }
 /* action dangereuse : goutte neutre, texte et bas du liseré rouges */
-:is(#app,.shd) :is(.b.dg,.menu button.dg){
+:is(#app,:is(.shd,.shdx)) :is(.b.dg,.menu button.dg){
  border:1px solid;border-color:var(--lq-edge-hi) color-mix(in srgb,var(--ko) 40%,transparent) color-mix(in srgb,var(--ko) 40%,transparent) var(--lq-edge-hi);
  background-color:color-mix(in srgb,var(--ko) 5%,var(--lq-drop-fill));background-image:linear-gradient(180deg,var(--lq-drop-gl),transparent 46%);background-clip:padding-box;
  box-shadow:inset 0 1px 0 var(--lq-inner-hi),inset 0 -6px 12px -8px var(--lq-inner-lo),0 6px 16px -10px var(--lq-drop);color:var(--ko);
 }
 /* puce choisie (90 %, 20 par jour…) : goutte d'encre brillante */
-:is(#app,.shd) .chip.on{
+:is(#app,:is(.shd,.shdx)) .chip.on{
  background:linear-gradient(180deg,rgb(255 255 255/.2),transparent 45%),var(--ink);background-clip:padding-box;
  border-color:color-mix(in srgb,var(--ink) 70%,#fff);
  box-shadow:inset 0 1px 0 rgb(255 255 255/.3),0 6px 14px -8px var(--lq-drop);
@@ -949,24 +949,24 @@ html.sho .b.ok.liquid-btn{animation-play-state:paused}
 html[data-ipad="1"] #app .sd.on{background-image:linear-gradient(180deg,var(--lq-drop-gl),transparent 50%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 24%,transparent),inset 0 1px 0 var(--lq-inner-hi)}
 
 /* onde au toucher (sans débordement : elle s'arrête au bord de l'élément) */
-:is(#app,.shd) :is(.b:not(.an):not(.cta),.menu button,.chip,.bk,.cbtn,.asr,.item.row),#app #sres .opt,#app .hd .tg,#app .tgs .tg,#app .bt .tg{position:relative;isolation:isolate}
-:is(#app,.shd) :is(.b:not(.an):not(.cta),.menu button,.chip,.bk,.cbtn,.asr,.item.row)::after,#app #sres .opt::after,#app .hd .tg::after,#app .tgs .tg::after,#app .bt .tg::after{
+:is(#app,:is(.shd,.shdx)) :is(.b:not(.an):not(.cta),.menu button,.chip,.bk,.cbtn,.asr,.item.row),#app #sres .opt,#app .hd .tg,#app .tgs .tg,#app .bt .tg{position:relative;isolation:isolate}
+:is(#app,:is(.shd,.shdx)) :is(.b:not(.an):not(.cta),.menu button,.chip,.bk,.cbtn,.asr,.item.row)::after,#app #sres .opt::after,#app .hd .tg::after,#app .tgs .tg::after,#app .bt .tg::after{
  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),var(--lq-ripple),transparent 65%);
  transform-origin:var(--gx,50%) var(--gy,50%);opacity:0;transform:scale(.2);
  transition:opacity .5s ease-out,transform .55s cubic-bezier(.2,.8,.2,1);
 }
-:is(#app,.shd) .b.ok:not(.an):not(.cta)::after{background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgb(255 255 255/.22),transparent 65%)}
-:is(#app,.shd) :is(.b:not(.an):not(.cta):not(:disabled),.menu button:not(:disabled),.chip,.bk,.cbtn,.asr,.item.row):active::after,#app #sres .opt:active::after,#app .hd .tg:active::after,#app .tgs .tg:active::after,#app .bt .tg:active::after{
+:is(#app,:is(.shd,.shdx)) .b.ok:not(.an):not(.cta)::after{background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgb(255 255 255/.22),transparent 65%)}
+:is(#app,:is(.shd,.shdx)) :is(.b:not(.an):not(.cta):not(:disabled),.menu button:not(:disabled),.chip,.bk,.cbtn,.asr,.item.row):active::after,#app #sres .opt:active::after,#app .hd .tg:active::after,#app .tgs .tg:active::after,#app .bt .tg:active::after{
  opacity:1;transform:scale(1);transition:opacity .08s linear,transform .35s cubic-bezier(.2,.8,.2,1)}
 
 /* ---------- creux : champs de saisie, plateaux de boutons, contrôle segmenté ---------- */
-:is(#app,.shd) :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),textarea,select),#app .seg,#app .menu{
+:is(#app,:is(.shd,.shdx)) :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),textarea,select),#app .seg,#app .menu{
  border:1px solid;border-color:var(--lq-rim) var(--lq-edge-hi) var(--lq-edge-hi) var(--lq-rim);
  box-shadow:inset 0 2px 6px -2px var(--lq-well),inset 0 -1px 0 var(--lq-inner-hi);
 }
-:is(#app,.shd) :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),textarea){background-color:var(--lq-row-fill);background-image:none}
-:is(#app,.shd) select{background-color:var(--lq-row-fill)}  /* l'image de fond porte la flèche du menu : on la garde */
+:is(#app,:is(.shd,.shdx)) :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),textarea){background-color:var(--lq-row-fill);background-image:none}
+:is(#app,:is(.shd,.shdx)) select{background-color:var(--lq-row-fill)}  /* l'image de fond porte la flèche du menu : on la garde */
 /* les plateaux sont posés sur des panneaux : plus besoin de leur propre flou */
 #app .menu{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* lentille du contrôle segmenté : petite goutte brillante */
@@ -975,9 +975,9 @@ html[data-ipad="1"] #app .sd.on{background-image:linear-gradient(180deg,var(--lq
 #app .row[aria-checked="true"] .swt{background-image:linear-gradient(180deg,rgb(255 255 255/.28),transparent 60%)}
 
 /* ---------- feuilles, menus déroulants, notifications ---------- */
-.shd .sh{border:1px solid;border-bottom:0;border-color:var(--lq-edge-hi) var(--lq-rim) transparent var(--lq-edge-hi);
+:is(.shd,.shdx) .sh{border:1px solid;border-bottom:0;border-color:var(--lq-edge-hi) var(--lq-rim) transparent var(--lq-edge-hi);
  box-shadow:inset 0 1px 0 var(--lq-inner-hi),0 -12px 40px -18px var(--lq-drop)}
-#app :is(.pvm,.cmenu){border:1px solid;border-color:var(--lq-edge-hi) var(--lq-rim) var(--lq-rim) var(--lq-edge-hi);
+#app :is(:is(.pvm,.pvmx),.cmenu){border:1px solid;border-color:var(--lq-edge-hi) var(--lq-rim) var(--lq-rim) var(--lq-edge-hi);
  box-shadow:inset 0 1px 0 var(--lq-inner-hi),0 20px 44px -18px var(--lq-drop)}
 .ts{border:1px solid;border-color:rgb(255 255 255/.22) rgb(0 0 0/.22) rgb(0 0 0/.22) rgb(255 255 255/.22);
  box-shadow:inset 0 1px 0 rgb(255 255 255/.18),0 14px 32px -12px rgb(0 0 0/.45)}
@@ -991,7 +991,7 @@ html[data-ipad="1"] #app .sd.on{background-image:linear-gradient(180deg,var(--lq
 html[data-desk="1"] *,html[data-desk="1"] *::before,html[data-desk="1"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-desk="1"] #mesh i{animation:none!important}
 /* sans flou, les surfaces qui passent au-dessus du contenu deviennent opaques pour rester lisibles */
-html[data-desk="1"] :is(.dock,.pvm,.cmenu),html[data-desk="1"] .shd .sh{background:var(--g-sol)}
+html[data-desk="1"] :is(.dock,:is(.pvm,.pvmx),.cmenu),html[data-desk="1"] :is(.shd,.shdx) .sh{background:var(--g-sol)}
 
 /* ---------- 2. tailles pensées pour la souris (toutes largeurs de fenêtre) ---------- */
 html[data-desk="1"] #app .dock .b{min-height:44px}
@@ -1238,9 +1238,9 @@ html[data-nx="1"] #app .nxspg>.h2:first-child{display:none}
 html[data-nx="1"] #app .nxspg #contrast-settings{margin-top:4px}
 html[data-nx="1"] #app .nxspg #contrast-settings>h2,html[data-nx="1"] #app .nxspg #contrast-settings>p{display:none}
 /* feuilles de choix */
-html[data-nx="1"] .shd .nxck{justify-content:space-between}
-html[data-nx="1"] .shd .nxck i{display:flex;color:var(--acc)}
-html[data-nx="1"] .shd .nxck[aria-checked="true"] span{font-weight:600}
+html[data-nx="1"] :is(.shd,.shdx) .nxck{justify-content:space-between}
+html[data-nx="1"] :is(.shd,.shdx) .nxck i{display:flex;color:var(--acc)}
+html[data-nx="1"] :is(.shd,.shdx) .nxck[aria-checked="true"] span{font-weight:600}
 @media (min-width:768px){html[data-nx="1"][data-ipad="1"] #app .nxsr{min-height:58px;font-size:17px}}
 html[data-nx="1"][data-desk="1"] #app .nxsr{min-height:46px;font-size:16px}
 /* ===================== Nouvelle apparence : recherche (vignettes) et import (habillé) ===================== */
@@ -1333,7 +1333,7 @@ html[data-nx="1"] #app .nxrp{height:4px;max-width:170px;margin:6px auto 0;border
 html[data-nx="1"] #app .nxrp i{display:block;height:100%;border-radius:2px;background:var(--acc)}
 html[data-nx="1"] #app .nxrh .nxrbk{order:0}html[data-nx="1"] #app .nxrh .ud{order:2}html[data-nx="1"] #app .nxrh .nxtg{order:3}
 html[data-nx="1"] #app .nxrh .ud:disabled{display:none}
-html[data-nx="1"] #app .pvm .nxpdg{color:color-mix(in srgb,var(--ko) 82%,var(--ink))}
+html[data-nx="1"] #app :is(.pvm,.pvmx) .nxpdg{color:color-mix(in srgb,var(--ko) 82%,var(--ink))}
 html[data-nx="1"] #app .nxrh .ud{flex:none}
 html[data-nx="1"] #app .nxrh .nxrbk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* carte */
@@ -1419,7 +1419,7 @@ html[data-nx="1"] #app[data-view=study] .card>.nxfd .fn{overflow:hidden;text-ove
 html[data-nx="1"] #app[data-view=study] .card>.nxfd .dt{flex:none;width:8px;height:8px;border-radius:50%;background:var(--fc,color-mix(in srgb,var(--mut) 80%,transparent))}
 html[data-nx="1"] #app[data-view=study] .card>.nxfd .cat{flex:none;max-width:38%;margin-left:auto;padding-left:10px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* glisser-déposer en vue Icônes : la vignette fantôme doit suivre le doigt (.item.tile la remettait en position relative, le dépôt n'aboutissait pas) */
-.item.tile.ghost{position:fixed}
+.item.tile:is(.ghost,.ghostx){position:fixed}
 /* ===================== Mise en avant des dossiers, ancienne apparence (html[data-fh="1"]:not([data-nx="1"])) : tranche colorée ===================== */
 html[data-fh="1"]:not([data-nx="1"]) #app #lst .item[data-drop]{--fk:var(--fc,color-mix(in srgb,var(--mut) 80%,transparent))}
 html[data-fh="1"]:not([data-nx="1"]) #app #lst .item[data-drop]:not(.sel):not(.ins-a):not(.ins-b):not(.dragging):not(.tile){
@@ -1451,8 +1451,8 @@ html[data-desk="1"][data-theme="light"] #app .dock.g4 .rb.ok{background-image:li
 @media (max-width:374px){html[data-nx="1"] #app[data-view="exam"] .hd:has(.dn){gap:6px}html[data-nx="1"] #app[data-view="exam"] .hd:has(.dn) .bk>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 /* ===== Lot 3 : menu « ⋯ » de la révision (nouvelle apparence) =====
    Au-dessus de la flashcard, son flou ne brouillait pas le texte de la carte, qui restait lisible par transparence (« Chapitre 1 » sous « Modifier »).
-   Surface opaque, comme sur Mac (html[data-desk="1"] :is(.dock,.pvm,.cmenu){background:var(--g-sol)}) ; le flou, devenu invisible, est retiré. */
-html[data-nx="1"] #app .nxrh .pvm{background:var(--g-sol);-webkit-backdrop-filter:none;backdrop-filter:none}
+   Surface opaque, comme sur Mac (html[data-desk="1"] :is(.dock,:is(.pvm,.pvmx),.cmenu){background:var(--g-sol)}) ; le flou, devenu invisible, est retiré. */
+html[data-nx="1"] #app .nxrh :is(.pvm,.pvmx){background:var(--g-sol);-webkit-backdrop-filter:none;backdrop-filter:none}
 /* ===== Lot 4 : recherche et barre latérale =====
    Recherche (nouvelle apparence) : puces homonymes complétées par leur dossier parent (sinon indiscernables au toucher) ;
    chemin des cartes : les dossiers intermédiaires rétrécissent en premier, puis le premier dossier, pour garder visibles le dossier et le paquet de la carte.
@@ -1773,7 +1773,7 @@ function infoHTML(n){const ps=packsOf(n),its=ps.flatMap(p=>p.items||[]),d0=day()
  return h}
 // ---- feuilles d'actions ----
 const asR=(a,id,label,icon,cls)=>'<button type="button" class="asr'+(cls?" "+cls:"")+'" data-a="'+a+'" data-v="'+(id==null?"":id)+'">'+ic(icon,20)+'<span>'+label+'</span></button>';
-const asShell=(title,body,nox)=>'<div class="shb" data-a="asc"></div><section class="sh'+(nox?' cf':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="shg"></div><header class="shh">'+(nox?'<span></span>':'<button type="button" class="shx" data-a="asc" aria-label="Fermer">'+ic("x",20)+'</button>')+'<b>'+esc(title)+'</b><span></span></header><div class="shc">'+body+'</div></section>';
+const asShell=(title,body,nox)=>'<div class="shb" data-a="asc"></div><section class="sh'+(nox?' cf':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="shg"></div><header class="shh">'+(nox?'<span></span>':'<button type="button" class="shx" data-a="asc" aria-label="Fermer">'+ic("x",20)+'</button>')+'<b>'+esc(title)+'</b><span></span></header><div class="shc">'+(body.includes('<div class="shf">')?body.replace('<div class="shf">','</div><div class="shf">'):body+'</div>')+'</section>';
 function revHTML(){const p=RVP;if(!p)return"";const fc=p.t=="fc",row=(m,ic0,t,sb,n,c)=>'<button type="button" class="asr rvo'+(c||"")+'" data-a="rv" data-v="'+m+'"'+(n?"":" disabled")+'>'+ic(ic0,20)+'<span class="rvl"><b>'+t+'</b><small>'+sb+'</small></span><span class="rvn">'+n+'</span></button>';
  const nl=cfg.nl?"Jamais vues. Limite du jour : "+newLeft()+" restante"+(newLeft()>1?"s":""):"Jamais vues";
  return asShell("Réviser",'<p class="cft">Que veux-tu réviser maintenant ?</p><div class="asg">'+row("new","sp",fc?"Nouvelles cartes uniquement":"Nouvelles questions uniquement",nl,p.N)+row("rev","clk",fc?"Anciennes cartes à revoir":"Anciennes questions à revoir","Déjà vues, à réviser aujourd\'hui",p.R)+row("both","lay","Les deux","Par défaut : à revoir d\'abord, puis nouvelles",p.R+p.N," rvd")+'</div>')}
@@ -1823,15 +1823,69 @@ function asHTML(){if(!AS)return"";
 let ASP=null;const popOn=()=>!!AS&&(AS.k=="item"||AS.k=="nxa")&&typeof innerWidth=="number"&&innerWidth>=700&&innerHeight>=520;
 function asPop(el){const on=popOn()&&ASP;el.classList.toggle("pop",!!on);if(!on)return;const m=el.querySelector(".sh");if(!m)return;const vw=innerWidth,vh=innerHeight,w=Math.min(290,vw-24),r=ASP;
  m.style.width=w+"px";m.style.left=Math.max(12,Math.min(r.right-w,vw-w-12))+"px";m.style.maxHeight="";const h=m.offsetHeight,dn=vh-r.bottom-20,up=r.top-20,above=h>dn&&up>dn;m.style.maxHeight=Math.max(200,above?up:dn)+"px";
- m.style.top=above?"auto":r.bottom+8+"px";m.style.bottom=above?vh-r.top+8+"px":"auto";m.style.transformOrigin=Math.round(Math.max(16,Math.min(r.left+r.width/2-m.getBoundingClientRect().left,w-16)))+"px "+(above?"100%":"0")}
-function asRender(){let el=document.getElementById("asd");
- const html=asHTML();if(!html){AS=null;ASP=null;if(el){el.remove();if(!document.querySelector(".shd:not(.asd)"))document.documentElement.classList.remove("sho")}return}
- const fresh=!el;if(!el){el=document.createElement("div");el.id="asd";el.className="shd asd";document.body.appendChild(el);sfx("panel")}else el.classList.add("still");
+ m.style.top=above?"auto":r.bottom+8+"px";m.style.bottom=above?vh-r.top+8+"px":"auto";m.style.transformOrigin=Math.round(Math.max(16,Math.min(r.left+r.width/2-m.getBoundingClientRect().left,w-16)))+"px "+Math.round(r.top+r.height/2-m.getBoundingClientRect().top)+"px"}
+/* 24/12/2026 — mouvement (demande d'Idriss : feuilles et menus qui sortent du bouton touché, choix qui glisse, résultats, listes).
+   Tout passe par element.animate() : le DOM garde son état final, une animation interrompue ne laisse rien derrière elle.
+   Au clavier, ni les feuilles, ni les menus, ni la correction d'un QCM ne bougent ; rien avec « réduire les animations » (fondu CSS), rien quand la page est cachée. */
+const MOE="cubic-bezier(.23,1,.32,1)",MOS="cubic-bezier(.32,.72,0,1)",MOB="cubic-bezier(.4,0,.2,1)",MOL="cubic-bezier(.3,.7,.2,1)";
+let MOP=null,MOD0=null,MOK=false,MODG=0;
+const moOk=()=>!!document.body.animate&&!document.hidden&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+document.addEventListener("pointerdown",e=>{MOK=false;const b=e.target&&e.target.closest?e.target.closest("button,a,[data-a]"):null;MOP=b?{t:performance.now(),r:b.getBoundingClientRect(),s:!!b.closest(".shd")}:null},{capture:true,passive:true});
+document.addEventListener("keydown",()=>{MOK=true;MOP=null},true);
+document.addEventListener("click",e=>{if(MOP&&e.detail)MOP.t=performance.now()},true);
+const moFrom=()=>MOP&&!MOP.s&&performance.now()-MOP.t<900?MOP.r:null;
+/* ouverture : la surface grandit depuis le bouton (o = son rectangle) */
+function moIn(m,o,ms,box){if(!m||!o||!moOk())return;const r=m.getBoundingClientRect();if(!r.width||!r.height)return;
+ const s=Math.max(.3,Math.min(.7,o.width/r.width));m.style.transformOrigin=(o.left+o.width/2-r.left).toFixed(1)+"px "+(o.top+o.height/2-r.top).toFixed(1)+"px";(box||m)._mo={s,x:o.left+o.width/2,y:o.top+o.height/2};
+ m.animate([{scale:String(s),opacity:0},{opacity:1,offset:.45},{scale:"1",opacity:1}],{duration:ms,easing:MOS})}
+/* fermeture : la surface retourne au bouton. L'élément perd tout de suite son identifiant et ses actions : pour l'app, il est déjà fermé */
+function moOut(box,m,ren,ms){const go=!!m&&!MOK&&moOk()&&box._mo;if(!go){box.remove();return}
+ const c=getComputedStyle(m),f={scale:c.scale=="none"?"1":c.scale,opacity:c.opacity};
+ box.removeAttribute("id");for(const k in ren){if(box.classList.contains(k))box.classList.remove(k);box.classList.add(ren[k])}
+ box.setAttribute("inert","");box.setAttribute("aria-hidden","true");box.style.pointerEvents="none";box.querySelectorAll("[data-a]").forEach(x=>x.removeAttribute("data-a"));
+ if(!m.style.transformOrigin){const r=m.getBoundingClientRect();m.style.transformOrigin=(go.x-r.left).toFixed(1)+"px "+(go.y-r.top).toFixed(1)+"px"}
+ m.getAnimations().forEach(a=>a.cancel());m.animate([f,{opacity:+f.opacity*.9,offset:.25},{opacity:0,offset:.85},{scale:String(Math.min(.8,go.s+.12)),opacity:0}],{duration:ms,easing:MOB,fill:"forwards"});
+ const v=box.querySelector(".shb");if(v){const o=getComputedStyle(v).opacity;v.style.animation="none";v.animate([{opacity:o},{opacity:0}],{duration:ms,easing:"linear",fill:"forwards"})}
+ setTimeout(()=>box.remove(),ms)}
+/* choix qui glisse : la pastille part de l'ancien choix ; même chose pour les interrupteurs des feuilles */
+const MOG=".seg,.nxsg2,.sb",moGrp=()=>[...document.querySelectorAll(MOG)].filter(g=>!g.closest(".shdx")).map(g=>{const b=g.querySelector(".on");if(!b)return null;const r=b.getBoundingClientRect(),p=g.getBoundingClientRect();return{g,b,n:g.className+"|"+g.querySelectorAll("button").length,x:r.left-p.left,y:r.top-p.top+g.scrollTop,k:(b.dataset.a||"")+"|"+(b.dataset.v||"")}});
+const moSw=(a,v)=>[...document.querySelectorAll('.shd [role="switch"]')].find(e=>e.dataset.a==a&&(e.dataset.v||"")==v);
+document.addEventListener("click",e=>{if(!e.detail||!e.target.closest||!moOk())return;const inG=e.target.closest(MOG),sw=e.target.closest('.shd [role="switch"]'),fo=e.target.closest('#app [data-a="cd"],#app .item');if(!inG&&!sw&&!fo)return;
+ const L=moGrp(),so=sw&&{a:sw.dataset.a,v:sw.dataset.v||"",on:sw.getAttribute("aria-checked")=="true",bg:getComputedStyle(sw.querySelector(".swt")||sw).backgroundColor};
+ requestAnimationFrame(()=>{const N=moGrp();if(N.length==L.length)N.forEach((n,i)=>{const o=L[i];if(!n||!o||n.n!=o.n||n.k==o.k)return;const dx=o.x-n.x,dy=o.y-n.y;if(Math.abs(dx)+Math.abs(dy)<2)return;
+   n.b.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:240,easing:MOE,pseudoElement:"::after"})});
+  if(so){const w=moSw(so.a,so.v),t=w&&w.querySelector(".swt"),on=w&&w.getAttribute("aria-checked")=="true";if(t&&w!==sw&&on!=so.on){t.animate([{transform:"translateX("+(on?0:18)+"px)"},{transform:"translateX("+(on?18:0)+"px)"}],{duration:220,easing:MOE,pseudoElement:"::after"})}}})},true);
+/* listes : une ligne arrive, part ou change de place, les autres glissent (même dossier, même filtre seulement ; la hauteur du panneau n'est animée que pour une liste courte, elle coûte une mise en page par image) */
+let MOLK="";function moList(av){const K=[view,cur,vmode(),selm,ft].join("|"),k=av?MOLK:K;if(!av)MOLK=K;if(view!="browse"||fo||fq||!moOk())return null;const l=document.querySelector("#app #lst");if(!l)return null;const it=[...l.querySelectorAll(".item[data-id]")];if(!it.length||it.length>150)return null;
+ const g=[...l.querySelectorAll(".nxg")].map(e=>{const r=e.getBoundingClientRect(),h=e.previousElementSibling;return{e,hd:h,t:h?h.textContent:"",x:r.left,y:r.top,h:r.height}});
+ return{k,g,it:new Map(it.map(e=>{const p=e.closest(".nxg"),q=g.find(z=>z.e===p),r=e.getBoundingClientRect();return[e.dataset.id,{e,q,x:q?r.left-q.x:0,y:q?r.top-q.y:0,ay:r.top,w:r.width,h:r.height}]}))}}
+function moFlip(a){const b=moList();if(!a||!b||a.k!==b.k)return;const ka=[...a.it.keys()],kb=[...b.it.keys()];if(ka.join()===kb.join())return;const gone=ka.filter(i=>!b.it.has(i));if(gone.length>12)return;
+ const D=240,tl=e=>e.classList.contains("tiles");
+ b.g.forEach(n=>{const o=a.g.find(x=>x.t===n.t);n.o=o;if(!o)return;(performance.now()-MODG<200?[]:gone).map(i=>a.it.get(i)).filter(x=>x.q===o&&x.ay<innerHeight&&x.ay+x.h>0).forEach(x=>{const e=x.e;e.removeAttribute("data-id");e.classList.remove("dragging","rqnew");e.classList.add("moG");e.setAttribute("inert","");e.setAttribute("aria-hidden","true");e.style.cssText="left:"+(x.x-n.e.clientLeft)+"px;top:"+(x.y-n.e.clientTop)+"px;width:"+x.w+"px;height:"+x.h+"px";n.e.appendChild(e);e.animate([{opacity:1,scale:"1"},{opacity:0,scale:".97"}],{duration:110,easing:"linear",fill:"forwards"});setTimeout(()=>e.remove(),110)});
+  if(Math.abs(o.h-n.h)>1&&b.it.size<=20){const c=tl(n.e)?"moT":"moH";n.e.classList.add(c);n.e.animate([{height:o.h+"px"},{height:n.h+"px"}],{duration:D,easing:MOL});setTimeout(()=>n.e.classList.remove(c),D)}});
+ b.it.forEach((n,i)=>{const o=a.it.get(i);if(!o||!n.q||!n.q.o||o.q!==n.q.o)return;const dx=o.x-n.x,dy=o.y-n.y;if(Math.abs(dx)+Math.abs(dy)<1||(n.ay>innerHeight+n.h&&o.ay>innerHeight)||(n.ay<-n.h&&o.ay<-n.h))return;n.e.animate([{translate:dx+"px "+dy+"px"},{translate:"0 0"}],{duration:D,easing:MOL})});
+ b.g.forEach(n=>{if(!n.o)return;const dy=n.o.y-n.e.getBoundingClientRect().top;if(Math.abs(dy)>1)[n.hd,n.e].forEach(e=>e&&e.animate([{translate:"0 "+dy+"px"},{translate:"0 0"}],{duration:D,easing:MOL}))})}
+/* résultats : correction d'un QCM (brève), écran de fin (l'anneau se remplit jusqu'au score), révisions du jour (le compteur avance de ce que la séance a apporté) */
+const moRing=(p,l)=>'<span class="rqres" aria-hidden="true"><svg viewBox="0 0 104 104"><circle class="t" cx="52" cy="52" r="46"/>'+(p>0?'<circle class="v" cx="52" cy="52" r="46" pathLength="100" stroke-dasharray="'+(p>=100?"100 0":p+" 200")+'" transform="rotate(-90 52 52)"/>':'')+(p>=100?'<path class="k" pathLength="100" d="M34 54l12 12 24-27"/>':'')+'</svg>'+(p<100?'<b>'+p+' %</b>':'')+'</span>'+(l?'<span class="vh">'+p+' % de questions justes</span>':'');
+const moCnt=(el,a,b,ms,put)=>{const t0=performance.now(),f=t=>{if(!el.isConnected)return;const k=Math.min(1,Math.max(0,(t-t0)/ms)),v=Math.round(a+(b-a)*(1-Math.pow(1-k,3)));put(k<1?v:b);if(k<1)requestAnimationFrame(f)};put(a);requestAnimationFrame(f)};
+function moRes(d0,v0){const A1=(e,k,o)=>e&&e.animate(k,Object.assign({easing:MOE,fill:"backwards"},o)),up=y=>[{opacity:0,translate:"0 "+y+"px"},{opacity:1,translate:"0 0"}],$1=s=>document.querySelector("#app "+s);
+ if(view=="study"&&deck&&deck.k=="qcm"&&val&&!v0&&!MOK){const r=$1(".res");if(r){A1(r,[{opacity:0,scale:".97"},{opacity:1,scale:"1"}],{duration:200});if(r.classList.contains("g"))A1(r.querySelector(".state-icon"),[{scale:".6"},{scale:"1.08",offset:.6},{scale:"1"}],{duration:280})}
+  document.querySelectorAll("#app .nxog .opt .tg2").forEach((e,i)=>A1(e,[{opacity:0,translate:"8px 0"},{opacity:1,translate:"0 0"}],{duration:180,delay:20+i*20}));A1($1(".qb .ex"),up(8),{duration:200,delay:60})}
+ const d=$1(".done");if(!d||d0)return;const s=d.querySelector(".rqres");if(!s)return;
+ const v=s.querySelector(".v"),k=s.querySelector(".k"),n=s.querySelector("b"),D=650;if(v)A1(v,[{strokeDasharray:"0 200"},{strokeDasharray:v.getAttribute("stroke-dasharray")=="100 0"?"100 200":v.getAttribute("stroke-dasharray")}],{duration:D});
+ if(k)A1(k,[{strokeDashoffset:"100",opacity:0},{opacity:1,offset:.1},{strokeDashoffset:"0",opacity:1}],{duration:300,delay:D-260});if(n)moCnt(n,0,parseInt(n.textContent)||0,D,x=>{n.textContent=x+" %"});
+ [...d.children].filter(e=>e!==s&&!e.classList.contains("vh")).slice(0,6).forEach((e,i)=>A1(e,up(8),{duration:260,delay:40+i*40}))}
+function moDay(){if(view!="browse"||cur)return;const e=document.querySelector("#app .nxday"),b=e&&e.querySelector("b");if(!b)return;const g=e.querySelector(".nxrg"),n=parseInt(b.textContent)||0,p=g?parseFloat(g.style.getPropertyValue("--p"))||0:0,o=MOD0,full=b.textContent;MOD0={d:day(),n,p};
+ if(!o||o.d!=day()||n<=o.n||!moOk())return;const T=600,rest=full.replace(/^\d+/,"");if(g&&p>o.p)g.animate([{"--p":o.p},{"--p":p}],{duration:T,easing:MOE});moCnt(b,o.n,n,T,x=>{b.textContent=x+rest});
+ const f=e.querySelector(".nxdk svg");if(f&&!o.n)f.animate([{scale:"1"},{scale:"1.35",offset:.4},{scale:"1"}],{duration:420,delay:200,easing:MOE})}
+let asHold=false;function asRender(){if(asHold&&!AS)return;let el=document.getElementById("asd");
+ const html=asHTML();if(!html){AS=null;ASP=null;if(el){moOut(el,el.querySelector(".sh"),{shd:"shdx",asd:"asdx"},el.classList.contains("pop")?150:200);if(!document.querySelector(".shd:not(.asd)"))document.documentElement.classList.remove("sho")}return}
+ const fresh=!el;if(!el){el=document.createElement("div");el.id="asd";el.className="shd asd";document.body.appendChild(el);el._t=performance.now();sfx("panel")}else{if(el._s===AS&&el._h===html&&performance.now()-el._t<80)return;el.classList.add("still")}
  const af=document.activeElement,fk=!fresh&&af&&el.contains(af)&&af.dataset&&af.dataset.a?[af.dataset.a,af.dataset.v]:null;
  if(!fresh&&el._s===AS&&/^(nam|nfd|col)$/.test(AS.k)&&af&&el.contains(af)&&af.tagName=="INPUT"){document.documentElement.classList.add("sho");return}
  const sc0=el._k===AS.k?((el.querySelector(".shc")||{}).scrollTop||0):0;
  if(AS&&AS.k=="nxp"&&el._h){const a=document.activeElement;if(el._h===html||(a&&el.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName))){document.documentElement.classList.add("sho");return}}
- el.innerHTML=html;el._h=html;el._k=AS.k;el._s=AS;document.documentElement.classList.add("sho");asPop(el);if(sc0){const c=el.querySelector(".shc");if(c)c.scrollTop=sc0}
+ el.innerHTML=html;el._h=html;el._k=AS.k;el._s=AS;document.documentElement.classList.add("sho");asPop(el);if(fresh){const pp=el.classList.contains("pop");moIn(el.querySelector(".sh"),pp?ASP&&!MOK?ASP:null:moFrom(),pp?220:340,el)}if(sc0){const c=el.querySelector(".shc");if(c)c.scrollTop=sc0}
  if(fk)[...el.querySelectorAll('[data-a="'+fk[0]+'"]')].some(b=>{if(b.dataset.v!==fk[1])return false;try{b.focus({preventScroll:true})}catch(e){}return true})}
 function dupNodes(ids){const ns=ids.map(G).filter(isPack).filter(n=>!n.x);if(!ns.length)return;const made=[];
  ns.forEach(n=>{const c=cp(n);c.id=uid();c.name=pairOf(n)?cqB(n)+" (copie) · "+(n.k=="fc"?"Flashcards":"QCM"):n.name+" (copie)";["h","hu","pn","pu","o","ou","last","x","xt","xb","xr","xp"].forEach(f=>delete c[f]);(c.items||[]).forEach(i=>PFX.forEach(f=>delete i[f]));c.u=hlc();S.nodes.push(c);made.push(c.id)});
@@ -2856,7 +2910,7 @@ document.addEventListener("pointermove",e=>{const o=dgIg.get(e.pointerId);if(o){
  dgMove(e.clientX,e.clientY)});
 const dgEnd=e=>{if(e&&dgIg.has(e.pointerId)){const o=dgIg.get(e.pointerId);dgIg.delete(e.pointerId);dgIgT=Date.now();clearTimeout(o.tm);
   if(e.type=="pointerup"&&!o.moved&&!o.long&&dg&&dg.on){if(o.id){const n=G(o.id);if(n&&n.k=="f")dgNav(n.id);else dgToggle(o.id)}else if(o.nav){if(o.nav.dataset.a=="cd")dgNav(o.nav.dataset.v);else{A.cro();dgMove(dg.lx,dg.ly)}}}
-  dgUnpark();return}if(!dg||(e&&e.pointerId!==dg.pid))return;clearTimeout(dg.tm);const d=dg;dg=null;if(!d.on)return;dd=true;setTimeout(()=>{dd=false},80);d.g.remove();dgClean();d.it.classList.remove("dragging");if(d.tg)d.tg.classList.remove("over");if(d.ro)d.ro.classList.remove("ins-b","ins-a");
+  dgUnpark();return}if(!dg||(e&&e.pointerId!==dg.pid))return;clearTimeout(dg.tm);const d=dg;dg=null;if(!d.on)return;dd=true;setTimeout(()=>{dd=false},80);{const tr=d.tg&&!d.ro&&moOk()?d.tg.getBoundingClientRect():null,gr=tr&&d.g.getBoundingClientRect(),g=d.g;if(tr){MODG=performance.now();g.classList.remove("ghost");g.classList.add("ghostx");g.setAttribute("inert","");g.animate([{opacity:1,scale:"1",translate:"0 0"},{opacity:0,scale:".3",translate:Math.round(Math.min(tr.left+40,tr.left+tr.width/2)-gr.left-gr.width/2)+"px "+Math.round(tr.top+tr.height/2-gr.top-gr.height/2)+"px"}],{duration:220,easing:MOE,fill:"forwards"});setTimeout(()=>g.remove(),220)}else g.remove()}dgClean();d.it.classList.remove("dragging");if(d.tg)d.tg.classList.remove("over");if(d.ro)d.ro.classList.remove("ins-b","ins-a");
  const ids=d.set&&d.set.length>1?d.set:selm&&selset.has(d.id)?[...selset]:[d.id];
  if(d.ro||d.tg)sfx("drop");if(d.ro)reorderTo(d.id,dgId(d.ro),d.rp);else if(d.tg)moveIds(ids,nid(d.tg.dataset.drop));
  else if(e&&e.type=="pointerup"&&view=="browse"){const to=cur,todo=ids.filter(i=>G(i)&&G(i).p!=to);  // lâché hors d'un dossier : dans le dossier ouvert (rien ne bouge si tout y est déjà)
@@ -2871,7 +2925,7 @@ document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset&&t.dataset.ex!=null&&view=="edit"){const n=G(ed.id),it=n.items[+t.dataset.ex],v=t.value.trim();if(v)it.e=v;else delete it.e;n.u=hlc();save();flash("Explication enregistrée")}
  else if(t.id=="fi"){const f=t.files[0];t.value="";if(!f||!pk)return;flash("Préparation de l'image…");if(pk.cb){const cb=pk.cb;pk=null;loadImg(f).then(src=>{unflash();cb(src)}).catch(()=>flash("Image illisible : essaie une photo JPEG ou PNG."));return}loadImg(f).then(src=>{const n=G(pk.id),it=n.items[pk.i];it[pk.f]=newImg(src);n.u=hlc();gc();save();render();pk=null}).catch(()=>flash("Image illisible : essaie une photo JPEG ou PNG."))}
  else if(t.id=="fb"){const f=t.files[0];t.value="";if(!f)return;f.text().then(x=>{const o=JSON.parse(x);if(!o||!Array.isArray(o.nodes)||!o.nodes.every(n=>n&&n.id!=null&&n.k))throw 0;AS={k:"nxp",w:"bk"};rs={nodes:o.nodes.filter(n=>!n.x),np:o.nodes.filter(n=>!n.x&&(n.k=="fc"||n.k=="qcm")).length,date:o.date?new Date(o.date).toLocaleDateString("fr",{day:"numeric",month:"long",year:"numeric"}):"date inconnue"};bm="";render()}).catch(()=>{bm="Ce fichier n'est pas une sauvegarde de rev.";AS={k:"nxp",w:"bk"};render()})}});
-document.addEventListener("click",e=>{if(sw||dd){sw=false;dd=false;return}const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){if(!SFXNO[t.dataset.a])sfxTap();const sv=AS,inS=!!(sv&&t.closest("#asd")),av=t.dataset.a;if(inS&&!(sv.k=="nxv"&&sv.w=="snd"&&av!="asc"))AS=null;A[t.dataset.a](t.dataset.v);
+document.addEventListener("click",e=>{if(sw||dd){sw=false;dd=false;return}const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){if(!SFXNO[t.dataset.a])sfxTap();const sv=AS,inS=!!(sv&&t.closest("#asd")),av=t.dataset.a;if(inS&&!(sv.k=="nxv"&&sv.w=="snd"&&av!="asc"))AS=null;asHold=inS;try{A[t.dataset.a](t.dataset.v)}finally{asHold=false}
  /* feuilles-pages (Synchronisation, Sauvegarde, Corbeille) : une action dans la feuille la laisse ouverte ; une confirmation ouverte depuis elle y revient */
  if(inS){if(sv.k=="nxp"){if(AS==null&&t.dataset.a!="asc")AS=sv;else if(AS&&AS.k=="conf")AS.back=sv}else if(AS&&(sv.k=="mov"&&AS.k=="nfd"||sv.k=="nam"&&AS.k=="conf"))AS.back=sv;else if(sv.back&&AS==null&&(av=="asc"||sv.back.k=="nxp"))AS=sv.back}
  asRender()}});
@@ -3037,17 +3091,17 @@ function nxBbHTML(){const r=(a,b)=>'<div class="bbr"><span>'+a+'</span><b>'+b+'<
  if(c){const k=rvLeft(),j=day()-c.d0+1,b=nxCuBase(c,k);return '<div class="bbs"><small class="bbl">Rattrapage étalé</small><div class="bbt">Jour '+j+' sur '+c.n+nxSeg(j,c.n)+'</div>'+r("Aujourd\'hui",k?(b>k?k+" restantes sur "+b:pl(k,"révision prévue","révisions prévues")):"part du jour terminée")+'<p class="bbp">Les plus fragiles passent en premier, la suite est répartie sur les jours restants.</p><button type="button" class="rqbtn wide" data-a="cuall">Tout rattraper maintenant</button></div>'}
  const T=TD(),od=T.odf+T.odq,mn=odMin();
  return '<div class="bbs"><small class="bbl w">Retard</small><div class="bbt">'+od+' révisions en retard</div>'+(mn?r("À ton rythme","≈ "+fmtMin(mn)):"")+'<p class="bbp">Les plus fragiles passent en premier.</p><div class="bbg"><button type="button" class="rqbtn" data-a="cuall">Tout rattraper</button><button type="button" class="rqbtn rqalt" data-a="cusp">Étaler sur 3 jours</button></div></div>'}
-function nxBbRender(){let d=document.getElementById("bbd");
- if(!BB||view!="browse"){if(d)d.remove();return}
- const t=document.querySelector('#app [data-bb="'+BB+'"]');if(!t){BB=null;if(d)d.remove();return}
+function nxBbRender(){let d=document.getElementById("bbd");const bye=()=>{if(d)moOut(d,d.querySelector(".bbm"),{b0:"bbdx"},150)};
+ if(!BB||view!="browse"){bye();return}
+ const t=document.querySelector('#app [data-bb="'+BB+'"]');if(!t){BB=null;bye();return}
  const html='<div class="bbx" data-a="bbc"></div><div class="bbm" role="dialog" aria-label="Détail" tabindex="-1">'+nxBbHTML()+'<i class="bba"></i></div>',fresh=!d;
  if(!d){d=document.createElement("div");d.id="bbd";document.body.appendChild(d)}
  if(d.dataset.h!==html){d.innerHTML=html;d.dataset.h=html}
  const m=d.querySelector(".bbm"),a=d.querySelector(".bba"),rc=t.getBoundingClientRect(),vw=innerWidth,vh=window.visualViewport?visualViewport.height:innerHeight,w=Math.min(352,vw-24),cx=rc.left+rc.width/2,l=Math.max(12,Math.min(cx-w/2,vw-12-w));
  m.style.width=w+"px";m.style.left=l+"px";m.style.maxHeight="";let up=false,tp=rc.bottom+10;const h=m.offsetHeight;
  if(tp+h>vh-12&&rc.top-10-h>=12){tp=rc.top-10-h;up=true}else if(tp+h>vh-12)m.style.maxHeight=Math.max(150,Math.floor(vh-tp-12))+"px";
- m.style.top=tp+"px";m.style.transformOrigin=Math.round(Math.max(20,Math.min(cx-l,w-20)))+"px "+(up?"100%":"0");m.classList.toggle("up",up);a.style.left=Math.max(20,Math.min(cx-l,w-20))+"px";
- if(fresh)try{m.focus({preventScroll:true})}catch(e){}}
+ m.style.top=tp+"px";m.style.transformOrigin=Math.round(Math.max(20,Math.min(cx-l,w-20)))+"px "+Math.round(rc.top+rc.height/2-tp)+"px";m.classList.toggle("up",up);a.style.left=Math.max(20,Math.min(cx-l,w-20))+"px";
+ if(fresh){if(!MOK)moIn(m,rc,220,d);try{m.focus({preventScroll:true})}catch(e){}}}
 /* 20/10/2026 (style B) : une ligne qui apparaît dans la liste monte doucement (rqnew) ; seulement si le nombre de lignes augmente sur le même écran */
 /* 25/10/2026 — effets sonores (demande d'Idriss : style « doux et discret », pas de son au retournement). Sons synthétisés avec Web Audio : aucun fichier, aucune dépendance. Désactivés par défaut (cfg.snd) ; volume cfg.sndv (0 à 100, 60 par défaut) ; trois catégories activables séparément : sndq (réponses de QCM), snb (boutons et panneaux), sndd (glisser-déposer) ; réglages synchronisés comme les autres (hors SETL). Le contexte audio n'est créé qu'après un geste de l'utilisateur (iOS). */
 let SFXC=null,SFXM=null,SFXK=0;
@@ -3319,9 +3373,12 @@ function nxStats(logs,d0,cells,t30,k,today){const pl=(n,a,b)=>n+" "+(n>1?b:a);
 /* nouvelle apparence : dossier de la carte en haut à gauche (point de couleur + nom), catégorie à droite */
 function nxFd(c){const own=deck.virt&&deck.own?deck.own.get(c):deck,f=own&&own.p?G(own.p):null,col=f?fcol(f):"";
  return '<span class="nxfd"'+(col?' style="--fc:'+esc(col)+'"':'')+'><i class="dt" aria-hidden="true"></i><span class="vh">Dossier : </span><span class="fn">'+esc(f?f.name:"Accueil")+'</span>'+(c.c?'<span class="vh">, catégorie : </span><span class="cat">'+esc(c.c)+'</span>':'')+'</span><span class="vh">. </span>'}
-function render(){dgPark();RDAY=day();RM={k:new Map(),c:new Map(),d:new Map()};try{capAll()}catch(e){}try{render0()}finally{RM=null}
+function render(){const mPv=document.querySelector("#app .pvm"),mL=moList(1),mD=!!document.querySelector("#app .done"),mV=!!document.querySelector("#app .qb.vld");dgPark();RDAY=day();RM={k:new Map(),c:new Map(),d:new Map()};try{capAll()}catch(e){}try{render0()}finally{RM=null}
 
- nxNew();dgMark();if(cfg.nx){nxFit();requestAnimationFrame(nxFit)}else nxBbRender()}
+ nxNew();dgMark();if(cfg.nx){nxFit();requestAnimationFrame(nxFit)}else nxBbRender();
+ document.documentElement.classList.toggle("hasdk",!!document.querySelector("#app .dock:not(.g4)"));
+ try{const p=document.querySelector("#app .pvm");if(p&&mPv)p._mo=mPv._mo;else if(p)moIn(p,moFrom(),220);else if(mPv&&!p){const h=document.querySelector("#app .tb .nxtg,#app .nxrh .nxtg");if(h&&mPv._mo&&!MOK){h.appendChild(mPv);moOut(mPv,mPv,{pvm:"pvmx"},150)}}
+  moFlip(mL);if(moOk())moRes(mD,mV);moDay()}catch(e){}}
 // nouvelle apparence : si le mot du bouton retour serait coupé (« Réglag… »), on n'affiche que le chevron (le mot reste lu par VoiceOver)
 function nxBk(){const b=document.querySelector("#app .tb .crw .bk"),t=b&&b.querySelector(":scope>span");if(!t)return;b.classList.remove("ico");if(!cfg.nx)return;const r=document.createRange();r.selectNodeContents(t);const w=b.closest(".crw");const br=b.getBoundingClientRect();if(r.getBoundingClientRect().right>br.right-(parseFloat(getComputedStyle(b).paddingRight)||0)+.5||b.scrollWidth>b.clientWidth||t.scrollWidth>t.clientWidth+1||r.getBoundingClientRect().width>t.getBoundingClientRect().width+.5||b.getBoundingClientRect().right>(w?w.getBoundingClientRect().right:innerWidth)+.5)b.classList.add("ico")}
 if(typeof addEventListener=="function"){addEventListener("resize",()=>requestAnimationFrame(nxFit));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(nxFit)}
@@ -3406,7 +3463,7 @@ function render0(){
     +'<div class="qb">'+(cfg.nx?'<div class="nxqq">':'')+'<div class="q">'+fmt(it.q)+'</div>'+(it.qi?imgH(it.qi):'')+'<p class="hint">Coche les propositions vraies.</p>'+(qNoKey(it)?'<p class="help qnk" role="status">Cette question n\'a aucune bonne réponse définie : elle sera exclue du score.</p>':'')+(cfg.nx?'</div>':'')+nxOpts(optsH(it,ex.s[ex.i],false,"xo"))+'</div>'
     +'<div class="dock"><button class="b" data-a="xpv"'+(ex.i?"":" disabled")+'>Précédent</button><button class="b ok" data-a="'+(ex.i+1<n?"xnx":"xfin")+'">'+(ex.i+1<n?"Suivant":"Terminer")+'</button></div>'}
   else{const nv=n-(ex.inv||[]).length;
-   h=nxXHdr(n)+'<div class="done">'+(nv?'<h1>Score : '+ex.sc+' / '+nv+'</h1><p class="help">'+Math.round(ex.sc/nv*100)+' % de questions justes, en '+mmss(Math.round(ex.dt/1000))+(ex.to?". Temps écoulé : les questions sans réponse comptent comme fausses.":".")+'</p>':'<h1>Aucune question notée</h1><p class="help">Toutes les questions de cet examen n\'ont aucune bonne réponse définie.</p>')+(ex.bad.length?'<button class="b ok" data-a="xredo">Refaire mes erreurs ('+ex.bad.length+')</button><p class="help xrn">Révision normale : tes réponses mettent à jour ton planning.</p>':'')+'<button class="b" data-a="back">Terminer</button></div>';
+   h=nxXHdr(n)+'<div class="done">'+(nv?moRing(Math.round(ex.sc/nv*100),1)+'<h1>Score : '+ex.sc+' / '+nv+'</h1><p class="help">En '+mmss(Math.round(ex.dt/1000))+(ex.to?". Temps écoulé : les questions sans réponse comptent comme fausses.":".")+'</p>':'<h1>Aucune question notée</h1><p class="help">Toutes les questions de cet examen n\'ont aucune bonne réponse définie.</p>')+(ex.bad.length?'<button class="b ok" data-a="xredo">Refaire mes erreurs ('+ex.bad.length+')</button><p class="help xrn">Révision normale : tes réponses mettent à jour ton planning.</p>':'')+'<button class="b" data-a="back">Terminer</button></div>';
    if((ex.inv||[]).length){h+='<h2 class="h2">Questions mal configurées</h2><p class="help">'+((ex.inv.length>1)?ex.inv.length+' questions n\'ont aucune bonne réponse définie : elles sont exclues du score et ne sont pas comptées.':'Une question n\'a aucune bonne réponse définie : elle est exclue du score et n\'est pas comptée.')+'</p>';ex.inv.forEach(j=>{const it=deck.items[j];h+='<div class="qb"><div class="q">'+fmt(it.q)+'</div><button type="button" class="b sm" data-a="xfx" data-v="'+j+'">'+(it.fx?"Retirer de « À corriger »":"Signaler à corriger")+'</button></div>'})}
    if(ex.bad.length){h+='<h2 class="h2">Correction de tes erreurs</h2>';ex.bad.forEach(j=>{const it=deck.items[j];h+='<div class="qb">'+(cfg.nx?'<div class="nxqq">':'')+'<div class="q">'+fmt(it.q)+'</div>'+(it.qi?imgH(it.qi):'')+(cfg.nx?'</div>':'')+nxOpts(optsH(it,ex.s[j],true,null))+exH(it)+'</div>'})}}
  }else if(nodue){
@@ -3415,7 +3472,7 @@ function render0(){
  }else if(deck.k=="fc"){
   const n=tot;
   h=hdr()+bar(known,n)+'<div class="meta"><span>'+known+' / '+n+' maîtrisées</span><span>'+q.length+' à voir</span></div>';
-  if(!q.length)h+='<div class="done"><h1>Séance terminée</h1><p class="help">'+(n>1?n+' cartes vues.':'1 carte vue.')+'</p>'+(endB(false)??'<button class="b ok" data-a="restart">Recommencer</button><button class="b" data-a="back">Terminer</button>')+'</div>';
+  if(!q.length)h+='<div class="done">'+moRing(100)+'<h1>Séance terminée</h1><p class="help">'+(n>1?n+' cartes vues.':'1 carte vue.')+'</p>'+(endB(false)??'<button class="b ok" data-a="restart">Recommencer</button><button class="b" data-a="back">Terminer</button>')+'</div>';
   else{const c=deck.items[q[0]];
    const body=back?(cfg.nx?'<span class="nxrq">'+fmt(c.q)+'</span>':'')+'<div class="a">'+fmt(c.a)+'</div>'+(c.ai?imgH(c.ai):''):'<div class="q">'+fmt(c.q)+'</div>'+(c.qi?imgH(c.qi):'')+(cfg.hc<6?'<span class="hint">'+(document.documentElement.dataset.desk=="1"?"Clique ou appuie sur Espace pour voir la réponse":"Touche pour voir la réponse")+'</span>':'');
    h+='<button class="card liquid-card'+(back?' back':'')+(fl?' flip':'')+'" data-a="flip"><span class="vh">'+(back?"Réponse : ":"Question : ")+'</span>'+(cfg.nx?nxFd(c):c.c?'<span class="hint">'+esc(c.c)+'</span>':'')+body+'<span class="vh"> Touche pour retourner la carte.</span></button>';
@@ -3423,7 +3480,7 @@ function render0(){
  }else{
   const n=order.length;
   h=hdr()+bar(idx,n);
-  if(idx>=n)h+='<div class="done"><h1>Score : '+score+' / '+n+'</h1><p class="help">Une question est juste quand toutes ses propositions sont bien cochées.</p>'+(wrong.length?'<button class="b ok" data-a="redo">Refaire mes erreurs ('+wrong.length+')</button>':'')+(endB(!!wrong.length)??'<button class="b" data-a="restart">Recommencer</button><button class="b" data-a="back">Terminer</button>')+'</div>';
+  if(idx>=n)h+='<div class="done">'+moRing(n?Math.round(score/n*100):0,1)+'<h1>Score : '+score+' / '+n+'</h1><p class="help">Une question est juste quand toutes ses propositions sont bien cochées.</p>'+(wrong.length?'<button class="b ok" data-a="redo">Refaire mes erreurs ('+wrong.length+')</button>':'')+(endB(!!wrong.length)??'<button class="b" data-a="restart">Recommencer</button><button class="b" data-a="back">Terminer</button>')+'</div>';
   else{const it=deck.items[order[idx]];
    h+='<div class="meta"><span>Question '+(idx+1)+' / '+n+'</span><span>'+score+' juste'+(score>1?"s":"")+'</span></div><div class="qb'+(val?" vld":"")+'">'+(cfg.nx?'<div class="nxqq">':'')+'<div class="q">'+fmt(it.q)+'</div>'+(it.qi?imgH(it.qi):'')+'<p class="hint">Coche les propositions vraies.</p>'+(cfg.nx?'</div>':'');
    const bad=val?po(it).filter((o,i)=>!!sel[i]!==!!o.k).length:0;
@@ -4355,30 +4412,30 @@ html[data-nx="1"] #app .dock.nxd .nxad .nxpl{display:block;flex:none}
 /* bouton retour réduit au chevron (au défilement ou si le mot ne tient pas) : vrai cercle, chevron centré */
 html[data-nx="1"] #app :is(.tb.tbon .bk,.tb .bk.ico){box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0;gap:0}
 /* feuille Corbeille : lignes (les règles de la page sont limitées à #app) */
-#asd .nxsg{display:flex;flex-direction:column;margin:0}
-#asd .nxsr{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 4px;box-sizing:border-box;border:0;background:none;box-shadow:none;font:inherit;font-size:16px;color:var(--ink);text-align:left}
-#asd .nxsr+.nxsr{border-top:1px solid color-mix(in srgb,var(--line) 85%,transparent)}
-#asd .nxst{flex:1;min-width:0}
-#asd .nxst b{display:block;font-weight:500;overflow-wrap:anywhere}
-#asd .nxst small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--mut)}
-#asd .nxmvi{display:flex;flex:none;color:var(--mut)}
-#asd .nxtra{flex:none;min-height:40px;padding:0 8px;border:0;background:none;box-shadow:none;font:inherit;font-size:16px;font-weight:600;color:var(--acc)}
-#asd .nxtrx{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:none;color:var(--ko);background:color-mix(in srgb,var(--ko) 9%,transparent)}
-#asd .nxtre{justify-content:center;font-weight:600;color:var(--ko)}
-#asd :is(.nxtra,.nxtrx,.nxtre):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:is(#asd,.asdx) .nxsg{display:flex;flex-direction:column;margin:0}
+:is(#asd,.asdx) .nxsr{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 4px;box-sizing:border-box;border:0;background:none;box-shadow:none;font:inherit;font-size:16px;color:var(--ink);text-align:left}
+:is(#asd,.asdx) .nxsr+.nxsr{border-top:1px solid color-mix(in srgb,var(--line) 85%,transparent)}
+:is(#asd,.asdx) .nxst{flex:1;min-width:0}
+:is(#asd,.asdx) .nxst b{display:block;font-weight:500;overflow-wrap:anywhere}
+:is(#asd,.asdx) .nxst small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--mut)}
+:is(#asd,.asdx) .nxmvi{display:flex;flex:none;color:var(--mut)}
+:is(#asd,.asdx) .nxtra{flex:none;min-height:40px;padding:0 8px;border:0;background:none;box-shadow:none;font:inherit;font-size:16px;font-weight:600;color:var(--acc)}
+:is(#asd,.asdx) .nxtrx{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:none;color:var(--ko);background:color-mix(in srgb,var(--ko) 9%,transparent)}
+:is(#asd,.asdx) .nxtre{justify-content:center;font-weight:600;color:var(--ko)}
+:is(#asd,.asdx) :is(.nxtra,.nxtrx,.nxtre):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* feuilles-pages : Synchronisation, Sauvegarde, Corbeille */
-#asd .nxpb{display:flex;flex-direction:column;gap:12px;align-items:stretch}
-#asd .nxpb>.h2:first-child{display:none}
-#asd .nxpb :is(p,h2){margin:0}
-#asd .nxpb .help,#asd .nxsqh{font-size:14px;line-height:1.4;color:var(--mut)}
-#asd .nxpb .code{font:600 17px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.03em;text-align:center;padding:14px 12px;border-radius:16px;background:var(--lq-well,rgb(21 32 27/.07));color:var(--ink);word-break:break-all}
-#asd .nxpb input{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:0 14px;border:0;border-radius:16px;background:var(--lq-well,rgb(21 32 27/.07));box-shadow:inset 0 1px 2px rgb(0 0 0/.12);color:var(--ink);font:inherit;font-size:16px}
-#asd .nxpb input::placeholder{color:var(--mut)}
-#asd .nxpb .b{width:100%;justify-content:center;min-height:48px}
-#asd .nxpb .menu{display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-#asd .nxpb .menu::before,#asd .nxpb .menu::after{display:none}
-#asd .nxpb .menu button{width:100%;min-height:48px;border-radius:22px}
-#asd .nxpb label.b,#asd .nxpb .menu label{display:flex;align-items:center;justify-content:center;min-height:48px}
+:is(#asd,.asdx) .nxpb{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+:is(#asd,.asdx) .nxpb>.h2:first-child{display:none}
+:is(#asd,.asdx) .nxpb :is(p,h2){margin:0}
+:is(#asd,.asdx) .nxpb .help,:is(#asd,.asdx) .nxsqh{font-size:14px;line-height:1.4;color:var(--mut)}
+:is(#asd,.asdx) .nxpb .code{font:600 17px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.03em;text-align:center;padding:14px 12px;border-radius:16px;background:var(--lq-well,rgb(21 32 27/.07));color:var(--ink);word-break:break-all}
+:is(#asd,.asdx) .nxpb input{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:0 14px;border:0;border-radius:16px;background:var(--lq-well,rgb(21 32 27/.07));box-shadow:inset 0 1px 2px rgb(0 0 0/.12);color:var(--ink);font:inherit;font-size:16px}
+:is(#asd,.asdx) .nxpb input::placeholder{color:var(--mut)}
+:is(#asd,.asdx) .nxpb .b{width:100%;justify-content:center;min-height:48px}
+:is(#asd,.asdx) .nxpb .menu{display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:is(#asd,.asdx) .nxpb .menu::before,:is(#asd,.asdx) .nxpb .menu::after{display:none}
+:is(#asd,.asdx) .nxpb .menu button{width:100%;min-height:48px;border-radius:22px}
+:is(#asd,.asdx) .nxpb label.b,:is(#asd,.asdx) .nxpb .menu label{display:flex;align-items:center;justify-content:center;min-height:48px}
 .rvd{color:#98772f}html[data-theme="dark"] .rvd{color:#d2b273}
 /* réglages : pastilles d'icône sauge, un seul ton */
 html[data-nx="1"] #app .nxsi{background:#dfe8e1;color:#173d32;box-shadow:none}
@@ -4419,30 +4476,30 @@ html[data-nx="1"] #app .rqlbl>span:not(.rqseg){min-width:0;overflow:hidden;text-
  html[data-nx="1"] #app .rqacts .rqbtn{flex:1}
  html[data-nx="1"] #app .rqlbl .rqseg{display:none}
 }
-html[data-nx="1"] #app .rqseg,html[data-nx="1"] #bbd .rqseg{display:inline-flex;gap:4px}
+html[data-nx="1"] #app .rqseg,html[data-nx="1"] :is(#bbd,.bbdx) .rqseg{display:inline-flex;gap:4px}
 .rqseg i{display:block;width:20px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--mut) 28%,transparent)}
 .rqseg i.dn{background:color-mix(in srgb,var(--acc) 55%,transparent)}
 .rqseg i.cu{background:var(--acc)}
 html[data-nx="1"] #app .nxband .rqdone{pointer-events:none;color:var(--mut)}
-#bbd .bbx{position:fixed;inset:0;z-index:70;background:transparent}
-#bbd .bbm{position:fixed;z-index:71;box-sizing:border-box;padding:14px 16px;border-radius:22px;overflow:auto;background:var(--g-sol);border:1px solid var(--g-edge);box-shadow:0 18px 44px -14px var(--g-sh);color:var(--ink);animation:rqbb .2s var(--ez-out) backwards,shf .16s ease-out backwards;outline:none}
-#bbd .bba{position:absolute;top:-7px;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);background:var(--g-sol);border-left:1px solid var(--g-edge);border-top:1px solid var(--g-edge)}
-#bbd .bbm.up .bba{top:auto;bottom:-7px;border:0;border-right:1px solid var(--g-edge);border-bottom:1px solid var(--g-edge)}
-#bbd .bbs+.bbs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-#bbd .bbl{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-#bbd .bbl.w{color:var(--ko)}
-#bbd .bbt{display:flex;align-items:center;gap:10px;margin:2px 0 6px;font-family:ui-serif,"New York",Georgia,serif;font-size:20px;font-weight:600;letter-spacing:-.3px}
-#bbd .bbj{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:10px;background:color-mix(in srgb,#98772f 16%,transparent);color:#6e5220;font:700 12px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;letter-spacing:0}
-html[data-theme="dark"] #bbd .bbj{color:#d2b273}
-#bbd .bbr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
-#bbd .bbr span{color:var(--mut)}
-#bbd .bbr b{text-align:right;font-weight:600}
-#bbd .bbp{margin:8px 0 12px;font-size:14px;line-height:1.4;color:var(--mut)}
-#bbd .bbg{display:flex;gap:8px}
-#bbd .bbg .rqbtn{flex:1;height:40px;border-radius:22px}
-#bbd .rqbtn.wide{width:100%;height:42px;border-radius:22px}
-#bbd .bbs .bar{margin-top:8px}
-html[data-desk="1"] #bbd .bbm{animation:none}
+:is(#bbd,.bbdx) .bbx{position:fixed;inset:0;z-index:70;background:transparent}
+:is(#bbd,.bbdx) .bbm{position:fixed;z-index:71;box-sizing:border-box;padding:14px 16px;border-radius:22px;overflow:auto;background:var(--g-sol);border:1px solid var(--g-edge);box-shadow:0 18px 44px -14px var(--g-sh);color:var(--ink);animation:rqbb .2s var(--ez-out) backwards,shf .16s ease-out backwards;outline:none}
+:is(#bbd,.bbdx) .bba{position:absolute;top:-7px;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);background:var(--g-sol);border-left:1px solid var(--g-edge);border-top:1px solid var(--g-edge)}
+:is(#bbd,.bbdx) .bbm.up .bba{top:auto;bottom:-7px;border:0;border-right:1px solid var(--g-edge);border-bottom:1px solid var(--g-edge)}
+:is(#bbd,.bbdx) .bbs+.bbs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+:is(#bbd,.bbdx) .bbl{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+:is(#bbd,.bbdx) .bbl.w{color:var(--ko)}
+:is(#bbd,.bbdx) .bbt{display:flex;align-items:center;gap:10px;margin:2px 0 6px;font-family:ui-serif,"New York",Georgia,serif;font-size:20px;font-weight:600;letter-spacing:-.3px}
+:is(#bbd,.bbdx) .bbj{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:10px;background:color-mix(in srgb,#98772f 16%,transparent);color:#6e5220;font:700 12px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;letter-spacing:0}
+html[data-theme="dark"] :is(#bbd,.bbdx) .bbj{color:#d2b273}
+:is(#bbd,.bbdx) .bbr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+:is(#bbd,.bbdx) .bbr span{color:var(--mut)}
+:is(#bbd,.bbdx) .bbr b{text-align:right;font-weight:600}
+:is(#bbd,.bbdx) .bbp{margin:8px 0 12px;font-size:14px;line-height:1.4;color:var(--mut)}
+:is(#bbd,.bbdx) .bbg{display:flex;gap:8px}
+:is(#bbd,.bbdx) .bbg .rqbtn{flex:1;height:40px;border-radius:22px}
+:is(#bbd,.bbdx) .rqbtn.wide{width:100%;height:42px;border-radius:22px}
+:is(#bbd,.bbdx) .bbs .bar{margin-top:8px}
+html[data-desk="1"] :is(#bbd,.bbdx) .bbm{animation:none}
 
 /* 20/10/2026 : mise en avant des dossiers = pastille teintée (choix B d'Idriss) ; le trait fin et le halo de l'icône sont remplacés */
 html[data-nx="1"][data-fh="1"] #app #lst .nxg:not(.tiles) .nxf .ic{flex:none;box-sizing:border-box;min-width:40px;width:40px;height:40px;border-radius:16px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--fc,#8e8b82) 22%,transparent)}
@@ -4478,9 +4535,9 @@ html[data-nx="1"] #app .dock.rqsd button.rqt::before,html[data-nx="1"] #app .doc
 html[data-nx="1"] #app .dock.rqsd button.rqt:active{border-radius:22px 14px 20px 13px/14px 22px 13px 20px}
 
 /* 20/10/2026 (2e passe, audit « appui forcé » sur tous les écrans) : style A étendu aux éléments qui n'avaient aucun effet (recherche, réglages, interrupteur de thème, lignes de liste, boutons des feuilles) et réponse au focus des champs */
-.nxths,.nxsq,.nxsr,.nxsw,.nxsqa,.nxsqx,#asd .nxpb button,#app .nxpb button{transition:scale .16s var(--ez-out),border-radius .2s var(--ez-out),background-color .15s}
+.nxths,.nxsq,.nxsr,.nxsw,.nxsqa,.nxsqx,:is(#asd,.asdx) .nxpb button,#app .nxpb button{transition:scale .16s var(--ez-out),border-radius .2s var(--ez-out),background-color .15s}
 .nxths:active,.nxsq:active,.nxsqa:active,.nxsqx:active{scale:var(--pr-1);transition:scale var(--pr-in),border-radius .12s var(--snap)}
-.nxsr:active,.nxsw:active,#asd .nxpb button:active,#app .nxpb button:active{scale:var(--pr-2);transition:scale var(--pr-in),border-radius .12s var(--snap),background-color .15s}
+.nxsr:active,.nxsw:active,:is(#asd,.asdx) .nxpb button:active,#app .nxpb button:active{scale:var(--pr-2);transition:scale var(--pr-in),border-radius .12s var(--snap),background-color .15s}
 html[data-nx="1"] #app #lst .nxg:not(.tiles) .item:not(.dragging){transition:scale .16s var(--ez-out),border-radius .2s var(--ez-out),background-color .15s}
 html[data-nx="1"] #app #lst .nxg:not(.tiles) .item:not(.sel):not(.ins-a):not(.ins-b):not(.dragging):has(>.main:active){scale:var(--pr-2);border-radius:22px 14px 20px 15px/15px 22px 14px 20px;transition:scale .09s var(--snap),border-radius .12s var(--snap),background-color .15s}
 html[data-nx="1"] #app .nxsqf,html[data-nx="1"] #app .nxq{transition:scale .2s var(--ez-out)}
@@ -4562,11 +4619,11 @@ html.rqdg #app .item[data-id]>.dots{visibility:hidden}
 #app .item.rqin .rqck svg{opacity:1}
 html[data-nx="1"] #app #lst .item.rqin:not(.dragging){background-color:color-mix(in srgb,var(--acc) 12%,transparent)}
 @keyframes rqckin{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
-.ghost.rqstk{box-shadow:none;transform:none;opacity:1;background:none;border:0;padding:0}
-.ghost.rqstk>.rqsc{box-shadow:0 12px 28px -12px rgba(0,0,0,.45);transition:transform .45s var(--spring-pop,ease);background:var(--g-sol,var(--card))!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--line)!important;border-radius:16px!important;opacity:1}
-.ghost.rqstk>.rqsc+.rqsc>*{visibility:hidden}
-.ghost.rqstk>.rqsc+.rqsc{position:absolute;inset:0}
-.ghost.rqstk>.rqbd{position:absolute;right:-10px;top:-12px;min-width:30px;height:30px;border-radius:16px;background:#c0392b;color:#fff;font:700 16px/30px var(--sf,system-ui);text-align:center;padding:0 8px;z-index:5}
+:is(.ghost,.ghostx).rqstk{box-shadow:none;transform:none;opacity:1;background:none;border:0;padding:0}
+:is(.ghost,.ghostx).rqstk>.rqsc{box-shadow:0 12px 28px -12px rgba(0,0,0,.45);transition:transform .45s var(--spring-pop,ease);background:var(--g-sol,var(--card))!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--line)!important;border-radius:16px!important;opacity:1}
+:is(.ghost,.ghostx).rqstk>.rqsc+.rqsc>*{visibility:hidden}
+:is(.ghost,.ghostx).rqstk>.rqsc+.rqsc{position:absolute;inset:0}
+:is(.ghost,.ghostx).rqstk>.rqbd{position:absolute;right:-10px;top:-12px;min-width:30px;height:30px;border-radius:16px;background:#c0392b;color:#fff;font:700 16px/30px var(--sf,system-ui);text-align:center;padding:0 8px;z-index:5}
 @media (prefers-reduced-motion:reduce){#app .rqck{animation:none}}
 
 /* 26/10/2026 — naviguer en glissant : anneau qui se remplit en 1 s sur ce que la pile survole (dossier, ‹, chemin, panneau) avant de l'ouvrir */
@@ -4578,11 +4635,11 @@ html[data-nx="1"] #app #lst .item.rqin:not(.dragging){background-color:color-mix
 @media (prefers-reduced-motion:reduce){#app .rqhv rect{stroke-dashoffset:0;animation:none;opacity:.8}}
 
 /* 26/10/2026 — compteur de la pile en sauge (choix D d'Idriss sur maquette) ; vue Colonnes : fantôme habillé, repères de réorganisation */
-.ghost.rqstk>.rqbd{background:#dfe8e1;color:#173d32;border:1.5px solid #173d32;box-sizing:border-box;line-height:27px}
-html[data-theme="dark"] .ghost.rqstk>.rqbd{background:#1d3a30;color:#a9dcc0;border-color:#a9dcc0}
-@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .ghost.rqstk>.rqbd{background:#1d3a30;color:#a9dcc0;border-color:#a9dcc0}}
-.ghost.rqcwg{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;box-sizing:border-box;border-radius:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);font:600 16px/1.2 -apple-system,system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-align:left}
-.ghost.rqcwg span{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}.ghost.rqcwg em{font-style:normal;font-size:12px;opacity:.8}.ghost.rqcwg .chv{display:none}
+:is(.ghost,.ghostx).rqstk>.rqbd{background:#dfe8e1;color:#173d32;border:1.5px solid #173d32;box-sizing:border-box;line-height:27px}
+html[data-theme="dark"] :is(.ghost,.ghostx).rqstk>.rqbd{background:#1d3a30;color:#a9dcc0;border-color:#a9dcc0}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) :is(.ghost,.ghostx).rqstk>.rqbd{background:#1d3a30;color:#a9dcc0;border-color:#a9dcc0}}
+:is(.ghost,.ghostx).rqcwg{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;box-sizing:border-box;border-radius:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);font:600 16px/1.2 -apple-system,system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-align:left}
+:is(.ghost,.ghostx).rqcwg span{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}:is(.ghost,.ghostx).rqcwg em{font-style:normal;font-size:12px;opacity:.8}:is(.ghost,.ghostx).rqcwg .chv{display:none}
 #app #cols .cw.dragging{opacity:.4}
 #app #cols .cw.ins-b{box-shadow:inset 0 3px 0 -1px var(--acc)}
 #app #cols .cw.ins-a{box-shadow:inset 0 -3px 0 -1px var(--acc)}
@@ -4603,20 +4660,20 @@ html[data-nx="1"] body #app .dock.nxd{border-radius:999px;padding:5px;gap:6px;ma
 html[data-nx="1"] body #app .dock.nxd .nxad{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:none!important}
 html[data-nx="1"] body #app .dock.nxd .nxrv{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* matière : panneaux (menus ⋯, feuilles, bulle) */
-html[data-nx="1"] .pvm,html[data-nx="1"] #asd .sh,html[data-nx="1"] #bbd .bbm{background:var(--vl-fp)!important;-webkit-backdrop-filter:var(--vl-bfp)!important;backdrop-filter:var(--vl-bfp)!important;box-shadow:var(--vl-hi),var(--vl-shp)!important}
-html[data-nx="1"] .pvm::before,html[data-nx="1"] #asd .sh::before{opacity:.5}
+html[data-nx="1"] :is(.pvm,.pvmx),html[data-nx="1"] :is(#asd,.asdx) .sh,html[data-nx="1"] :is(#bbd,.bbdx) .bbm{background:var(--vl-fp)!important;-webkit-backdrop-filter:var(--vl-bfp)!important;backdrop-filter:var(--vl-bfp)!important;box-shadow:var(--vl-hi),var(--vl-shp)!important}
+html[data-nx="1"] :is(.pvm,.pvmx)::before,html[data-nx="1"] :is(#asd,.asdx) .sh::before{opacity:.5}
 /* sur le verre, plus transparent qu'avant, le gris secondaire est un peu foncé pour que le contraste ne baisse pas (mesuré) */
-html[data-nx="1"] body #app .tb .nxtg,html[data-nx="1"] .pvm,html[data-nx="1"] #asd .sh,html[data-nx="1"] #bbd .bbm{--mut:var(--mutd)}
+html[data-nx="1"] body #app .tb .nxtg,html[data-nx="1"] :is(.pvm,.pvmx),html[data-nx="1"] :is(#asd,.asdx) .sh,html[data-nx="1"] :is(#bbd,.bbdx) .bbm{--mut:var(--mutd)}
 :root{--mutd:color-mix(in srgb,var(--mut) 72%,var(--ink))}
 /* liseré irisé (anneau d'1,2 px découpé par un masque : ne teinte pas l'intérieur) */
-html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg)::after,html[data-nx="1"] body #app .tb .nxtg::after,html[data-nx="1"] body #app .dock.nxd::after,html[data-nx="1"] .pvm::after,html[data-nx="1"] #asd .sh::after,html[data-nx="1"] #bbd .bbm::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:3;
+html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg)::after,html[data-nx="1"] body #app .tb .nxtg::after,html[data-nx="1"] body #app .dock.nxd::after,html[data-nx="1"] :is(.pvm,.pvmx)::after,html[data-nx="1"] :is(#asd,.asdx) .sh::after,html[data-nx="1"] :is(#bbd,.bbdx) .bbm::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:3;
  background:conic-gradient(from 210deg,rgb(255 150 150/0) 0deg,rgb(255 170 130/var(--vl-ra)) 30deg,rgb(255 235 160/0) 80deg,rgb(255 255 255/0) 160deg,rgb(120 215 255/var(--vl-ra)) 205deg,rgb(185 145 255/calc(var(--vl-ra)*.8)) 245deg,rgb(255 150 150/0) 300deg);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg)::after{inset:-1px}
 /* Mac mini et « réduire la transparence » : pas de flou, surfaces opaques */
-html[data-desk="1"][data-nx="1"] body #app .tb .tg:not(.nxtg .tg),html[data-desk="1"][data-nx="1"] body #app .tb .bk,html[data-desk="1"][data-nx="1"] body #app .nxrh .nxrbk,html[data-desk="1"][data-nx="1"] body #app .nxrh>.tg,html[data-desk="1"][data-nx="1"] body #app .tb .nxtg::before,html[data-desk="1"][data-nx="1"] body #app .dock.nxd::before,html[data-desk="1"][data-nx="1"] .pvm,html[data-desk="1"][data-nx="1"] #asd .sh,html[data-desk="1"][data-nx="1"] #bbd .bbm{background:var(--g-sol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-@media (prefers-reduced-transparency:reduce){html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg),html[data-nx="1"] body #app .tb .bk,html[data-nx="1"] body #app .nxrh .nxrbk,html[data-nx="1"] body #app .nxrh>.tg,html[data-nx="1"] body #app .tb .nxtg::before,html[data-nx="1"] body #app .dock.nxd::before,html[data-nx="1"] .pvm,html[data-nx="1"] #asd .sh,html[data-nx="1"] #bbd .bbm{background:var(--g-sol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
-@media (prefers-contrast:more){html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg),html[data-nx="1"] body #app .tb .bk,html[data-nx="1"] body #app .nxrh .nxrbk,html[data-nx="1"] body #app .nxrh>.tg,html[data-nx="1"] body #app .tb .nxtg::before,html[data-nx="1"] body #app .dock.nxd::before,html[data-nx="1"] .pvm,html[data-nx="1"] #asd .sh,html[data-nx="1"] #bbd .bbm{background:var(--g-sol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--line)!important}}
+html[data-desk="1"][data-nx="1"] body #app .tb .tg:not(.nxtg .tg),html[data-desk="1"][data-nx="1"] body #app .tb .bk,html[data-desk="1"][data-nx="1"] body #app .nxrh .nxrbk,html[data-desk="1"][data-nx="1"] body #app .nxrh>.tg,html[data-desk="1"][data-nx="1"] body #app .tb .nxtg::before,html[data-desk="1"][data-nx="1"] body #app .dock.nxd::before,html[data-desk="1"][data-nx="1"] :is(.pvm,.pvmx),html[data-desk="1"][data-nx="1"] :is(#asd,.asdx) .sh,html[data-desk="1"][data-nx="1"] :is(#bbd,.bbdx) .bbm{background:var(--g-sol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (prefers-reduced-transparency:reduce){html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg),html[data-nx="1"] body #app .tb .bk,html[data-nx="1"] body #app .nxrh .nxrbk,html[data-nx="1"] body #app .nxrh>.tg,html[data-nx="1"] body #app .tb .nxtg::before,html[data-nx="1"] body #app .dock.nxd::before,html[data-nx="1"] :is(.pvm,.pvmx),html[data-nx="1"] :is(#asd,.asdx) .sh,html[data-nx="1"] :is(#bbd,.bbdx) .bbm{background:var(--g-sol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-contrast:more){html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg),html[data-nx="1"] body #app .tb .bk,html[data-nx="1"] body #app .nxrh .nxrbk,html[data-nx="1"] body #app .nxrh>.tg,html[data-nx="1"] body #app .tb .nxtg::before,html[data-nx="1"] body #app .dock.nxd::before,html[data-nx="1"] :is(.pvm,.pvmx),html[data-nx="1"] :is(#asd,.asdx) .sh,html[data-nx="1"] :is(#bbd,.bbdx) .bbm{background:var(--g-sol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--line)!important}}
 /* les barres en verre gonflent à l'appui ; les boutons qu'elles contiennent ne s'écrasent plus (tout le reste s'écrase comme avant) */
 html[data-nx="1"] body #app .tb .nxtg,html[data-nx="1"] body #app .dock.nxd{transition:scale var(--pr-out),max-width .3s var(--ez-out)}
 html[data-nx="1"] body #app .tb .nxtg:has(>.tg:active,>.nxths:active){scale:1.06;transition:scale .12s var(--snap)}
@@ -4631,8 +4688,8 @@ html.rqmin[data-nx="1"] body #app .dock.nxd:has(>.nxrv)>.nxad{width:0!important;
 html.rqmin[data-nx="1"] body #app .dock.nxd:has(>.nxrv)>.nxrv{min-height:42px;height:42px;font-size:16px}
 
 /* ---- Arrondis concentriques (27/10/2026) : rayon de l'enfant = rayon du parent − écart entre leurs bords ---- */
-#asd{--cr-sheet:32px;--cr-pad:17px}
-html body #asd .shc :is(.asg,.empty,.er){border-radius:calc(var(--cr-sheet) - var(--cr-pad))}
+:is(#asd,.asdx){--cr-sheet:32px;--cr-pad:17px}
+html body :is(#asd,.asdx) .shc :is(.asg,.empty,.er){border-radius:calc(var(--cr-sheet) - var(--cr-pad))}
 html body #app .nxsfp #ss{border-radius:calc(20px - 11px)}
 html body #app #cols .cw.on{border-radius:calc(22px - 6px)}
 html body #app .item.tile .cb{border-radius:50%}
@@ -4661,14 +4718,14 @@ html[data-nx="1"] body #app .nxday .nxdk::before{content:"·";margin-right:4px}
 html[data-nx="1"] body #app .nxday svg{color:#98772f}html[data-theme="dark"][data-nx="1"] body #app .nxday svg{color:#d2b273}
 @media (max-width:359px){html[data-nx="1"] body #app .nxday .nxrg{display:none}html[data-nx="1"] body #app .nxday{gap:5px}}
 /* constat 21 : titres de section en minuscules, même style partout */
-html[data-nx="1"] body #app :is(.nxs,.nxsgt,.h2),html[data-nx="1"] body #asd :is(.rvt,.h2),html[data-nx="1"] .pvm .pvh,html[data-nx="1"] body #app .lbl{margin:20px 8px 8px;font:600 16px/1.25 -apple-system,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:color-mix(in srgb,var(--mut) 60%,var(--ink))}
-html[data-nx="1"] .pvm .pvh{font-size:14px;margin:0;padding:10px 16px 4px}
+html[data-nx="1"] body #app :is(.nxs,.nxsgt,.h2),html[data-nx="1"] body :is(#asd,.asdx) :is(.rvt,.h2),html[data-nx="1"] :is(.pvm,.pvmx) .pvh,html[data-nx="1"] body #app .lbl{margin:20px 8px 8px;font:600 16px/1.25 -apple-system,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:color-mix(in srgb,var(--mut) 60%,var(--ink))}
+html[data-nx="1"] :is(.pvm,.pvmx) .pvh{font-size:14px;margin:0;padding:10px 16px 4px}
 html[data-nx="1"] body #app .lbl{margin:0}
-html[data-nx="1"] body #asd .rvt{margin:18px 8px 8px}
+html[data-nx="1"] body :is(#asd,.asdx) .rvt{margin:18px 8px 8px}
 /* un seul style de champ */
-html[data-nx="1"] body :is(#app,#asd,.shd) :is(input:not([type=range]):not([type=color]):not([type=checkbox]):not(#sq),textarea,select){background:var(--field);border:1px solid var(--fieldb);border-radius:16px;box-shadow:none;color:var(--ink);font-size:16px}
-html[data-nx="1"] body :is(#app,#asd,.shd) :is(input:not([type=range]):not([type=color]):not(#sq),textarea,select):focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
-html[data-nx="1"] body :is(#app,#asd) :is(input,textarea)::placeholder{color:var(--mut);opacity:1}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) :is(input:not([type=range]):not([type=color]):not([type=checkbox]):not(#sq),textarea,select){background:var(--field);border:1px solid var(--fieldb);border-radius:16px;box-shadow:none;color:var(--ink);font-size:16px}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) :is(input:not([type=range]):not([type=color]):not(#sq),textarea,select):focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) :is(input,textarea)::placeholder{color:var(--mut);opacity:1}
 /* lignes : noms entiers, cours sur une ligne avec deux boutons (constat 4) */
 html[data-nx="1"] body #app .nxi .main .tx b{white-space:normal;overflow:visible;text-overflow:clip;display:block;overflow-wrap:break-word;line-height:1.3}
 html[data-nx="1"] body #app .nxi .dots{display:grid;place-items:center;color:var(--mut)}
@@ -4704,40 +4761,40 @@ html[data-nx="1"] body #app .dock.nxd .nxad:not(.wide){width:var(--b1);height:va
 html[data-theme="dark"][data-nx="1"] body #app .dock.nxd .nxad:not(.wide){background:#1d3a30!important;color:#cfeadc!important;border-color:#35594b!important}
 /* barres du bas des autres écrans : deux hauteurs de boutons seulement */
 html[data-nx="1"] body #app .dock:not(.g4):not(.sdk) .b{min-height:var(--b1);border-radius:999px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
-html[data-nx="1"] body :is(#app,#asd,.shd) .b.sm{min-height:var(--b2);border-radius:16px;font-size:16px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-html[data-nx="1"] body #asd .b:not(.sm){min-height:var(--b1);border-radius:16px;font-size:17px}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .b.sm{min-height:var(--b2);border-radius:16px;font-size:16px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+html[data-nx="1"] body :is(#asd,.asdx) .b:not(.sm){min-height:var(--b1);border-radius:16px;font-size:17px}
 /* constat 22 : une seule couleur d'action principale, cases cochées vertes */
-html[data-nx="1"] body :is(#app,#asd,.shd) .b.ok:not(:disabled):not(.rb){background:var(--acc)!important;background-image:none!important;color:var(--onp,#fff)!important;border-color:transparent!important;box-shadow:none!important;text-shadow:none!important;font-weight:600}
-html[data-nx="1"] body :is(#app,#asd,.shd) .b.ok:disabled{background:color-mix(in srgb,var(--ink) 9%,var(--bg))!important;background-image:none!important;color:var(--mut)!important;border-color:transparent!important;box-shadow:none!important;opacity:1;font-weight:600}
-html[data-nx="1"] body :is(#app,#asd,.shd) .cb.on{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--onp,#fff)!important}
-html[data-nx="1"] body :is(#app,#asd,.shd) .seg{background:color-mix(in srgb,var(--ink) 7%,var(--bg));border-radius:16px;padding:3px;box-shadow:none;border:0;gap:0}
-html[data-nx="1"] body :is(#app,#asd,.shd) .seg button{min-height:44px;border-radius:13px;font-size:16px;font-weight:500;color:var(--ink);background:none;box-shadow:none;border:0}
-html[data-nx="1"] body :is(#app,#asd,.shd) .seg button.on{background:var(--acc)!important;background-image:none!important;color:var(--onp,#fff)!important;font-weight:600;box-shadow:none!important}
-html[data-nx="1"] body :is(#app,#asd,.shd) .seg button:disabled{color:var(--mut);opacity:.75}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .b.ok:not(:disabled):not(.rb){background:var(--acc)!important;background-image:none!important;color:var(--onp,#fff)!important;border-color:transparent!important;box-shadow:none!important;text-shadow:none!important;font-weight:600}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .b.ok:disabled{background:color-mix(in srgb,var(--ink) 9%,var(--bg))!important;background-image:none!important;color:var(--mut)!important;border-color:transparent!important;box-shadow:none!important;opacity:1;font-weight:600}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .cb.on{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--onp,#fff)!important}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg{background:color-mix(in srgb,var(--ink) 7%,var(--bg));border-radius:16px;padding:3px;box-shadow:none;border:0;gap:0}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg button{min-height:44px;border-radius:13px;font-size:16px;font-weight:500;color:var(--ink);background:none;box-shadow:none;border:0}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg button.on{background:var(--acc)!important;background-image:none!important;color:var(--onp,#fff)!important;font-weight:600;box-shadow:none!important}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg button:disabled{color:var(--mut);opacity:.75}
 /* constat 6 : feuille Réviser */
-html[data-nx="1"] body #asd .asr.rvk{display:flex;align-items:center;gap:12px;min-height:58px;text-align:left}
-html[data-nx="1"] body #asd .asr.rvk.st{padding:0 16px;box-sizing:border-box}
-html[data-nx="1"] body #asd .rvk .rvl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-html[data-nx="1"] body #asd .rvk .rvl b{font-weight:600;font-size:17px}html[data-nx="1"] body #asd .rvk .rvl small{font-size:14px;color:var(--mut)}
-html[data-nx="1"] body #asd .rvk .cb{flex:none;width:26px;height:26px;border-radius:50%}
-html[data-nx="1"] body #asd .rvk>svg{flex:none;color:var(--acc)}
-html[data-nx="1"] body #asd .rvgo{width:100%;margin-top:18px;border-radius:999px}
-html[data-nx="1"] body #asd :is(.rvf,.rvm){margin-top:14px}
-html[data-nx="1"] body #asd .asr .swt{flex:none}
-html[data-nx="1"] body #asd .asr[aria-checked="true"] .swt{background:var(--acc)}
+html[data-nx="1"] body :is(#asd,.asdx) .asr.rvk{display:flex;align-items:center;gap:12px;min-height:58px;text-align:left}
+html[data-nx="1"] body :is(#asd,.asdx) .asr.rvk.st{padding:0 16px;box-sizing:border-box}
+html[data-nx="1"] body :is(#asd,.asdx) .rvk .rvl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html[data-nx="1"] body :is(#asd,.asdx) .rvk .rvl b{font-weight:600;font-size:17px}html[data-nx="1"] body :is(#asd,.asdx) .rvk .rvl small{font-size:14px;color:var(--mut)}
+html[data-nx="1"] body :is(#asd,.asdx) .rvk .cb{flex:none;width:26px;height:26px;border-radius:50%}
+html[data-nx="1"] body :is(#asd,.asdx) .rvk>svg{flex:none;color:var(--acc)}
+html[data-nx="1"] body :is(#asd,.asdx) .rvgo{width:100%;margin-top:18px;border-radius:999px}
+html[data-nx="1"] body :is(#asd,.asdx) :is(.rvf,.rvm){margin-top:14px}
+html[data-nx="1"] body :is(#asd,.asdx) .asr .swt{flex:none}
+html[data-nx="1"] body :is(#asd,.asdx) .asr[aria-checked="true"] .swt{background:var(--acc)}
 /* constat 7 : menu ancré sur grand écran ; pas de poignée à la souris */
 html[data-desk="1"] .shg{display:none}
-#asd.pop .shb{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-nx="1"] body #asd.pop .sh{position:fixed;right:auto;margin:0;max-width:none;border-radius:22px;padding:6px;box-sizing:border-box;overflow:auto;animation:decpop .18s var(--ez-out) both;translate:none;transform:none}
-html[data-nx="1"] body #asd.pop :is(.shg,.shh){display:none}
-html[data-nx="1"] body #asd.pop .shc{padding:0;overflow:visible;max-height:none}
-html[data-nx="1"] body #asd.pop .asg{background:none;border:0;box-shadow:none;border-radius:0;margin:0;padding:4px 0}
-html[data-nx="1"] body #asd.pop .asg+.asg{border-top:1px solid var(--line)}
-html[data-nx="1"] body #asd.pop .asr{min-height:44px;border-radius:16px;border:0}
-html[data-nx="1"] body #asd.pop.still .sh{animation:none}
-#asd.still .sh,#asd.still .shb{animation:none!important}
+:is(#asd,.asdx).pop .shb{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-nx="1"] body :is(#asd,.asdx).pop .sh{position:fixed;right:auto;margin:0;max-width:none;border-radius:22px;padding:6px;box-sizing:border-box;overflow:auto;animation:decpop .18s var(--ez-out) both;translate:none;transform:none}
+html[data-nx="1"] body :is(#asd,.asdx).pop :is(.shg,.shh){display:none}
+html[data-nx="1"] body :is(#asd,.asdx).pop .shc{padding:0;overflow:visible;max-height:none}
+html[data-nx="1"] body :is(#asd,.asdx).pop .asg{background:none;border:0;box-shadow:none;border-radius:0;margin:0;padding:4px 0}
+html[data-nx="1"] body :is(#asd,.asdx).pop .asg+.asg{border-top:1px solid var(--line)}
+html[data-nx="1"] body :is(#asd,.asdx).pop .asr{min-height:44px;border-radius:16px;border:0}
+html[data-nx="1"] body :is(#asd,.asdx).pop.still .sh{animation:none}
+:is(#asd,.asdx).still .sh,:is(#asd,.asdx).still .shb{animation:none!important}
 @keyframes decpop{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
-html[data-nx="1"] body #asd .asr.mor{color:var(--ink)}
+html[data-nx="1"] body :is(#asd,.asdx) .asr.mor{color:var(--ink)}
 /* constat 8 : iPad, une colonne de lignes si les noms sont longs ; compteurs dans la barre latérale */
 html[data-nx="1"] body #app .sb .sd{min-height:44px;border-radius:16px;font-size:16px;display:flex;align-items:center;gap:10px;line-height:1.2}
 html[data-nx="1"] body #app .sb .sd>span{flex:1;min-width:0;white-space:normal;overflow-wrap:break-word}
@@ -4754,18 +4811,18 @@ html[data-nx="1"] body #app #cols .cw.on{border-radius:16px}
 html[data-nx="1"] body #app #cols .cpv{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:20px 14px}
 html[data-nx="1"] body #app #cols .cpv .pvb{width:100%;margin-top:12px}
 /* constat 10 : destination à cocher */
-html[data-nx="1"] body :is(#app,#asd) .nxmvr{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:52px;padding:6px 14px 6px calc(14px + var(--d,0)*20px);text-align:left}
-html[data-nx="1"] body :is(#app,#asd) .nxmvr .cb{flex:none;width:26px;height:26px;border-radius:50%}
-html[data-nx="1"] body :is(#app,#asd) .nxmvr .nxst{flex:1;min-width:0}
-html[data-nx="1"] body :is(#app,#asd) .nxmvr.on{background:color-mix(in srgb,var(--acc) 8%,transparent)}
-html[data-nx="1"] body #asd .nxsg.nxmv{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) .nxmvr{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:52px;padding:6px 14px 6px calc(14px + var(--d,0)*20px);text-align:left}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) .nxmvr .cb{flex:none;width:26px;height:26px;border-radius:50%}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) .nxmvr .nxst{flex:1;min-width:0}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) .nxmvr.on{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+html[data-nx="1"] body :is(#asd,.asdx) .nxsg.nxmv{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
 /* constat 11 : le chemin = nom du parent + chevron */
 html[data-nx="1"] body #app .tb .cbtn{width:44px;height:44px;margin-left:-8px;border-radius:50%;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--mut)}
 /* constat 16 : menus et feuilles presque opaques, donc lisibles sur n'importe quel fond */
 :root{--vl-fp:rgb(255 253 248/.97);--vl-f:rgb(255 253 248/.9);--vl-ra:.25}
 :root[data-theme="dark"]{--vl-fp:rgb(21 36 30/.98);--vl-f:rgb(21 36 30/.92);--vl-ra:.2}
-html[data-nx="1"] .pvm::before,html[data-nx="1"] #asd .sh::before{display:none}
-html[data-nx="1"] .pvm{border-radius:22px;animation:decpop .18s var(--ez-out) both}
+html[data-nx="1"] :is(.pvm,.pvmx)::before,html[data-nx="1"] :is(#asd,.asdx) .sh::before{display:none}
+html[data-nx="1"] :is(.pvm,.pvmx){border-radius:22px;animation:decpop .18s var(--ez-out) both}
 /* constat 24 : message plus large, au-dessus de la barre du bas */
 html body .ts{left:50%;right:auto;width:max-content;max-width:min(560px,calc(100vw - 32px));min-width:min(320px,calc(100vw - 32px));box-sizing:border-box;translate:-50% 0;transform:none;border-radius:22px;padding:6px 8px 6px 20px;min-height:54px;font-size:16px;line-height:1.35;display:flex;align-items:center;justify-content:space-between;gap:12px;opacity:1;animation:none;transition:opacity .2s ease,transform .3s var(--ez-out);z-index:400}
 @starting-style{html body .ts{opacity:0;transform:translateY(16px)}}
@@ -4830,15 +4887,15 @@ html[data-nx="1"] body #app .hmj span{align-self:center}
 html[data-nx="1"] body #app .empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 20px;text-align:center;font-size:16px;color:var(--mut);line-height:1.4}
 html[data-nx="1"] body #app .empty b{font-size:17px;color:var(--ink)}html[data-nx="1"] body #app .empty .b.ok{width:auto;padding:0 26px;min-height:var(--b1);border-radius:999px;font-size:17px;margin-top:6px}
 /* bulle Examen : plusieurs examens le même jour (constat 13) */
-#bbd .bbn{display:block;margin:12px 0 2px;font-weight:600;font-size:16px}
+:is(#bbd,.bbdx) .bbn{display:block;margin:12px 0 2px;font-weight:600;font-size:16px}
 /* ---- animations (constats 46 et 47) ---- */
-html[data-nx="1"] body #asd .sh{animation-duration:.36s;animation-timing-function:var(--ez-sh)}
+html[data-nx="1"] body :is(#asd,.asdx) .sh{animation-duration:.36s;animation-timing-function:var(--ez-sh)}
 #app #lst .rqnew{animation-duration:.25s!important;animation-timing-function:var(--ez-out)!important}
 .swt,.swt::before,.swt::after{transition-duration:.2s!important;transition-timing-function:var(--ez-out)!important}
-html[data-nx="1"] body :is(#app,#asd,.shd) :is(.b,.tg,.chip,.bk,.asr,.cqb,.rqbtn,.rqcap,.rqt,.rqbadge,.nxq,.nxday,.item>.main,.nxsr):not(:active){transition-duration:.16s!important;transition-timing-function:var(--ez-out)!important}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) :is(.b,.tg,.chip,.bk,.asr,.cqb,.rqbtn,.rqcap,.rqt,.rqbadge,.nxq,.nxday,.item>.main,.nxsr):not(:active){transition-duration:.16s!important;transition-timing-function:var(--ez-out)!important}
 @media (prefers-reduced-motion:reduce){
- html[data-nx="1"] body #asd .sh,html[data-nx="1"] body #asd.pop .sh,html[data-nx="1"] .pvm,#bbd .bbm,html body .ts,#app #lst .rqnew,.card.flip{animation:decfd .15s linear both!important;transform:none!important}
- html[data-nx="1"] body :is(#app,#asd) :is(.b,.tg,.chip,.asr,.cqb,.opt,.swt,.cb){transition:background-color .15s linear,color .15s linear,opacity .15s linear!important}
+ html[data-nx="1"] body :is(#asd,.asdx) .sh,html[data-nx="1"] body :is(#asd,.asdx).pop .sh,html[data-nx="1"] :is(.pvm,.pvmx),:is(#bbd,.bbdx) .bbm,html body .ts,#app #lst .rqnew,.card.flip{animation:decfd .15s linear both!important;transform:none!important}
+ html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) :is(.b,.tg,.chip,.asr,.cqb,.opt,.swt,.cb){transition:background-color .15s linear,color .15s linear,opacity .15s linear!important}
 }
 @keyframes decfd{from{opacity:0}to{opacity:1}}
 /* ---- mise au point après captures ---- */
@@ -4856,8 +4913,8 @@ html[data-nx="1"] body #app .dock:not(.g4):not(.sdk):not(.nxd) .b:not(.ok){backg
 html[data-nx="1"] body #app .dock:not(.g4):not(.sdk) .b{flex:1 1 0;white-space:nowrap;padding:0 16px}
 @media (max-width:430px){html[data-nx="1"] body #app .dock:not(.g4):not(.sdk):not(.nxd) .b:not(:only-child){font-size:16px;padding:0 10px}html[data-nx="1"] body #app .cqb{font-size:14px}}
 html[data-nx="1"] body .seg::before{display:none!important}
-html[data-nx="1"] body #asd .b.rvgo:not(.sm){border-radius:999px}
-html[data-nx="1"] body #asd .asr.rvk{padding-top:9px;padding-bottom:9px}
+html[data-nx="1"] body :is(#asd,.asdx) .b.rvgo:not(.sm){border-radius:999px}
+html[data-nx="1"] body :is(#asd,.asdx) .asr.rvk{padding-top:9px;padding-bottom:9px}
 /* barre du haut : nom du parent visible quand il tient (la place de l'interrupteur de thème est libre) */
 @media (max-width:430px){html[data-nx="1"] body #app .tb:has(.nxtg [data-v=more]) .crw .bk:not(.ico)>span{position:static;width:auto;height:auto;overflow:hidden;clip:auto;text-overflow:ellipsis}html[data-nx="1"] body #app .tb:has(.nxtg [data-v=more]) .crw{flex:1 1 0;min-width:0}}
 /* statistiques : aplats, sans reflets */
@@ -4893,7 +4950,7 @@ html[data-nx="1"] body #app .nxsg2 button{min-height:44px;border-radius:13px}
 html[data-nx="1"] body #app .nxsg2 button.on{background:var(--acc);color:var(--onp,#fff);box-shadow:none}html[data-nx="1"] body #app .nxsg2 button.on em{color:inherit}
 html[data-nx="1"] body #app .nxsg2 button:disabled{color:var(--mut);opacity:.75}
 /* contour régulier à la place du liseré irisé partiel */
-html[data-nx="1"] body #app .tb .nxtg::after,html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg)::after,html[data-nx="1"] .pvm::after,html[data-nx="1"] #asd .sh::after,html[data-nx="1"] #bbd .bbm::after{background:color-mix(in srgb,var(--ink) 11%,transparent)!important;padding:1px}
+html[data-nx="1"] body #app .tb .nxtg::after,html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg)::after,html[data-nx="1"] :is(.pvm,.pvmx)::after,html[data-nx="1"] :is(#asd,.asdx) .sh::after,html[data-nx="1"] :is(#bbd,.bbdx) .bbm::after{background:color-mix(in srgb,var(--ink) 11%,transparent)!important;padding:1px}
 /* aplats sans reflet sur les notes et les interrupteurs */
 html[data-nx="1"] body #app .dock.g4 .b{background-image:none!important;box-shadow:none!important}
 html[data-nx="1"] body #app .dock.g4 .rb.ok{background:var(--acc)!important;color:var(--onp,#fff)!important}
@@ -4947,13 +5004,13 @@ html[data-nx="1"] body #app .nxlt .rqbtn{min-height:44px;border-radius:14px}
  html[data-nx="1"][data-nx] body #app .dock.nxd :is(.nxrv,.nxad){box-shadow:0 0 0 6px var(--bg)!important}
 }
 /* pile du glisser-déposer : un cours regroupé montre seulement son nom ; la case est en face du nom */
-.ghost .cqs,.ghost .dots{display:none!important}
-.ghost.item,.ghost .rqsc{color:var(--ink);font:600 16px/1.3 -apple-system,system-ui,sans-serif}
-.ghost .main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;padding:6px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;box-sizing:border-box}
-.ghost .main .tx{min-width:0;flex:1}.ghost .main .tx b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ghost.rqstk>.rqbd{font-size:14px}
+:is(.ghost,.ghostx) .cqs,:is(.ghost,.ghostx) .dots{display:none!important}
+:is(.ghost,.ghostx).item,:is(.ghost,.ghostx) .rqsc{color:var(--ink);font:600 16px/1.3 -apple-system,system-ui,sans-serif}
+:is(.ghost,.ghostx) .main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;padding:6px 14px;background:none;border:0;color:inherit;font:inherit;text-align:left;box-sizing:border-box}
+:is(.ghost,.ghostx) .main .tx{min-width:0;flex:1}:is(.ghost,.ghostx) .main .tx b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(.ghost,.ghostx).rqstk>.rqbd{font-size:14px}
 html[data-nx="1"] body #app .nxcq .rqck{top:9px;right:14px;margin-top:0}
-html[data-nx="1"] body #asd .asr[aria-checked="true"] .swt::after{transform:translateX(18px)}
+html[data-nx="1"] body :is(#asd,.asdx) .asr[aria-checked="true"] .swt::after{transform:translateX(18px)}
 html[data-nx="1"] body #app .nxsqf{background:var(--field);border:1px solid var(--fieldb);border-radius:999px;box-shadow:none;min-height:44px}
 html[data-nx="1"] body #app .nxsqf:focus-within{outline:2px solid var(--acc);border-color:transparent;box-shadow:none}
 html[data-nx="1"] body #app .nxq{border:1px solid var(--fieldb);box-shadow:none;background:var(--field)}
@@ -4985,23 +5042,23 @@ html[data-nx="1"] body #app .nxset>.sgc:nth-child(n+2)>.nxsgt:first-child{margin
 :root[data-theme="dark"]{--sel:#1d3a30;--selb:#35594b;--sw:#3d8b69;--btb:#5f7168}
 /* 1. un seul contour, complet et régulier */
 @media (prefers-contrast:no-preference){html:root,html:root[data-theme]{--lq-edge-hi:var(--line);--lq-rim:var(--line)}}
-html[data-nx="1"] body #app :is(.nxg:not(.tiles),.nxsg,.nxqq,.nxog,.nxel,.item.tile,.rqcard,.chip.nxc),html[data-nx="1"] body #asd .asg{border:1px solid var(--line)!important;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 5%,transparent)!important}
-html[data-nx="1"] body #asd .asg{box-shadow:none!important;background:var(--card)}
-html[data-nx="1"] body #asd.pop .asg{border:0!important;background:none}
-html[data-nx="1"] body #asd.pop .asg+.asg{border-top:1px solid var(--line)!important}
-html[data-nx="1"] body :is(#asd,.shd) .sh{border-color:var(--line)}
+html[data-nx="1"] body #app :is(.nxg:not(.tiles),.nxsg,.nxqq,.nxog,.nxel,.item.tile,.rqcard,.chip.nxc),html[data-nx="1"] body :is(#asd,.asdx) .asg{border:1px solid var(--line)!important;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 5%,transparent)!important}
+html[data-nx="1"] body :is(#asd,.asdx) .asg{box-shadow:none!important;background:var(--card)}
+html[data-nx="1"] body :is(#asd,.asdx).pop .asg{border:0!important;background:none}
+html[data-nx="1"] body :is(#asd,.asdx).pop .asg+.asg{border-top:1px solid var(--line)!important}
+html[data-nx="1"] body :is(:is(#asd,.asdx),:is(.shd,.shdx)) .sh{border-color:var(--line)}
 /* 2. un seul bouton secondaire */
-html[data-nx="1"] body :is(#app,#asd,.shd) .b:not(.rb):not(.nxrv):not(.nxad):not(.rqt){border-radius:999px;white-space:nowrap}
-html[data-nx="1"] body :is(#app,#asd,.shd) .b:not(.ok):not(.rb):not(.nxad):not(.rqt),html[data-nx="1"] body :is(#app,#asd) :is(.rqbtn,.rqcap),html[data-nx="1"] body :is(#app,#asd,.shd) .menu button{background:var(--card)!important;background-image:none!important;border:1px solid var(--btb)!important;border-radius:999px;box-shadow:none!important;text-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--ink);font-weight:600}
-html[data-nx="1"] body :is(#app,#asd,.shd) :is(.b.dg,.menu .dg):not(.rqt){color:var(--ko)!important;border-color:color-mix(in srgb,var(--ko) 45%,var(--card))!important}
-html[data-nx="1"] body :is(#app,#asd) :is(.rqbtn,.rqcap),html[data-nx="1"] body :is(#app,#asd,.shd) .menu button,html[data-nx="1"] body :is(#asd,.shd) .shc>.b:not(.rvgo),html[data-nx="1"] body #asd .nxpb .b{min-height:var(--b2);height:auto;font-size:16px;padding:0 18px}
-html[data-nx="1"] body :is(#app,#asd,.shd) .menu{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:10px 0 0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:auto}
-html[data-nx="1"] body :is(#app,#asd,.shd) .menu::before,html[data-nx="1"] body :is(#app,#asd,.shd) .menu::after{display:none}
-html[data-nx="1"] body :is(#app,#asd,.shd) .menu button{flex:1 1 auto;width:auto;margin:0;text-align:center;justify-content:center}
-@media (hover:hover) and (pointer:fine){html[data-nx="1"] body :is(#app,#asd,.shd) .b:not(.ok):not(.rb):not(.nxad):not(.rqt):hover,html[data-nx="1"] body :is(#app,#asd) :is(.rqbtn,.rqcap):hover,html[data-nx="1"] body :is(#app,#asd,.shd) .menu button:hover{background:color-mix(in srgb,var(--ink) 4%,var(--card))!important}}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .b:not(.rb):not(.nxrv):not(.nxad):not(.rqt){border-radius:999px;white-space:nowrap}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .b:not(.ok):not(.rb):not(.nxad):not(.rqt),html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) :is(.rqbtn,.rqcap),html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .menu button{background:var(--card)!important;background-image:none!important;border:1px solid var(--btb)!important;border-radius:999px;box-shadow:none!important;text-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--ink);font-weight:600}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) :is(.b.dg,.menu .dg):not(.rqt){color:var(--ko)!important;border-color:color-mix(in srgb,var(--ko) 45%,var(--card))!important}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) :is(.rqbtn,.rqcap),html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .menu button,html[data-nx="1"] body :is(:is(#asd,.asdx),:is(.shd,.shdx)) .shc>.b:not(.rvgo),html[data-nx="1"] body :is(#asd,.asdx) .nxpb .b{min-height:var(--b2);height:auto;font-size:16px;padding:0 18px}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .menu{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:10px 0 0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:auto}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .menu::before,html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .menu::after{display:none}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .menu button{flex:1 1 auto;width:auto;margin:0;text-align:center;justify-content:center}
+@media (hover:hover) and (pointer:fine){html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .b:not(.ok):not(.rb):not(.nxad):not(.rqt):hover,html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) :is(.rqbtn,.rqcap):hover,html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .menu button:hover{background:color-mix(in srgb,var(--ink) 4%,var(--card))!important}}
 /* 3. une police pour les questions, les nombres et l'aide */
 html[data-nx="1"] body #app .qb .q{font-family:-apple-system,system-ui,"SF Pro Text",sans-serif;font-weight:500}
-html[data-nx="1"] body #app .nxsb,html[data-nx="1"] body #app .nxk b,#bbd .bbt{font-family:-apple-system,system-ui,"SF Pro Text",sans-serif;font-variant-numeric:tabular-nums}
+html[data-nx="1"] body #app .nxsb,html[data-nx="1"] body #app .nxk b,:is(#bbd,.bbdx) .bbt{font-family:-apple-system,system-ui,"SF Pro Text",sans-serif;font-variant-numeric:tabular-nums}
 html[data-nx="1"] body #app .nxsq{border:0;background:none;color:var(--mut);font:inherit}
 html[data-nx="1"] body #app .nxsq.on{color:var(--acc)}
 html[data-nx="1"] body #app .nxsl .nxsq svg{color:inherit}
@@ -5014,14 +5071,14 @@ html[data-nx="1"] body #app .dock.rqsd{background:var(--card)!important;border:1
 html[data-nx="1"] body #app .dock.rqsd{background-image:none!important;box-shadow:0 8px 24px -12px var(--g-sh)!important}html[data-nx="1"] body #app .dock.rqsd::before,html[data-nx="1"] body #app .dock.rqsd::after{display:none!important}
 /* 6. ce qui est choisi : vert pâle partout */
 html[data-nx="1"] body #app .sb .sd.on{background:var(--sel)!important;color:var(--ink)!important}
-html[data-nx="1"] body #app :is(#cols .cw.on,.item.sel),html[data-nx="1"] body #app .nxi.sel,html[data-nx="1"] body :is(#app,#asd) .nxmvr.on{background:var(--sel)!important;background-image:none!important;color:var(--ink)}
-html[data-nx="1"] body :is(#app,#asd,.shd) .seg,html[data-nx="1"] body #app .nxsg2{background:var(--card);border:1px solid var(--line);padding:3px}
-html[data-nx="1"] body :is(#app,#asd,.shd) .seg button,html[data-nx="1"] body #app .nxsg2 button{border-radius:12px}
-html[data-nx="1"] body :is(#app,#asd,.shd) .seg button.on,html[data-nx="1"] body #app .nxsg2 button.on{background:var(--sel)!important;background-image:none!important;color:var(--ink)!important;font-weight:600;box-shadow:inset 0 0 0 1px var(--selb)!important}
-html[data-nx="1"] body :is(#app,.shd) .chip.on{background:var(--sel)!important;background-image:none!important;color:var(--ink)!important;border-color:var(--selb)!important;box-shadow:none!important}
-html[data-nx="1"] body :is(#app,#asd,.shd) .cb svg{color:inherit;stroke:currentColor}
+html[data-nx="1"] body #app :is(#cols .cw.on,.item.sel),html[data-nx="1"] body #app .nxi.sel,html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) .nxmvr.on{background:var(--sel)!important;background-image:none!important;color:var(--ink)}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg,html[data-nx="1"] body #app .nxsg2{background:var(--card);border:1px solid var(--line);padding:3px}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg button,html[data-nx="1"] body #app .nxsg2 button{border-radius:12px}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg button.on,html[data-nx="1"] body #app .nxsg2 button.on{background:var(--sel)!important;background-image:none!important;color:var(--ink)!important;font-weight:600;box-shadow:inset 0 0 0 1px var(--selb)!important}
+html[data-nx="1"] body :is(#app,:is(.shd,.shdx)) .chip.on{background:var(--sel)!important;background-image:none!important;color:var(--ink)!important;border-color:var(--selb)!important;box-shadow:none!important}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .cb svg{color:inherit;stroke:currentColor}
 /* 7. un seul interrupteur */
-html[data-nx="1"] body :is(#app,#asd) [aria-checked="true"] .swt{background:var(--sw)!important;background-image:none!important}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx)) [aria-checked="true"] .swt{background:var(--sw)!important;background-image:none!important}
 /* 9. dossier rempli partout */
 html[data-nx="1"] body #app #lst .nxg :is(.ic,.tic) svg[style*="fill"]>*,html[data-nx="1"] body #app .cw>svg[style*="fill"]>*{fill:inherit}
 /* 10. doré = le temps : dans les Statistiques, seule la série */
@@ -5033,21 +5090,21 @@ html[data-nx="1"] body #app .ex>b{color:color-mix(in srgb,var(--acc) 60%,var(--m
 .shx{justify-self:start;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-4px 0 -4px -6px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);cursor:pointer;transition:scale .16s var(--ez-out),background-color .15s ease}
 .shx:active{scale:var(--pr-1)}.shx:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.shx:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}}
-html[data-nx="1"] body #asd .sh.cf .shh{padding-top:16px;grid-template-columns:minmax(0,1fr)}html[data-nx="1"] body #asd .sh.cf .shh span{display:none}html[data-nx="1"] body #asd .sh.cf .shh b{white-space:normal;text-align:center;font-size:17px}
+html[data-nx="1"] body :is(#asd,.asdx) .sh.cf .shh{padding-top:16px;grid-template-columns:minmax(0,1fr)}html[data-nx="1"] body :is(#asd,.asdx) .sh.cf .shh span{display:none}html[data-nx="1"] body :is(#asd,.asdx) .sh.cf .shh b{white-space:normal;text-align:center;font-size:17px}
 /* 12. nommer, couleur, déplacer */
-html[data-nx="1"] body #asd .shf{position:sticky;bottom:-18px;z-index:2;display:flex;gap:10px;margin:0 -16px -18px;padding:12px 16px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--vl-fp) 82%,transparent)}
-html[data-nx="1"] body #asd .shf .b{flex:1 1 0;min-width:0;padding:0 10px}
-html[data-nx="1"] body #asd .hgl{font-size:16px;color:color-mix(in srgb,var(--mut) 60%,var(--ink));margin:4px 4px 0}
-html[data-nx="1"] body #asd .shc>.lbl{margin:12px 8px 0;font-size:16px}
-html[data-nx="1"] body #asd .pal{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-html[data-nx="1"] body #asd .pc{position:relative;min-height:76px;box-sizing:border-box;justify-content:center;padding:10px 4px;border:1px solid var(--line);border-radius:16px;background:var(--card);background-image:none;box-shadow:none;color:var(--ink);font:400 14px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer}
-html[data-nx="1"] body #asd .pc span:not(.cwheel){font-size:14px}
-html[data-nx="1"] body #asd .pc.cur{background:var(--sel);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-html[data-nx="1"] body #asd .pcc .cwheel{width:28px;height:28px}
-html[data-nx="1"] body #asd .pcc input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;border:0;padding:0;cursor:pointer}
-html[data-nx="1"] body #asd .pcc:active{scale:1;transform:none}html[data-nx="1"] body #asd .pcc{transition:none}
-html[data-nx="1"] body #asd .shf{border-radius:0 0 22px 22px}@media (max-width:599px){html[data-nx="1"] body #asd .shf{border-radius:0}}
-html[data-nx="1"] body #asd .help:empty{display:none}
+html[data-nx="1"] body :is(#asd,.asdx) .shf{position:sticky;bottom:-18px;z-index:2;display:flex;gap:10px;margin:0 -16px -18px;padding:12px 16px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--vl-fp) 82%,transparent)}
+html[data-nx="1"] body :is(#asd,.asdx) .shf .b{flex:1 1 0;min-width:0;padding:0 10px}
+html[data-nx="1"] body :is(#asd,.asdx) .hgl{font-size:16px;color:color-mix(in srgb,var(--mut) 60%,var(--ink));margin:4px 4px 0}
+html[data-nx="1"] body :is(#asd,.asdx) .shc>.lbl{margin:12px 8px 0;font-size:16px}
+html[data-nx="1"] body :is(#asd,.asdx) .pal{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+html[data-nx="1"] body :is(#asd,.asdx) .pc{position:relative;min-height:76px;box-sizing:border-box;justify-content:center;padding:10px 4px;border:1px solid var(--line);border-radius:16px;background:var(--card);background-image:none;box-shadow:none;color:var(--ink);font:400 14px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer}
+html[data-nx="1"] body :is(#asd,.asdx) .pc span:not(.cwheel){font-size:14px}
+html[data-nx="1"] body :is(#asd,.asdx) .pc.cur{background:var(--sel);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+html[data-nx="1"] body :is(#asd,.asdx) .pcc .cwheel{width:28px;height:28px}
+html[data-nx="1"] body :is(#asd,.asdx) .pcc input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;border:0;padding:0;cursor:pointer}
+html[data-nx="1"] body :is(#asd,.asdx) .pcc:active{scale:1;transform:none}html[data-nx="1"] body :is(#asd,.asdx) .pcc{transition:none}
+html[data-nx="1"] body :is(#asd,.asdx) .shf{border-radius:0 0 22px 22px}@media (max-width:599px){html[data-nx="1"] body :is(#asd,.asdx) .shf{border-radius:0}}
+html[data-nx="1"] body :is(#asd,.asdx) .help:empty{display:none}
 /* 14. Nouveau cours */
 html[data-nx="1"] body #app #imd:empty,html[data-nx="1"] body #app .dkf:has(+#imd:empty){display:none!important}
 html[data-nx="1"] body #app #im2{display:flex;gap:8px;margin-top:10px}html[data-nx="1"] body #app #im2[hidden]{display:none!important}
@@ -5084,13 +5141,104 @@ html[data-nx="1"] body #app :is(.item>.main,.nxday){transition-property:scale,ba
 html[data-nx="1"] body #app .nxlt .rqbtn{border-radius:999px}
 /* petits écrans (320 px) */
 @media (max-width:374px){html[data-nx="1"] body #app .nxlt{padding:4px 4px 4px 10px;gap:8px}html[data-nx="1"] body #app .nxlt .rqbtn{padding:0 10px;font-size:14px}}
-html[data-nx="1"] body :is(#app,#asd,.shd) .seg button{white-space:nowrap}
-@media (max-width:374px){html[data-nx="1"] body #asd .shf .b{flex:1 1 auto;font-size:16px;padding:0 6px}html[data-nx="1"] body #asd .seg button{font-size:14px;padding-left:2px;padding-right:2px}
+html[data-nx="1"] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg button{white-space:nowrap}
+@media (max-width:374px){html[data-nx="1"] body :is(#asd,.asdx) .shf .b{flex:1 1 auto;font-size:16px;padding:0 6px}html[data-nx="1"] body :is(#asd,.asdx) .seg button{font-size:14px;padding-left:2px;padding-right:2px}
 html[data-nx="1"] body #app .nxog .opt .tg2{white-space:normal;max-width:58px;text-align:right}}
 
+
+/* ===== 24/12/2026 — verre teinté et mouvement (demande d'Idriss : « des effets de verre comme sur iOS 27 », réglage « teinté ») =====
+   Safari ne sait pas déformer ce qui passe derrière un élément (backdrop-filter:url() : WebKit 245510, toujours ouvert) : on garde le reste de la recette d'iOS 27,
+   c'est-à-dire un flou teinté, un bord sombre complet, un reflet en haut à gauche et en bas à droite, et une ombre selon la taille.
+   Règles : verre seulement sur ce qui flotte (barres, feuilles, menus, bulle, messages, sélection, colonne) ; jamais sur les cartes, les QCM, les listes ;
+   jamais de verre dans du verre (le bandeau floute, les boutons posés dessus sont seulement translucides) ; un seul bandeau en haut (body::after) et un en bas (body::before).
+   Les deux bandeaux sont fixes et posés sur body : dans Safari, un élément collant qui contient du verre peut disparaître (WebKit 298709). */
+:root{--gv-bar:rgb(247 243 234/.82);--gv-btn:rgb(255 253 248/.72);--gv-pan:rgb(255 253 248/.86);--gv-she:rgb(254 252 247/.9);--gv-grp:rgb(255 255 255/.62);--gv-sel:rgb(214 228 218/.82);
+ --gv-edge:rgb(23 61 50/.18);--gv-b1:blur(18px) saturate(1.2);--gv-b2:blur(24px) saturate(1.4);
+ --gv-spec:inset 1.5px 1.5px .5px -.75px rgb(255 255 255/.95),inset -1.5px -1.5px .5px -.75px rgb(255 255 255/.7),inset 0 0 0 1px rgb(255 255 255/.34),inset 0 -12px 16px -15px rgb(23 61 50/.2);
+ --gv-spa:inset 1.5px 1.5px .5px -.75px rgb(255 255 255/.5),inset -1.5px -1.5px .5px -.75px rgb(255 255 255/.26),inset 0 14px 18px -16px rgb(255 255 255/.34),inset 0 -14px 18px -16px rgb(0 0 0/.4);
+ --gv-s1:0 6px 18px -8px rgb(21 32 27/.26);--gv-s2:0 14px 38px -12px rgb(21 32 27/.32);--gv-s3:0 -6px 44px -10px rgb(21 32 27/.28)}
+:root[data-theme="dark"]{--gv-bar:rgb(13 25 21/.8);--gv-btn:rgb(30 49 41/.7);--gv-pan:rgb(25 42 35/.86);--gv-she:rgb(22 37 31/.9);--gv-grp:rgb(255 255 255/.045);--gv-sel:rgb(36 68 56/.84);
+ --gv-edge:rgb(255 255 255/.13);
+ --gv-spec:inset 1.5px 1.5px .5px -.75px rgb(255 255 255/.4),inset -1.5px -1.5px .5px -.75px rgb(255 255 255/.18),inset 0 -12px 16px -15px rgb(0 0 0/.6);
+ --gv-spa:inset 1.5px 1.5px .5px -.75px rgb(255 255 255/.85),inset -1.5px -1.5px .5px -.75px rgb(255 255 255/.45),inset 0 -14px 18px -16px rgb(15 42 34/.5);
+ --gv-s1:0 6px 18px -8px rgb(0 0 0/.6),0 0 0 1px rgb(0 0 0/.3);--gv-s2:0 14px 38px -12px rgb(0 0 0/.7),0 0 0 1px rgb(0 0 0/.34);--gv-s3:0 -6px 44px -10px rgb(0 0 0/.6)}
+/* bandeaux : le contenu se floute en passant dessous, au lieu de disparaître derrière un fond opaque (constat 4 toujours respecté : rien ne se lit derrière) */
+html[data-nx="1"][data-nx][data-desk] body::after{height:calc(env(safe-area-inset-top,0px) + 80px);background:var(--gv-bar);-webkit-backdrop-filter:var(--gv-b1)!important;backdrop-filter:var(--gv-b1)!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+html[data-nx="1"] body::before{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:19;pointer-events:none;opacity:0;transition:opacity .2s;background:var(--gv-bar);-webkit-backdrop-filter:var(--gv-b1)!important;backdrop-filter:var(--gv-b1)!important;-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 34px),transparent)}
+html.hasdk[data-nx="1"] body::before{opacity:1}
+html.rqmin[data-nx="1"] body:has(#app .dock.nxd>.nxrv)::before,html[data-nx="1"] body:has(#imd:empty)::before{opacity:0}
+html[data-nx="1"][data-nx] body #app :is(.tb,.tb.tbon,.nxrh)::before{display:none!important}
+html[data-nx="1"][data-nx] body #app .dkf::before,html[data-nx="1"][data-nx] body #app .dock:not(.g4):not(.sdk):not(.nxd)::before{display:none!important}
+/* boutons du haut */
+html[data-nx="1"][data-nx] body #app :is(.tb,.nxrh) :is(.bk,.sbt,.nxrbk,.tg:not(.nxtg .tg)),html[data-nx="1"][data-nx] body #app .nxrh .nxtg>.tg{background:var(--gv-btn)!important;border:1px solid var(--gv-edge)!important;box-shadow:var(--gv-spec),var(--gv-s1)!important}
+html[data-nx="1"][data-nx] body #app .tb .nxtg::before{display:block!important;background:var(--gv-btn)!important;border:1px solid var(--gv-edge);box-sizing:border-box;box-shadow:var(--gv-spec),var(--gv-s1)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-nx="1"][data-nx] body #app .tb .nxtg::after{display:none!important}
+html[data-nx="1"][data-nx] body #app .tb .nxtg{border-color:transparent!important}
+/* boutons du bas : l'action principale est un verre teinté de vert, « + » un verre vert pâle */
+html[data-nx="1"][data-nx] body #app .dock:not(.g4):not(.sdk) .b.ok:not(:disabled){background:var(--acc)!important;border:1px solid color-mix(in srgb,var(--acc) 70%,#000 12%)!important;box-shadow:var(--gv-spa),var(--gv-s2)!important}
+html[data-nx="1"][data-nx] body #app .dock:not(.g4):not(.sdk):not(.nxd) .b:not(.ok):not(:disabled){background:var(--gv-btn)!important;border:1px solid var(--gv-edge)!important;box-shadow:var(--gv-spec),var(--gv-s1)!important}
+html[data-nx="1"][data-nx] body #app .dock.nxd .nxad:not(.wide):not(.ok){background:var(--gv-sel)!important;border:1px solid var(--gv-edge)!important;box-shadow:var(--gv-spec),var(--gv-s1)!important}
+html.rqmin[data-nx="1"][data-nx] body #app .dock.nxd .nxrv{-webkit-backdrop-filter:var(--gv-b1)!important;backdrop-filter:var(--gv-b1)!important}
+/* barre des notes et barre de sélection : une plaque de verre, leurs boutons restent pleins */
+html[data-nx="1"][data-nx] body #app .dock:is(.g4,.rqsd){background:var(--gv-pan)!important;background-image:none!important;border:1px solid var(--gv-edge)!important;box-shadow:var(--gv-spec),var(--gv-s2)!important;-webkit-backdrop-filter:var(--gv-b2)!important;backdrop-filter:var(--gv-b2)!important}
+html[data-nx="1"][data-nx] body #app .dock.g4::before,html[data-nx="1"][data-nx] body #app .dock.g4::after{display:none!important}
+/* menus, bulle, menu du chemin */
+html[data-nx="1"][data-nx] body :is(:is(.pvm,.pvmx),.cmenu),html[data-nx="1"][data-nx] body :is(#bbd,.bbdx) .bbm,html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .sh{background:var(--gv-pan)!important;border:1px solid var(--gv-edge)!important;box-shadow:var(--gv-spec),var(--gv-s2)!important;-webkit-backdrop-filter:var(--gv-b2)!important;backdrop-filter:var(--gv-b2)!important}
+html[data-nx="1"][data-nx] body :is(.pvm,.pvmx)::after,html[data-nx="1"][data-nx] body :is(#asd,.asdx) .sh::after,html[data-nx="1"][data-nx] body :is(#bbd,.bbdx) .bbm::after,html[data-nx="1"][data-nx] body :is(#bbd,.bbdx) .bba{display:none!important}
+html[data-nx="1"] body .cmenu{--mut:var(--mutd)}
+/* feuilles : le voile assombrit sans flouter (deux flous empilés = plus lent et moins « verre ») */
+html[data-nx="1"][data-nx] body :is(:is(#asd,.asdx),:is(.shd,.shdx)) .shb{background:rgb(21 32 27/.26);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-theme="dark"][data-nx="1"][data-nx] body :is(:is(#asd,.asdx),:is(.shd,.shdx)) .shb{background:rgb(0 0 0/.42)}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .shb{background:transparent!important}
+html[data-nx="1"][data-nx] body :is(:is(#asd,.asdx),:is(.shd,.shdx)):not(.pop) .sh{background:var(--gv-she)!important;border:1px solid var(--gv-edge)!important;box-shadow:var(--gv-spec),var(--gv-s3)!important;-webkit-backdrop-filter:var(--gv-b2)!important;backdrop-filter:var(--gv-b2)!important}
+@media (max-width:599px){html[data-nx="1"][data-nx] body :is(:is(#asd,.asdx),:is(.shd,.shdx)):not(.pop) .sh{border-bottom:0!important}}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx):not(.pop) .shc>.asg,html[data-nx="1"][data-nx] body :is(#asd,.asdx) .nxsg.nxmv,html[data-nx="1"][data-nx] body :is(#asd,.asdx) .seg{background:var(--gv-grp)}
+/* le pied d'une feuille n'est plus posé sur la liste : la liste s'estompe avant lui */
+html[data-nx="1"][data-nx] body :is(#asd,.asdx) .shf{position:relative;bottom:auto;flex:none;margin:0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));background:none}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx) .shc:has(+.shf){padding-bottom:20px;-webkit-mask-image:linear-gradient(to top,transparent,#000 20px);mask-image:linear-gradient(to top,transparent,#000 20px)}
+/* messages */
+html[data-nx="1"][data-nx] body .ts{background:color-mix(in srgb,var(--ink) 80%,transparent)!important;border:1px solid color-mix(in srgb,var(--bg) 16%,transparent);box-shadow:inset 1.5px 1.5px .5px -.75px color-mix(in srgb,var(--bg) 46%,transparent),inset -1.5px -1.5px .5px -.75px color-mix(in srgb,var(--bg) 22%,transparent),var(--gv-s2);-webkit-backdrop-filter:var(--gv-b2)!important;backdrop-filter:var(--gv-b2)!important}
+html[data-theme="dark"][data-nx="1"][data-nx] body .ts{background:rgb(50 78 66/.8)!important;border-color:var(--gv-edge);box-shadow:var(--gv-spec),var(--gv-s2);color:var(--ink)}html[data-theme="dark"][data-nx="1"][data-nx] body .ts :is(span,button){color:var(--ink)}
+/* colonne de gauche : même matière, au-dessus des bandeaux ; pas de flou, rien ne passe derrière */
+html[data-nx="1"][data-nx] body #app .sb{z-index:26;background:var(--gv-btn);border:1px solid var(--gv-edge);box-shadow:var(--gv-spec),var(--gv-s1);max-height:calc(100dvh - 64px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+/* le contenu n'est pas du verre : ces flous ne se voyaient pas et ralentissaient l'affichage */
+html[data-nx="1"][data-nx] body #app .card.liquid-card,html[data-nx="1"][data-nx] body #app .pn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (orientation:landscape) and (max-height:520px){html[data-nx="1"][data-nx] body::after{height:calc(env(safe-area-inset-top,0px) + 60px)}html[data-nx="1"][data-nx] body::before{height:calc(env(safe-area-inset-bottom,0px) + 74px)}
+ html[data-nx="1"][data-nx] body:has(#app .dock.nxd)::before{opacity:0}html[data-nx="1"][data-nx] body #app .dock.nxd :is(.nxrv,.nxad){-webkit-backdrop-filter:var(--gv-b1)!important;backdrop-filter:var(--gv-b1)!important}}
+/* sans flou possible, ou transparence réduite, ou contraste renforcé : surfaces pleines */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root,:root[data-theme]{--gv-bar:var(--bg);--gv-btn:var(--card);--gv-pan:var(--card);--gv-she:var(--card);--gv-grp:transparent}}
+@media (prefers-reduced-transparency:reduce){:root,:root[data-theme]{--gv-bar:var(--bg);--gv-btn:var(--card);--gv-pan:var(--card);--gv-she:var(--card);--gv-grp:transparent;--gv-sel:var(--sel);--gv-b1:none;--gv-b2:none}html[data-nx="1"][data-nx] body::before,html[data-nx="1"][data-nx] body::after{display:block}html[data-nx="1"][data-nx] body .ts{background:var(--ink)!important}}
+@media (prefers-contrast:more){:root,:root[data-theme]{--gv-bar:var(--bg);--gv-btn:var(--card);--gv-pan:var(--card);--gv-she:var(--card);--gv-grp:transparent;--gv-sel:var(--card);--gv-edge:var(--line);--gv-b1:none;--gv-b2:none}html[data-nx="1"][data-nx] body .ts{background:var(--ink)!important}}
+
+/* ---- choix qui glisse : la pastille du choix est un calque (::after) que moPill() fait partir de l'ancien choix ---- */
+html[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg,html[data-nx="1"][data-nx] body #app :is(.nxsg2,.sb){isolation:isolate}
+html[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg button,html[data-nx="1"][data-nx] body #app .nxsg2 button,html[data-nx="1"][data-nx] body #app .sb .sd{position:relative;isolation:auto}
+html[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg button.on,html[data-nx="1"][data-nx] body #app .nxsg2 button.on,html[data-nx="1"][data-nx] body #app .sb .sd.on{background:none!important;box-shadow:none!important}
+html[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx),:is(.shd,.shdx)) .seg button.on::after,html[data-nx="1"][data-nx] body #app .nxsg2 button.on::after,html[data-nx="1"][data-nx] body #app .sb .sd.on::after{content:"";display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--sel);box-shadow:inset 0 0 0 1px var(--selb);opacity:1;pointer-events:none}
+/* ---- listes : hauteur du panneau pendant qu'une ligne arrive ou part ---- */
+#app #lst .moH{overflow:hidden!important;align-content:start!important}#app #lst .moT{align-content:start!important}
+#app #lst .moG{position:absolute!important;margin:0!important;box-sizing:border-box;pointer-events:none;z-index:0}
+html[data-nx="1"] #app #lst .rqnew{animation-delay:.07s!important;animation-fill-mode:backwards!important}
+/* relecture du 24/12/2026 : bouton actif lisible dans la capsule, menu d'un dossier plus aéré, menu du chemin détaché du bouton retour */
+html[data-nx="1"][data-nx] body #app .nxtg .tg.on{background:var(--sel)!important;box-shadow:inset 0 0 0 1px var(--selb)!important}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .asr{padding-inline:12px}
+html[data-nx="1"][data-desk="1"] body :is(#asd,.asdx).pop .asr{min-height:36px}
+html[data-nx="1"][data-nx] body #app .cmenu{top:calc(100% + 8px)}
+/* ---- résultats : anneau de score ---- */
+html[data-nx="1"] body #app .rqres{position:relative;display:grid;place-items:center;width:104px;height:104px;margin:4px auto 2px}
+html[data-nx="1"] body #app .rqres svg{width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+html[data-nx="1"] body #app .rqres .t{stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:8}
+html[data-nx="1"] body #app .rqres .v{stroke:var(--acc);stroke-width:8}
+html[data-nx="1"] body #app .rqres .k{stroke:var(--acc);stroke-width:7;stroke-dasharray:100 100}
+html[data-nx="1"] body #app .rqres b{position:absolute;font:600 20px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+/* ---- ouvertures : moIn() anime depuis le bouton touché ; ces animations ne servent plus qu'au clavier et à « réduire les animations » (fondu) ---- */
+html[data-nx="1"][data-nx] body :is(#asd,.asdx) .sh,html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .sh,html[data-nx="1"][data-nx] body :is(.pvm,.pvmx),html[data-nx="1"][data-nx] body :is(#bbd,.bbdx) .bbm{animation:none}
+html[data-nx="1"] body :is(:is(#asd,.asdx),:is(.shd,.shdx)):not(.pop) .shb{animation:decfd .24s linear backwards}
+@media (prefers-reduced-motion:reduce){html[data-nx="1"][data-nx] body :is(#asd,.asdx):not(.still) .sh,html[data-nx="1"][data-nx] body :is(#bbd,.bbdx) .bbm{animation:decfd .15s linear both!important}}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-23c";
+const BUILD="2026-12-24a";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});

@@ -18,6 +18,8 @@ Ce dossier **ne se déploie pas** : il ne fait pas partie des 8 fichiers du site
 
 | Fichier | Risque surveillé |
 |---|---|
+| `t-mouvement.js` | Animations (24/12/2026) : feuille fermée tout de suite pour l'app, rien d'orphelin, rien d'une carte à l'autre, rien avec « réduire les animations ». |
+| `t-verre.js`, `t-coherence.js`, `t-interface.js` | Apparence et écrans : verre, barres, feuilles, import, réglages. |
 | `t-fsrs.js` | Régression du calcul FSRS : il doit rester identique à `fsrs-reference.json`, enregistrée sur la version `1f6cb44`. Vérifie aussi les invariants sur 60 000 notes. |
 | `t-sim45.js` | Cohérence entre progression, journal et compteurs sur 45 jours simulés. |
 | `t-a1-seance.js` | Perte de cartes ajoutées ou modifiées ailleurs pendant une séance ; synchros répétées. |

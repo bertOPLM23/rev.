@@ -1,5 +1,6 @@
 // Verre léger (27/10/2026, choix C d'Idriss) : matière posée sur les barres, menus, feuilles et bulle ; barre du bas en une seule capsule ;
-// barre du bas réduite à « Réviser » quand on descend, de retour en remontant ; les barres gonflent à l'appui, le reste s'écrase ; Mac sans flou.
+// barre du bas réduite à « Réviser » quand on descend, de retour en remontant ; les barres gonflent à l'appui, le reste s'écrase.
+// 24/12/2026 (verre « teinté », choix d'Idriss) : même verre sur Mac ; un seul bandeau flou par bord, posé sur <body> ; surfaces du contenu sans flou.
 const H = require('./lib/h'), D = require('./lib/data');
 
 async function run(b) {
@@ -11,10 +12,22 @@ async function run(b) {
   const cs = (s, k, ps) => p.evaluate(([s, k, ps]) => { const e = document.querySelector(s); return e ? getComputedStyle(e, ps || null)[k] : null }, [s, k, ps]);
   // 1) matière : capsule du haut et barre du bas portent le verre sur ::before, liseré irisé sur ::after
   // 23/12/2026 (audit, constats 16 et 17) : contour régulier au lieu du liseré irisé partiel, « + » vert pâle avec son propre fond, fondu opaque derrière la barre
-  t.ok(/linear-gradient/.test(await cs('#app .dkf', 'backgroundImage', '::before')), 'barre du bas : fondu opaque derrière les boutons');
+  t.ok(/blur/.test(await cs('body', 'backdropFilter', '::before')) && (await cs('body', 'position', '::before')) == 'fixed', 'barre du bas : bandeau flou fixe derrière les boutons', await cs('body', 'backdropFilter', '::before'));
   t.ok(!/conic-gradient/.test(await cs('#app .tb .nxtg', 'backgroundImage', '::after')), 'capsule du haut : contour régulier');
   t.ok((await cs('#app .dock.nxd .nxad', 'backgroundColor')) != 'rgba(0, 0, 0, 0)', '« + » avec son propre fond, distinct de la liste');
-  t.ok((await p.evaluate(() => document.documentElement.dataset.desk)) == '1' && (await cs('#app .dock.nxd', 'backdropFilter', '::before')) == 'none', 'Mac (data-desk) : pas de flou en temps réel');
+  // [24/12/2026 : « Mac sans flou » remplacé à la demande d'Idriss, même verre que sur iPad]
+  t.ok((await p.evaluate(() => document.documentElement.dataset.desk)) == '1', 'écran d\'ordinateur reconnu (data-desk)');
+  const alpha = c => { const m = /rgba?\(([^)]+)\)|color\(srgb ([^)]+)\)/.exec(c || ''); const v = m ? (m[1] || m[2]).split(/[ ,/]+/).filter(Boolean) : []; return v.length > 3 ? +v[3] : m ? 1 : 0 };
+  await p.evaluate(() => A.nxr()); await p.waitForTimeout(450);
+  let g = [await cs('#asd .sh', 'backdropFilter'), alpha(await cs('#asd .sh', 'backgroundColor'))];
+  t.ok(/blur/.test(g[0]) && g[1] > .7 && g[1] < 1, 'feuille : verre teinté (flou, fond à plus de 70 %)', g.join(' '));
+  t.ok((await cs('#asd .shb', 'backdropFilter')) == 'none', 'voile derrière la feuille : pas de second flou');
+  await p.evaluate(() => { A.asc(); A.pv('more') }); await p.waitForTimeout(350);
+  g = [await cs('#app .pvm', 'backdropFilter'), alpha(await cs('#app .pvm', 'backgroundColor'))];
+  t.ok(/blur/.test(g[0]) && g[1] > .65 && g[1] < 1, 'menu ⋯ : verre teinté', g.join(' '));
+  await p.evaluate(() => A.pv('more')); await p.waitForTimeout(300);
+  t.ok(await p.evaluate(() => [...document.querySelectorAll('#app #lst, #app #lst *, #app .nxg, #app .pn, #app .sb')].every(e => ['none', undefined, ''].includes(getComputedStyle(e).backdropFilter))), 'listes et colonne de gauche : aucun flou propre');
+  t.ok(await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getClientRects().length && /blur/.test(getComputedStyle(e).backdropFilter || '')).length <= 2), 'accueil au repos : très peu de surfaces floues');
   // 2) barre du bas réduite en descendant, de retour en remontant et en haut de page
   const st = () => p.evaluate(() => ({ min: document.documentElement.classList.contains('rqmin'), w: Math.round(document.querySelector('#app .dock.nxd').getBoundingClientRect().width) }));
   const w0 = (await st()).w;

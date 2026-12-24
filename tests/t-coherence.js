@@ -84,7 +84,7 @@ async function run(b) {
   await p.setViewportSize({ width: 390, height: 844 }); await ev(() => { A.imw('ia'); imp2.tx = ''; render() }); await p.waitForTimeout(150);
   t.ok(await ev(() => !document.getElementById('im2') && document.querySelectorAll('#imd .b.ok').length === 1), 'sur téléphone, un seul bouton en bas');
   await p.setViewportSize({ width: 1220, height: 760 }); await ev(() => { cfg.vw = 'cols'; A.cd('f1') }); await p.waitForTimeout(200);
-  const s1 = await cs('#app .sb .sd.on', ['backgroundColor']), s2 = await cs('#cols .cw.on', ['backgroundColor']); await ev(() => { cfg.vw = 'list'; A.cd(0); A.sel(); A.pick('f1') }); await p.waitForTimeout(200);
+  /* 24/12/2026 : la pastille de la colonne est un ::after, pour pouvoir glisser d'un dossier à l'autre */ const s1 = await ev(() => getComputedStyle(document.querySelector('#app .sb .sd.on'), '::after').backgroundColor), s2 = await cs('#cols .cw.on', ['backgroundColor']); await ev(() => { cfg.vw = 'list'; A.cd(0); A.sel(); A.pick('f1') }); await p.waitForTimeout(200);
   const s3 = await cs('#app .item.sel', ['backgroundColor']);
   t.ok(s1 && s1 === s2 && s1 === s3, 'même couleur de sélection : colonne de gauche, colonnes, liste', [s1, s2, s3].join(' '));
   await ev(() => { A.cd(0); A.go('z1'); q = []; render() }); await p.waitForTimeout(150);
