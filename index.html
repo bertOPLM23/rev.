@@ -1763,10 +1763,10 @@ function infoHTML(n){const ps=packsOf(n),its=ps.flatMap(p=>p.items||[]),d0=day()
  const row=(a,b)=>'<div class="inf"><span>'+a+'</span><b>'+b+'</b></div>';
  let h=row("Contenu",([nf?pl(nf,"carte","cartes"):"",nq?pl(nq,"question","questions"):""].filter(Boolean).join(", ")||"vide")+(n.k=="f"?" dans "+pl(ps.length,"paquet","paquets"):""));
  const ct=crAt(n);if(ct)h+=row("Créé le",new Date(ct).toLocaleDateString("fr",{day:"numeric",month:"long",year:"numeric"})+" à "+new Date(ct).toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"}));
- if(cfg.srs)h+=row("Aujourd'hui",c.r||w?[c.r?c.r+" à réviser":"",w?pl(w,"nouvelle","nouvelles"):""].filter(Boolean).join(", "):"Rien à réviser");
+ const xo=xdOut(n,0);if(cfg.srs&&!xo)h+=row("Aujourd'hui",c.r||w?[c.r?c.r+" à réviser":"",w?pl(w,"nouvelle","nouvelles"):""].filter(Boolean).join(", "):"Rien à réviser");
  h+=row("Réussite",ans?Math.round((ans-mis)/ans*100)+" % ("+pl(ans,"réponse","réponses")+")":"Pas encore révisé");
- if(cfg.srs)h+=row("Prochaine révision",c.r?"Aujourd'hui":next<1e9?(next-d0==1?"Demain":dstr(next).replace(/^./,m=>m.toUpperCase())):"Aucune planifiée");
- if(n.k=="f"&&cfg.srs&&xdAct(n))h+=row("Examen",dstr(n.xd).replace(/^./,m=>m.toUpperCase())+" · nouvelles vues "+GM+" jours avant");
+ if(cfg.srs)h+=row("Prochaine révision",xo?"Aucune, examen passé":c.r?"Aujourd'hui":next<1e9?(next-d0==1?"Demain":dstr(next).replace(/^./,m=>m.toUpperCase())):"Aucune planifiée");
+ if(n.k=="f"&&cfg.srs&&xdAct(n))h+=row("Examen",dstr(n.xd).replace(/^./,m=>m.toUpperCase())+" · nouvelles vues "+GM+" jours avant");else if(xdPast(n))h+=row("Examen",dstr(n.xd).replace(/^./,m=>m.toUpperCase())+" · passé");
  h+=row("Dernière révision",last>=0?(last==d0?"Aujourd'hui":last==d0-1?"Hier":"Il y a "+(d0-last)+" jours"):"Jamais");
  h+=row("Difficiles",hard?pl(hard,"élément raté","éléments ratés")+" 2 fois ou plus":"Aucun");
  const st=[n.h?"Exclu des révisions":"",n.pn?"Épinglé":""].filter(Boolean).join(", ");if(st)h+=row("Statut",st);
@@ -1815,7 +1815,7 @@ function asHTML(){if(!AS)return"";
  let a1=has?asR("rvs",n.id,"Réviser","play"):"";
  if(duo)a1+=asR("edit",u[0].id,"Modifier les flashcards","edit")+asR("edit",u[1].id,"Modifier les QCM","edit");else if(!f)a1+=asR("edit",n.id,"Modifier les "+(n.k=="fc"?"cartes":"questions"),"edit");
  let a2=asR("ren",n.id,"Renommer","ren")+asR("mv",n.id,"Déplacer","move");
- if(f)a2+=asR("col",n.id,"Couleur","palette")+(cfg.srs?asR("xd",n.id,xdAct(n)?"Examen : "+dstr(n.xd):"Date d\'examen","cal"):"");
+ if(f)a2+=asR("col",n.id,"Couleur","palette")+(cfg.srs?asR("xd",n.id,xdAct(n)?"Examen : "+dstr(n.xd):n.xd!=null?"Examen passé : "+dstr(n.xd):"Date d\'examen","cal"):"");
  if(!f&&!duo&&!inh)a2+=asR("hide",n.id,n.h?"Inclure dans les révisions":"Exclure des révisions",n.h?"eye":"eyeoff");
  a2+=asR("mno",n.id,"Plus d\'options","more","mor");
  return asShell(ttl,(a1?'<div class="asg">'+a1+'</div>':'')+'<div class="asg">'+a2+'</div><div class="asg">'+asR("del",n.id,"Supprimer","trash","dg")+'</div>')}
@@ -1948,16 +1948,24 @@ function pvFit(){const m=document.querySelector(".pvm"),sc=document.querySelecto
 function tbHTML(){if(NXB)return selm||fo?"":nxXbHTML();const vm=vmode(),vi=vm=="grid"?"vg":vm=="cols"?"vc":"vl",act=sortMode()!="name"||ft!="all"||fq.trim()||fo;
  const b=(a,v,on,label,icon,extra)=>'<button class="tg'+(on?" on":"")+'" data-a="'+a+'"'+(v?' data-v="'+v+'"':"")+' aria-label="'+label+'"'+(a=="pv"?' aria-haspopup="menu" aria-expanded="'+on+'"':"")+'>'+ic(icon,20)+(extra||"")+'</button>';
  return '<div class="bt">'+b("sel","",selm,selm?"Terminer la sélection":"Sélectionner","sl")+b("pv","view",PV=="view","Affichage",vi)+b("pv","sort",PV=="sort","Trier et filtrer","flt",act?'<i class="dot"></i>':"")+(cur?'':'<button class="tg" data-a="search" aria-label="Rechercher">'+ic("search",20)+'</button>')+pvHTML()+'</div>'}
-const hidRel=(n,root)=>{for(let x=n;x&&!x.x&&x.id!=root;x=x.p?G(x.p):null){if(x.h)return true}return false};
+/* 24/12/2026 (demande d'Idriss) : un dossier dont l'examen est passé n'est plus proposé dans les révisions, dès le lendemain de l'examen (la journée commence à 4 h).
+   xdOut(n, root, T) : l'examen du dossier daté le plus proche au-dessus de n (sans dépasser root) est passé au jour T. Comme pour « Exclure des révisions » (hidMan), ouvrir le dossier (root) permet de le réviser quand même.
+   Rien n'est écrit : ni date, ni progression, ni synchronisation ; changer ou retirer la date remet le dossier dans les révisions. La date générale des Réglages n'exclut rien. */
+const xdOut=(n,root,T)=>{if(!cfg.srs)return false;for(let x=n;x&&!x.x&&x.id!=root;x=x.p?G(x.p):null)if(x.k=="f"&&x.xd!=null)return x.xd<(T==null?day():T);return false};
+const xdPast=n=>n.k=="f"&&n.xd!=null&&xdOut(n,n.p||0);
+const hidMan=(n,root)=>{for(let x=n;x&&!x.x&&x.id!=root;x=x.p?G(x.p):null){if(x.h)return true}return false};
+const hidRel=(n,root)=>hidMan(n,root)||xdOut(n,root);
 const hidCnt=f=>desc(f.id).filter(p=>p.k!="f"&&hidRel(p,f.id)).length;
 const eyeI=z=>'<span class="eyo" title="Exclu des révisions" aria-label="Exclu des révisions">'+ic("eyeoff",z||14)+'</span>';
+const hdC=n=>n.h||hidMan(n,cur)?" hid":" hid xpa"; // xpa = exclu parce que l'examen est passé : grisé, mais lisible
+const exI=(n,z)=>n.h||hidMan(n,cur)?eyeI(z):'<span class="eyo" title="Examen passé" aria-label="Examen passé, plus proposé dans les révisions">'+ic("cal",z||14)+'</span>';
 const lastGet=()=>{try{return JSON.parse(localStorage.getItem("revis-last"))}catch(e){return null}};
 const lastSet=o=>{try{localStorage.setItem("revis-last",JSON.stringify(o))}catch(e){}};
 function resumeInfo(){const p=lastGet();if(!p)return null;
- if(p.a=="go"){const n=G(p.id);if(!n||n.x||(n.k!="fc"&&n.k!="qcm"))return null;
+ if(p.a=="go"){const n=G(p.id);if(!n||n.x||(n.k!="fc"&&n.k!="qcm")||xdOut(n,0))return null;
   const folder=path(n.p).slice(-1)[0],c=cn([n]),w=Math.min(c.w,newLeft());
   return{label:(folder?esc(folder.name)+" · ":"")+esc(n.name),r:c.r,w}}
- if(p.a=="all"){const folder=p.cur?G(p.cur):null;if(p.cur&&(!folder||folder.x))return null;
+ if(p.a=="all"){const folder=p.cur?G(p.cur):null;if(p.cur&&(!folder||folder.x||xdOut(folder,0)))return null;
   const ds=desc(p.cur||0).filter(x=>x.k==p.t&&!hidRel(x,p.cur||0));if(!ds.length)return null;
   const c=cn(ds),w=Math.min(c.w,newLeft());
   return{label:(folder?esc(folder.name)+" · ":"")+(p.t=="fc"?"Flashcards":"QCM"),r:c.r,w}}
@@ -2031,7 +2039,7 @@ const loadImg=f=>new Promise((res,rej)=>{const url=URL.createObjectURL(f),im=new
 const LG=()=>{const id="log-"+DEV;let L=G(id);if(!L){L={id,p:"-",k:"log",h:{},u:hlc()};S.nodes.push(L)}if(!L.h)L.h={};return L};
 const rec=(i,ok)=>{i.n=(i.n||0)+1;if(!ok)i.m=(i.m||0)+1;i.t=hlc();i.w=DEV;const L=LG(),d=day();L.h[d]=(L.h[d]||0)+1;L.u=hlc();tc(i);pace()};
 const packsOf=n=>n.k=="f"?desc(n.id).filter(x=>x.k!="f"):[n],allPacks=()=>cur?packsOf(G(cur)):desc(0).filter(x=>x.k!="f");
-const hardList=()=>allPacks().flatMap(p=>p.items.filter(i=>mOf(i)>=2).map(i=>({i,p}))).sort((a,b)=>mOf(b.i)/nOf(b.i)-mOf(a.i)/nOf(a.i)||mOf(b.i)-mOf(a.i));
+const hardList=()=>allPacks().filter(p=>!xdOut(p,cur)).flatMap(p=>p.items.filter(i=>mOf(i)>=2).map(i=>({i,p}))).sort((a,b)=>mOf(b.i)/nOf(b.i)-mOf(a.i)/nOf(a.i)||mOf(b.i)-mOf(a.i));
 const lbl=(i,p)=>i.im?p.name+", zone "+(i.t+1)+(i.a?" ("+i.a+")":""):i.q;
 const dstr=d=>new Date(d*864e5).toLocaleDateString("fr",{timeZone:"UTC",weekday:"short",day:"numeric",month:"long"});
 const mmss=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0"),dur=t=>t<60?t+" s":Math.floor(t/60)+" min"+(t%60?" "+t%60+" s":"");
@@ -2134,7 +2142,7 @@ const ownOf=p=>hidRel(p,0)?null:gOwn(p);
 /* 21/10/2026 puis 25/10/2026 — plafond d'examen à J-8 (demande d'Idriss). Règle : une carte ou un QCM en révision (st 2) n'est jamais planifié après le jour J-8 de l'examen qui le concerne (dossier le plus proche avec une date, sinon la date des Réglages : même règle que gOwn). Les cartes déjà planifiées plus tard sont ramenées à J-8 ; si trop de cartes tombent un même jour (limite automatique = 1,25 × la moyenne des révisions des 14 derniers jours actifs, au moins 40), les plus faciles (difficulté la plus basse) sont avancées sur les jours précédents, jamais avant aujourd'hui. Dans les 8 derniers jours (aujourd'hui > J-8), plus rien n'est planifié : pas de plafond ni de répartition, une carte notée reste disponible (date = aujourd'hui, ivTxt « Dispo. »). Seule la date i.d change : stabilité, difficulté, dernière révision (l), horodatage de fusion (t) et u du paquet ne sont pas touchés. Une carte révisée le jour J-8 lui-même est elle aussi ramenée à aujourd'hui (disponible), jamais planifiée après J-8. Nouvelles cartes (st 0) et apprentissage (st 1/3) non concernés. */
 const CAPJ=8;
 let CAPP=new Map(),CAPK=null;
-const capInfo=p=>{const o=gOwn(p);if(o==null)return null;const x=o=="0"?optN():G(o);if(!xdAct(x))return null;return{o,c:x.xd-CAPJ}};
+const capInfo=p=>{if(xdOut(p,0))return null;const o=gOwn(p);if(o==null)return null;const x=o=="0"?optN():G(o);if(!xdAct(x))return null;return{o,c:x.xd-CAPJ}};
 const capOf=i=>{for(const p of S.nodes)if(isPack(p)&&!p.x&&p.items&&p.items.includes(i))return CAPP.get(p.id)||null;return null};
 const capLimit=()=>{const T=day(),seen=new Set();let tot=0;S.nodes.forEach(n=>{if(n.k=="log"&&n.h&&!n.x)for(let d=T-14;d<T;d++)if(n.h[d]){tot+=n.h[d];seen.add(d)}});return Math.max(40,Math.ceil((seen.size?tot/seen.size:0)*1.25))};
 function capAll(){const m=new Map(),T=day(),grp=new Map();let n=0;if(!cfg.srs||!S||!S.nodes){CAPP=m;return 0}
@@ -2609,7 +2617,7 @@ const A={
  scol(){ed={ids:[...selset].filter(i=>G(i)&&G(i).k=="f")};AS={k:"col"};asRender()},
  col(id){ed={ids:[id]};AS={k:"col"};asRender()},
  setc(c){const ns=ed.ids.map(G).filter(Boolean),snap=snapF(ns,['c']);ns.forEach(n=>{if(c)n.c=c;else delete n.c;n.u=hlc()});save();shEnd();undoP(snap,'Couleur modifiée',true)},
- hide(id){const ns=both(id).filter(n=>!n.x);if(!ns.length)return;const val=!ns[0].h;flagSet(ns,'h','hu',val,(ns[0].k=='f'?'Dossier ':ns.length>1?'Cours ':'Paquet ')+(val?'exclu des révisions':'inclus dans les révisions'))},
+ hide(id){const ns=both(id).filter(n=>!n.x);if(!ns.length)return;const val=!ns[0].h;flagSet(ns,'h','hu',val,(ns[0].k=='f'?'Dossier ':ns.length>1?'Cours ':'Paquet ')+(val?'exclu des révisions':xdOut(ns[0],0)?'non proposé : son examen est passé':'inclus dans les révisions'))},
  shid(){const ns=[...selset].map(G).filter(n=>n&&!n.x);if(!ns.length)return;const val=!ns.every(n=>n.h);selm=false;selset.clear();flagSet(ns,'h','hu',val,(u=>u>1?u+(val?' éléments exclus des révisions':' éléments inclus dans les révisions'):(val?'Exclu des révisions':'Inclus dans les révisions'))(cntU(ns.map(n=>n.id))))},
  sdel(){const k=cntU([...selset]);if(!k)return;const b=killIds([...selset]);selm=false;selset.clear();pend=null;render();undoB(b,k>1?k+' éléments supprimés':'Élément supprimé')},
  flt(){if(fo){fo=false;fq=""}else fo=true;om=false;PV=null;render();if(fo){const e=$("fq");if(e)e.focus()}},
@@ -2960,7 +2968,7 @@ function tile(n){const f=n.k=="f",c=f?kids(n.id).length:n.items.length,s=selm&&s
  const du=!cfg.srs?"":cc.r?'<small class="du">'+cc.r+' à revoir</small>':w?'<small class="dw">'+w+' nouvelle'+(w>1?"s":"")+'</small>':'';
  return '<div class="item tile'+(s?" sel":"")+(hd?" hid":"")+'" data-id="'+n.id+'"'+(f?' data-drop="'+n.id+'"':'')+nxFc(n)+'><button class="main" data-a="'+(selm?"pick":f?"cd":"go")+'" data-v="'+n.id+'">'+(selm?'<span class="cb'+(s?" on":"")+'">'+(s?CK:"")+'</span>':"")+'<span class="tic">'+ic(f?"f":n.k,f?52:40,n.c)+'</span><b>'+esc(n.name)+(hd?eyeI(13):"")+(n.pn?pinI(13):"")+'</b><small>'+(f?c+" élément"+(c>1?"s":""):cq(c,n.k))+'</small>'+du+'</button>'+(selm?"":'<button class="dots" data-a="mn" data-v="'+n.id+'" aria-label="Options">⋯</button>')+'</div>'}
 function colsHTML(){const pth=[0,...path(cur).map(n=>n.id)],sel=colSel&&G(colSel)&&!G(colSel).x&&G(colSel).p==cur?G(colSel):null;
- const row=(n,on,u)=>{const f=n.k=="f",d=cfg.srs?(u?u.reduce((s,p)=>s+dn(p),0):dn(n)):0;return '<button class="cw'+(f?" nxf":"")+(on?" on":"")+(n.h?" hid":"")+'" data-a="'+(f?"cd":"cps")+'" data-v="'+n.id+'"'+(on?' aria-current="true"':'')+nxFc(n)+(f?' data-drop="'+n.id+'"':'')+'>'+(u?ic("lay",19):icN(n,19))+'<span>'+esc(u?cqB(n):n.name)+'</span>'+(n.h?eyeI(14):'')+(n.pn?pinI(13):'')+(d?'<em>'+d+'</em>':'')+(f?'<i class="chv">'+ic("cr",15)+'</i>':'')+'</button>'};
+ const row=(n,on,u)=>{const f=n.k=="f",d=cfg.srs?(u?u.reduce((s,p)=>s+dn(p),0):dn(n)):0;return '<button class="cw'+(f?" nxf":"")+(on?" on":"")+(n.h||xdPast(n)?hdC(n):"")+'" data-a="'+(f?"cd":"cps")+'" data-v="'+n.id+'"'+(on?' aria-current="true"':'')+nxFc(n)+(f?' data-drop="'+n.id+'"':'')+'>'+(u?ic("lay",19):icN(n,19))+'<span>'+esc(u?cqB(n):n.name)+'</span>'+(n.h||xdPast(n)?exI(n,14):'')+(n.pn?pinI(13):'')+(d?'<em>'+d+'</em>':'')+(f?'<i class="chv">'+ic("cr",15)+'</i>':'')+'</button>'};
  let h='<div class="cols" id="cols">'+pth.map((p,j)=>{const ks=kidsS(p),nx=j+1<pth.length?pth[j+1]:(sel?sel.id:null);return '<div class="col" data-drop="'+p+'">'+(ks.length?nxUn(ks).map(([n,u])=>row(n,n.id==nx||!!(u&&u.some(p=>p.id==nx)),u)).join(""):'<p class="cemp">Dossier vide</p>')+'</div>'}).join("");
  if(sel){const u=both(sel.id),duo=u.length>1,one=p=>{const c=cn([p]),w=Math.min(c.w,newLeft()),a=[];if(cfg.srs){if(c.r)a.push(c.r+" à réviser");if(w)a.push(w+" nouvelle"+(w>1?"s":""))}return '<small class="help">'+cq(p.items.length,p.k)+(a.length?', '+a.join(", "):'')+'</small>'};
   h+='<div class="col cpv"><span class="tic">'+(duo?ic("lay",48):ic(sel.k,48))+'</span><b>'+esc(nmU(sel))+'</b>'+u.map(one).join("")
@@ -3016,13 +3024,13 @@ const thL=()=>TH=="dark"?"Sombre":TH=="light"?"Clair":"Automatique",thHTML=()=>'
 const fsHTML=()=>'<h2 class="h2">Taille du texte des révisions</h2><div class="chips">'+[[0,"Normale"],[1,"Grande"],[2,"Très grande"]].map(([v,l])=>'<button class="chip'+((cfg.fs||0)==v?" on":"")+'" data-a="fs" data-v="'+v+'">'+l+'</button>').join("")+'</div><p class="help">Questions, réponses et propositions, en révision comme en examen.</p>';
 const goalRow=()=>{const o=optN(),a=xdAct(o);return '<button class="item row" data-a="xd" data-v="0"><span class="tx"><b>Date d\'examen</b><small>'+(a?"Pour tout : "+dstr(o.xd):"Aucune pour l\'ensemble. Tu peux aussi en mettre une par dossier, depuis son menu ⋯")+'</small></span><i class="chv">'+ic("cr",16)+'</i></button><p class="help">Les nouvelles cartes sont réparties chaque jour pour être toutes vues '+GM+' jours avant l\'examen. Tu peux toujours en faire plus'+(cfg.nl?"":" : avec « Sans limite », elles restent toutes disponibles et la date fixe seulement un minimum par jour")+'.</p>'};
 // ---- feuilles : date d'examen, aperçu d'une carte ----
-function goalPrev(id,v){const d=pd(v);if(d==null)return"Choisis le premier jour de l\'examen.";if(d<day())return"Cette date est passée.";
- const ps=(id=="0"?desc(0):desc(id)).filter(p=>isPack(p)&&p.items&&!hidRel(p,0)),uk=k=>ps.reduce((a,p)=>a+(p.k==k?p.items.filter(isNew).length:0),0),uf=uk("fc"),uq=uk("qcm"),u=uf+uq,tg=d-GM,dl=tg-day()+1,pl=(k,a,b)=>k+" "+(k>1?b:a);
+function goalPrev(id,v){const d=pd(v);if(d==null)return"Choisis le premier jour de l\'examen.";if(d<day())return id!="0"&&(G(id)||{}).xd===d?"Examen passé : ce dossier n\'est plus proposé dans les révisions. Choisis une nouvelle date, ou retire-la, pour l\'y remettre.":"Cette date est passée.";
+ const ps=(id=="0"?desc(0):desc(id)).filter(p=>isPack(p)&&p.items&&!hidMan(p,0)&&!xdOut(p,id)),uk=k=>ps.reduce((a,p)=>a+(p.k==k?p.items.filter(isNew).length:0),0),uf=uk("fc"),uq=uk("qcm"),u=uf+uq,tg=d-GM,dl=tg-day()+1,pl=(k,a,b)=>k+" "+(k>1?b:a);
  if(!u)return"Aucune nouvelle carte à voir pour l\'instant : l\'objectif s\'ajustera quand tu importeras un cours.";
  if(dl<1)return pl(u,"nouvelle carte","nouvelles cartes")+" : moins de "+GM+" jours avant l\'examen, elles te seront toutes proposées dès maintenant.";
  return pl(u,"nouvelle carte","nouvelles cartes")+" à voir : environ "+(Math.ceil(uf/dl)+Math.ceil(uq/dl))+" par jour jusqu\'au "+dstr(tg)+". Recalculé chaque jour, y compris quand tu importes un cours."}
 function goalHTML(){const id=AS.id,root=id=="0",n=root?null:G(id);if(!root&&(!n||n.x))return"";const x=root?optN():n,cv=x&&x.xd!=null?isoD(x.xd):"",v=AS.v!=null?AS.v:cv;
- return asShell("Date d\'examen",'<p class="cft">'+(root?"Toutes tes nouvelles cartes seront réparties":"Les nouvelles cartes de « "+esc(n.name)+" » seront réparties")+' pour que tu les aies toutes vues '+GM+' jours avant l\'examen.'+(root?" Un dossier qui a sa propre date suit la sienne.":"")+'</p><input type="date" id="xdi" value="'+esc(v)+'" min="'+isoD(day())+'" aria-label="Premier jour de l\'examen"><p class="help" id="xdp">'+esc(goalPrev(id,v))+'</p><div class="cfb">'+(cv?'<button type="button" class="b dg" data-a="xdr" data-v="'+esc(id)+'">Retirer la date</button>':'')+'<button type="button" class="b ok" data-a="xds" data-v="'+esc(id)+'">Enregistrer</button></div>')}
+ return asShell("Date d\'examen",'<p class="cft">'+(root?"Toutes tes nouvelles cartes seront réparties":"Les nouvelles cartes de « "+esc(n.name)+" » seront réparties")+' pour que tu les aies toutes vues '+GM+' jours avant l\'examen.'+(root?" Un dossier qui a sa propre date suit la sienne.":" Après l\'examen, ce dossier ne sera plus proposé dans les révisions.")+'</p><input type="date" id="xdi" value="'+esc(v)+'" min="'+isoD(day())+'" aria-label="Premier jour de l\'examen"><p class="help" id="xdp">'+esc(goalPrev(id,v))+'</p><div class="cfb">'+(cv?'<button type="button" class="b dg" data-a="xdr" data-v="'+esc(id)+'">Retirer la date</button>':'')+'<button type="button" class="b ok" data-a="xds" data-v="'+esc(id)+'">Enregistrer</button></div>')}
 if(typeof addEventListener=="function")document.addEventListener("input",e=>{if(e.target&&e.target.id=="xdi"&&AS&&AS.k=="goal"){const p=$("xdp");if(p)p.textContent=goalPrev(AS.id,e.target.value)}});
 function cardHTML(){const n=G(AS.pid),it=n&&!n.x&&n.items?n.items[AS.i]:null;if(!it)return"";const fc=n.k=="fc",d0=day(),pth=path(n.p).map(x=>x.name).concat(n.name).join(" › ");
  let b='<p class="cst">'+esc(pth)+'</p><div class="pn cpw"><div class="q">'+fmt(it.q)+'</div>'+(it.qi?imgH(it.qi):'');
@@ -3048,18 +3056,18 @@ const nxInfo=()=>{const ds=desc(cur),fcA=ds.filter(n=>n.k=="fc"),qcA=ds.filter(n
 const nxPill=d=>d?'<span class="nxp"><span class="vh">À réviser : </span>'+d+'</span>':"";
 const nxFc=n=>{const c=n.k=="f"?fcol(n):"";return c?' style="--fc:'+esc(c)+'"':""};const icN=(n,z)=>ic(n.k=="f"?"f":n.k,z,n.k=="f"?fcI(n):n.c);
 /* deux boutons Flashcards / QCM d'un cours (constat 4) */
-const cqBt=n=>n.map(p=>{const hd=hidRel(p,cur),d=cfg.srs?dn(p):0,l=p.k=="fc"?"Flashcards":"QCM";return '<button type="button" class="cqb'+(hd?" hid":"")+'" data-a="go" data-v="'+p.id+'" aria-label="'+l+(d?' '+d:'')+', '+(d?'à réviser, ':'')+esc(nmU(p))+(hd?', exclu des révisions':'')+'">'+ic(p.k,18)+'<span>'+l+'</span>'+(hd?eyeI(14):"")+(d?' <span class="nxp">'+d+'</span>':'')+'</button>'}).join("");
+const cqBt=n=>n.map(p=>{const hd=hidRel(p,cur),d=cfg.srs?dn(p):0,l=p.k=="fc"?"Flashcards":"QCM";return '<button type="button" class="cqb'+(hd?" hid":"")+'" data-a="go" data-v="'+p.id+'" aria-label="'+l+(d?' '+d:'')+', '+(d?'à réviser, ':'')+esc(nmU(p))+(hd?', exclu des révisions':'')+'">'+ic(p.k,18)+'<span>'+l+'</span>'+(hd?exI(p,14):"")+(d?' <span class="nxp">'+d+'</span>':'')+'</button>'}).join("");
 /* une ligne = un dossier, un paquet seul, ou un cours (u = [flashcards, QCM]) */
 function nxItem(n,pth,u){const f=n.k=="f",s=selm&&selset.has(n.id),hd=u?u.every(p=>hidRel(p,cur)):hidRel(n,cur),d=cfg.srs&&!u?dn(n):0,nam=u?cqB(n):n.name;
- return '<div class="item nxi'+(f?" nxf":"")+(u?" nxcq":"")+(s?" sel":"")+(hd?" hid":"")+'" data-id="'+n.id+'"'+(f?' data-drop="'+n.id+'"':'')+nxFc(n)+'>'+(f?'<i class="nxb" aria-hidden="true"></i>':'')
+ return '<div class="item nxi'+(f?" nxf":"")+(u?" nxcq":"")+(s?" sel":"")+(hd?hdC(n):"")+'" data-id="'+n.id+'"'+(f?' data-drop="'+n.id+'"':'')+nxFc(n)+'>'+(f?'<i class="nxb" aria-hidden="true"></i>':'')
   +'<button class="main" data-a="'+(selm?"pick":f?"cd":u?"rvs":"go")+'" data-v="'+n.id+'">'+(selm?'<span class="cb'+(s?" on":"")+'">'+(s?CK:"")+'</span>':"")
-  +(u?'':'<span class="ic">'+icN(n,f?24:21)+'</span>')+'<span class="tx"><b>'+esc(nam)+(hd?eyeI(14):"")+(n.pn?pinI(14):"")+'</b>'
-  +(pth?'<small>'+esc(path(n.p).map(x=>x.name).join(" › ")||"Accueil")+'</small>':'')+'</span>'+nxPill(d)+'</button>'
+  +(u?'':'<span class="ic">'+icN(n,f?24:21)+'</span>')+'<span class="tx"><b>'+esc(nam)+(hd&&(n.h||!xdPast(n))?exI(n,14):"")+(n.pn?pinI(14):"")+'</b>'
+  +(xdPast(n)&&!n.h?'<small>Examen passé</small>':'')+(pth?'<small>'+esc(path(n.p).map(x=>x.name).join(" › ")||"Accueil")+'</small>':'')+'</span>'+nxPill(d)+'</button>'
   +(selm?"":'<button class="dots" data-a="mn" data-v="'+n.id+'" aria-label="Options de '+esc(nam)+'">'+ic("more",20)+'</button>')+(u&&!selm?'<div class="cqs">'+cqBt(u)+'</div>':'')+'</div>'}
 function nxTile(n,u){const f=n.k=="f",s=selm&&selset.has(n.id),hd=u?u.every(p=>hidRel(p,cur)):hidRel(n,cur),d=cfg.srs&&!selm&&!u?dn(n):0,nam=u?cqB(n):n.name;
- return '<div class="item tile nxi'+(f?" nxf":"")+(u?" nxcq":"")+(s?" sel":"")+(hd?" hid":"")+'" data-id="'+n.id+'"'+(f?' data-drop="'+n.id+'"':'')+nxFc(n)+'>'+(f?'<i class="nxb" aria-hidden="true"></i>':'')
+ return '<div class="item tile nxi'+(f?" nxf":"")+(u?" nxcq":"")+(s?" sel":"")+(hd?hdC(n):"")+'" data-id="'+n.id+'"'+(f?' data-drop="'+n.id+'"':'')+nxFc(n)+'>'+(f?'<i class="nxb" aria-hidden="true"></i>':'')
   +'<button class="main" data-a="'+(selm?"pick":f?"cd":u?"rvs":"go")+'" data-v="'+n.id+'">'+(selm?'<span class="cb'+(s?" on":"")+'">'+(s?CK:"")+'</span>':"")
-  +(u?'':'<span class="tic">'+icN(n,f?46:36)+'</span>')+'<b>'+esc(nam)+(hd?eyeI(13):"")+(n.pn?pinI(13):"")+'</b>'+nxPill(d)+'</button>'
+  +(u?'':'<span class="tic">'+icN(n,f?46:36)+'</span>')+'<b>'+esc(nam)+(hd?exI(n,13):"")+(n.pn?pinI(13):"")+'</b>'+nxPill(d)+'</button>'
   +(selm?"":'<button class="dots" data-a="mn" data-v="'+n.id+'" aria-label="Options de '+esc(nam)+'">'+ic("more",20)+'</button>')+(u&&!selm?'<div class="cqs">'+cqBt(u)+'</div>':'')+'</div>'}
 /* liste → lignes : [paquet, null] ou [flashcards, [flashcards, QCM]] quand les deux moitiés d'un cours sont dans la liste */
 const nxUn=l=>{const ids=new Set(l.map(n=>n.id)),sn=new Set(),o=[];l.forEach(n=>{if(sn.has(n.id))return;const p=pairOf(n);if(p&&ids.has(p.id)){const u=both(n.id);u.forEach(x=>sn.add(x.id));o.push([u[0],u])}else o.push([n,null])});return o};
@@ -3176,8 +3184,8 @@ const rvAll=R=>(R.ids?R.ids.map(G):desc(R.id||0)).filter(n=>n&&!n.x&&isPack(n)&&
 function nxRevHTML(){const R=RVS||(RVS=rvMk(cur)),x=rvSum(R),n0=R.ids?G(R.ids[0]):R.id?G(R.id):null,ttl=n0?"Réviser « "+(R.ids&&R.ids.length>1?cqB(n0)||n0.name:n0.name)+" »":"Réviser",p=t=>'<p class="help nxh">'+t+'</p>',pl=(k,a,b)=>k+" "+(k>1?b:a);
  const sub=(k,N)=>R.free||!cfg.srs?pl(N.t,k=="fc"?"carte":"question",k=="fc"?"cartes":"questions"):[N.r?N.r+" à réviser":"",N.w?pl(N.w,"nouvelle","nouvelles"):""].filter(Boolean).join(" · ")||"Rien aujourd\'hui";
  const row=(k,l,N)=>{const t='<span class="rvl"><b>'+l+'</b><small>'+sub(k,N)+'</small></span>';return x.two?'<button type="button" class="asr rvk" role="checkbox" aria-checked="'+!!R[k]+'" data-a="rvk" data-v="'+k+'">'+ic(k,22)+t+'<span class="cb'+(R[k]?" on":"")+'">'+(R[k]?CK:"")+'</span></button>':'<div class="asr rvk st">'+ic(k,22)+t+'</div>'};
- let h="";const ri=!R.ids&&!R.id?resumeInfo():null,ex=!R.ids&&rvAll(R).some(n=>n.k=="qcm"),fx=!R.ids&&!R.id?fxList().length:0;
- if(!x.F.t&&!x.Q.t)h+=p(rvAll(R).length?"Tout est exclu des révisions ici. Touche un paquet pour le réviser, ou inclus-le depuis son menu ⋯.":"Aucune carte ici pour l\'instant.");
+ let h="";const ri=!R.ids&&!R.id?resumeInfo():null,ex=!R.ids&&rvAll(R).some(n=>n.k=="qcm"),hidX=R.ids?0:rvAll(R).filter(n=>!hidMan(n,R.id||0)&&xdOut(n,R.id||0)).length,fx=!R.ids&&!R.id?fxList().length:0;
+ if(!x.F.t&&!x.Q.t)h+=p(hidX?"Rien à proposer ici : l\'examen est passé. Ouvre le dossier pour le réviser quand même, ou change sa date d\'examen.":rvAll(R).length?"Tout est exclu des révisions ici. Touche un paquet pour le réviser, ou inclus-le depuis son menu ⋯.":"Aucune carte ici pour l\'instant.");
  else{const none=cfg.srs&&!R.free&&!(x.r+x.w);
   h+='<div class="asg">'+(x.F.t?row("fc","Flashcards",x.F):"")+(x.Q.t?row("qcm","QCM",x.Q):"")+'</div>';
   if(cfg.srs)h+=R.free?'<h3 class="rvt">Ordre</h3><div class="seg" role="radiogroup" aria-label="Ordre">'+[["shuf","Mélangé"],["seq","Dans l\'ordre"]].map(([v,l])=>{const on=(cfg.fo=="seq"?"seq":"shuf")==v;return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?"on":"")+'" data-a="rvo" data-v="'+v+'">'+l+'</button>'}).join("")+'</div>'
@@ -3188,7 +3196,7 @@ function nxRevHTML(){const R=RVS||(RVS=rvMk(cur)),x=rvSum(R),n0=R.ids?G(R.ids[0]
   if(none&&(x.on.fc||x.on.qcm))h+=p("Tout est à jour. Pour relire quand même, active « Sans modifier le planning ».")}
  const more=(ri?asR("resume",null,"Reprendre : "+ri.label,"play"):"")+(ex?asR("rvx",R.id||0,"Mode examen","clk"):"")+(fx?asR("fxl",null,fx+" à corriger","flag"):"");
  if(more)h+='<div class="asg rvm">'+more+'</div>';
- const hid=R.ids?0:rvAll(R).filter(n=>hidRel(n,R.id||0)).length;if(hid&&(x.F.t||x.Q.t))h+=p(hid+(hid>1?" paquets exclus des révisions ne sont":" paquet exclu des révisions n\'est")+" pas proposé"+(hid>1?"s":"")+" ici.");
+ const hid=R.ids?0:rvAll(R).filter(n=>hidMan(n,R.id||0)).length;if(hidX&&(x.F.t||x.Q.t))h+=p(hidX>1?hidX+" paquets ne sont plus proposés ici : leur examen est passé.":"1 paquet n\'est plus proposé ici : son examen est passé.");if(hid&&(x.F.t||x.Q.t))h+=p(hid+(hid>1?" paquets exclus des révisions ne sont":" paquet exclu des révisions n\'est")+" pas proposé"+(hid>1?"s":"")+" ici.");
  return asShell(ttl,h)}
 const rvMk=(id,ids)=>{const R={id:id||0,ids:ids||null,fc:true,qcm:true,m:"both",free:false};return R};
 const rvShow=R=>{RVS=R;AS={k:"nxr"};asRender()};
@@ -3360,7 +3368,7 @@ function nxStats(logs,d0,cells,t30,k,today){const pl=(n,a,b)=>n+" "+(n>1?b:a);
   +'<div class="nxsl">'+(cfg.nosk?'':'<span>'+ic("flame",17)+'<b>'+k+'</b> '+(k>1?"jours d\'affilée":"jour d\'affilée")+'</span>')+(cfg.srs?'<span>'+ic("tgt",17)+(rp==null?'Mémorisation : bientôt':'<b class="nxkv'+rcl+'">'+rp+' %</b> de cartes retenues')+'<button type="button" class="nxsq nxkq'+(ro?" on":"")+'" data-a="nxh" data-v="ret" aria-label="Aide : cartes retenues" aria-expanded="'+ro+'">'+ic("info",20)+'</button></span>':'')+'</div>'
   +(ro&&cfg.srs?'<p class="nxsh nxkh">'+(rp==null?"Le pourcentage s\'affiche après 20 révisions de cartes déjà apprises ("+rn+" pour l\'instant).":"Cartes déjà apprises que tu as retrouvées ces 30 derniers jours, sur "+rn+" révisions. Ton objectif : "+tg+" %.")+'</p>':'')+'</div></div>';
  const x=hmSel??d0,c=(()=>{let s=0;logs.forEach(l=>{s+=(l.h||{})[x]||0});return s})();
- if(fcOn){const N=7,cc=Array(N).fill(0);let late=0;allPacks().forEach(p=>(p.items||[]).forEach(i=>{if(i.d==null)return;const j=i.d-d0;if(j<0)late++;else if(j<N)cc[j]++}));const mx=Math.max(1,...cc),su=cuAct();
+ if(fcOn){const N=7,cc=Array(N).fill(0);let late=0;allPacks().forEach(p=>(p.items||[]).forEach(i=>{if(i.d==null||i.d>=d0+N||xdOut(p,cur,Math.max(i.d,d0)))return;const j=i.d-d0;if(j<0)late++;else cc[j]++}));const mx=Math.max(1,...cc),su=cuAct();
   h+='<div><h2 class="nxs">À venir</h2><div class="pn">'+(late?'<div class="nxlt">'+ic("clk",19)+'<span><b>'+late+' en retard</b></span>'+(su?'<span class="nxltd">étalé sur '+su.n+' jours</span>':!cur&&late>=20?'<button type="button" class="rqbtn" data-a="cusp">Étaler sur 3 jours</button>':'')+'</div>':'')
    +'<div class="fc7" role="img" aria-label="Révisions prévues : '+cc.map((v,j)=>wl(j)+" "+v).join(", ")+'">'+cc.map((v,j)=>'<div class="fcb'+(v?"":" z")+(j?"":" t")+'"><span class="fcn">'+v+'</span><i style="height:'+(v?Math.max(4,Math.round(v/mx*72)):3)+'px"></i><span class="fcl">'+wl(j)+'</span></div>').join("")+'</div></div></div>'}
  h+='</div>';
@@ -4036,7 +4044,7 @@ if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: da
   var q=nm(sq.trim()),has=q.length>=2;
   if(SF.scope!=="0"&&(!G(SF.scope)||G(SF.scope).x))SF.scope="0";
   var act=SF.due||SF.hard||SF.scope!=="0";
-  var hardN=function(n){return pks(n).some(function(p){return p.items.some(function(i){return mOf(i)>=2})})},dueN=function(n){return cnN(n).r>0};
+  var hardN=function(n){return pks(n).some(function(p){return p.items.some(function(i){return mOf(i)>=2})})},dueN=function(n){return cn(pks(n).filter(function(p){return !xdOut(p,SF.scope)})).r>0};
   var F=[],P=[],C=[],Qs=[];
   if(has||act){
    desc(SF.scope==="0"?0:SF.scope).forEach(function(n){
@@ -4044,7 +4052,7 @@ if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: da
     if((n.k==="fc"||n.k==="qcm")&&n.items&&(has||SF.due||SF.hard)){
      n.items.forEach(function(it){
       if(it.im)return;
-      if(SF.due&&!isRev(it))return;if(SF.hard&&mOf(it)<2)return;
+      if(SF.due&&(!isRev(it)||xdOut(n,SF.scope)))return;if(SF.hard&&mOf(it)<2)return;
       var fields=n.k==="fc"?[["",it.q],["Réponse",it.a]]:[["",it.q]].concat((it.o||[]).map(function(o){return["Proposition",o.t]})).concat([["Explication",it.e]]),snip="";
       if(has){var hit=fields.filter(function(f){return nm(String(f[1]||"")).includes(q)});if(!hit.length)return;if(hit[0][0])snip=hit[0][0]+" : "+cut(hit[0][1],q)}
       (n.k==="fc"?C:Qs).push({p:n,it:it,snip:snip});
@@ -5247,9 +5255,13 @@ html[data-nx="1"] body #app .rqres b{position:absolute;font:600 20px/1 -apple-sy
 html[data-nx="1"][data-nx] body :is(#asd,.asdx) .sh,html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .sh,html[data-nx="1"][data-nx] body :is(.pvm,.pvmx),html[data-nx="1"][data-nx] body :is(#bbd,.bbdx) .bbm{animation:none}
 html[data-nx="1"] body :is(:is(#asd,.asdx),:is(.shd,.shdx)):not(.pop) .shb{animation:decfd .24s linear backwards}
 @media (prefers-reduced-motion:reduce){html[data-nx="1"][data-nx] body :is(#asd,.asdx):not(.still) .sh,html[data-nx="1"][data-nx] body :is(#bbd,.bbdx) .bbm{animation:decfd .15s linear both!important}}
+/* 24/12/2026 : dossier dont l'examen est passé : nom en gris lisible au lieu de 50 % d'opacité */
+html[data-nx="1"] body #app .item.hid.xpa .main>*,html[data-nx="1"] body #app .cw.hid.xpa>:is(svg,span){opacity:1}
+html[data-nx="1"] body #app .item.hid.xpa .main :is(b,small),html[data-nx="1"] body #app .cw.hid.xpa:not(.on)>span{color:var(--mut)}
+html[data-nx="1"] body #app .item.hid.xpa .main>:is(.ic,.tic){opacity:.6}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-24b";
+const BUILD="2026-12-24c";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
