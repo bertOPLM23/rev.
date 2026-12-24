@@ -5272,9 +5272,15 @@ html[data-nx="1"][data-nx] body #app .nxvb .dot{position:absolute;top:8px;right:
 html[data-nx="1"][data-nx] body #app .nxhd :is(.pvm,.pvmx){top:calc(100% + 4px)}
 html[data-nx="1"][data-nx] body #app .nxhd :is(.pvm,.pvmx).up{top:auto;bottom:calc(100% + 4px)}
 @media (orientation:landscape) and (max-height:520px){html[data-nx="1"][data-nx] body #app .nxhd{margin:0}}
+/* 24/12/2026 (vidéo d'Idriss, iPad en paysage) : colonne de gauche ouverte, la page ne se centre plus : la colonne part du bord de l'écran, le contenu garde au plus sa largeur habituelle (limite d'avant + colonne + espace) */
+@media (min-width:768px) and (min-height:521px){
+ html[data-ipad="1"]:not([data-sb="0"]) main:has(.sb){max-width:1358px;margin-right:auto}
+ html[data-desk="1"][data-ipad="1"]:not([data-sb="0"]) main:has(.sb){max-width:1504px}
+}
+@media (min-width:1500px) and (min-height:521px){html[data-desk="1"][data-ipad="1"]:not([data-sb="0"]) main:has(.sb){max-width:1664px}}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-24d";
+const BUILD="2026-12-24e";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});

@@ -45,6 +45,13 @@ async function run(b) {
   await p.setViewportSize({ width: 1180, height: 420 }); await ev(() => { const e = document.createElement('style'); e.textContent = '#app .nxhd{margin-top:150px!important}'; document.head.append(e); render() }); await wait(200);
   await p.locator('#app .nxvb').click(); await wait(350);
   t.ok(await ev(() => { const m = document.querySelector('.pvm').getBoundingClientRect(), b = document.querySelector('.nxvb').getBoundingClientRect(); return m.bottom <= b.top + 1 && m.top >= 0 }), 'bouton bas dans l\'écran : le menu s\'ouvre au-dessus');
+  // 24/12/2026 (vidéo d'Idriss) : colonne de gauche ouverte = au bord de l'écran, pas au bord d'une page centrée
+  for (const [w, h, k, nom] of [[1180, 820, '0', 'iPad 1180'], [1366, 1024, '0', 'iPad 1366'], [1440, 900, '1', 'Mac 1440'], [1920, 1080, '1', 'Mac 1920']]) {
+    await p.setViewportSize({ width: w, height: h });
+    const m = await p.evaluate(k => { document.documentElement.dataset.desk = k; const x = s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.width)] }; if (cfg.sb) A.sbt(); const sb = x('#app .sb'), ct = x('#ct'); A.sbt(); const f = x('#ct'); return { sb, ct, f, ov: document.documentElement.scrollWidth - innerWidth } }, k);
+    t.ok(m.sb[0] <= 28 && m.ct[0] - m.sb[1] <= 28 && m.ct[2] <= m.f[2] && m.ov <= 0, nom + ' : colonne de gauche contre le bord, contenu pas plus large que colonne fermée', JSON.stringify(m));
+    t.ok(Math.abs(m.f[0] - (w - m.f[1])) <= 1, nom + ' : colonne fermée, page centrée comme avant', JSON.stringify(m.f));
+  }
   t.ok(!d.errs.length, 'aucune erreur', String(d.errs)); await d.ctx.close();
   return t;
 }
