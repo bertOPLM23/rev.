@@ -47,7 +47,19 @@ function server(opts = {}) {
         while (inject.length) nodes.push(store(inject.shift()));
         return ok({ rev: maxRev(), nodes });
       }
-      if (f == 'revis_n_push' && srv.failPush > 0) { srv.failPush--; return r.fulfill({ status: 500, body: '{}' }) }   // panne simulée : synchronisation interrompue
+      if (srv.before) await srv.before(f, b);   // retard ou action provoquée juste avant que le serveur traite l'appel (24/12/2026)
+      if (/^revis_n_push2?$/.test(f) && srv.failPush > 0) { srv.failPush--; return r.fulfill({ status: 500, body: '{}' }) }   // panne simulée : synchronisation interrompue
+      // 24/12/2026 : copie de serveur/2026-12-24-revis_n_push2.sql ; opts.cas === false : serveur sans cette fonction (404)
+      if (f == 'revis_n_push2' && opts.cas !== false) {
+        const av = maxRev(), ko = [], best = new Map();
+        for (const n of b.p_nodes) if (!best.has(n.id) || (+n.u || 0) > (+best.get(n.id).u || 0)) best.set(n.id, n);
+        for (const n of best.values()) {
+          const u = +n.u || 0, e = T.get(n.id);
+          if (!e || (e.rev <= b.p_seen && u >= e.u)) { T.set(n.id, { data: store(n), u, rev: ++seq }); srv.log.push(['put', n.id, u]) }
+          else { ko.push(n.id); srv.log.push(['relire', n.id, u, e.u]) }
+        }
+        return ok({ rev: maxRev(), av, ko });
+      }
       if (f == 'revis_n_push') {
         for (const n of b.p_nodes) {
           const u = +n.u || 0, e = T.get(n.id), gn = +n.gn || 0, eg = e ? (+e.data.gn || 0) : 0;

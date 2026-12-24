@@ -2188,7 +2188,7 @@ const SB="https://yjhkaecnjyyhhbjjospa.supabase.co",SK="eyJhbGciOiJIUzI1NiIsInR5
 const hash=async c=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("revis:"+c)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 /* 27/11/2026 : ONL = hash du code dont les données en ligne ont été lues pendant cette ouverture de l'app.
    Toute écriture (push, envoi ou suppression d'image) est refusée tant que ONL ne correspond pas au code : rien ne part de la copie locale avant. */
-let ONL=null;const RPW=/^revis_(n_)?push$|^revis_img_(put|del)$/;
+let ONL=null;const RPW=/^revis_(n_)?push2?$|^revis_img_(put|del)$/;
 /* revis-own = empreinte (16 premiers caractères du hash) du code dont viennent les données de cet appareil, notée à chaque lecture en ligne */
 const OWK="revis-own",ownGet=()=>{try{return localStorage.getItem(OWK)}catch(e){return null}},ownSet=h=>{try{localStorage.setItem(OWK,h.slice(0,16))}catch(e){}};
 const rpc=async(f,b)=>{if(RPW.test(f)&&(!b||!ONL||b.p_hash!==ONL))throw new Error("nopull");const r=await fetch(SB+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:SK,Authorization:"Bearer "+SK,"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);const x=await r.text();return x?JSON.parse(x):null};
@@ -2347,10 +2347,10 @@ const recCand=(l,r)=>{const gr=grp(r.x?[]:r.items||[]),bs=(S.base||{})[l.id],out
 /* S.base : par paquet, nombre de cartes par texte de question tel qu'il était à la dernière synchronisation entièrement réussie ; sert seulement à repérer ce qui a été ajouté depuis (jamais d'identité de carte) */
 /* instantané des empreintes de contenu pris juste APRÈS la fusion (avant tout await) : une modification faite pendant l'envoi ne doit pas entrer dans la base sans être partie */
 function baseSnap(){const m=new Map();S.nodes.forEach(n=>{if(isPack(n)&&!n.x&&n.items&&!PENDG.has(n.id))m.set(n.id,bmap(n.items))});return m}
-function baseUp(sn){const B=S.base||(S.base={});let ch=false;if(S.baseHv!==BHV){S.baseH={};S.baseHv=BHV;ch=true}const BH=S.baseH||(S.baseH={});const ids=new Set();
+function baseUp(sn,ko){const B=S.base||(S.base={});let ch=false;if(S.baseHv!==BHV){S.baseH={};S.baseHv=BHV;ch=true}const BH=S.baseH||(S.baseH={});const ids=new Set();
  if(sn)sn.forEach((m,id)=>{if(cj(m)!==cj(BH[id])){BH[id]=m;ch=true}});
  S.nodes.forEach(n=>{if(isPack(n)&&!n.items&&BH[n.id]){delete BH[n.id];ch=true}});
- S.nodes.forEach(n=>{if(!isPack(n))return;ids.add(n.id);if(n.x||!n.items||PENDG.has(n.id)){if(!n.items&&B[n.id]){delete B[n.id];ch=true}return}
+ S.nodes.forEach(n=>{if(!isPack(n))return;ids.add(n.id);if(n.x||!n.items||PENDG.has(n.id)||(ko&&ko.has(n.id))){if(!n.items&&B[n.id]){delete B[n.id];ch=true}return}
   const m={};n.items.forEach(i=>{const k=ikey(i);m[k]=(m[k]||0)+1});if(cj(m)!==cj(B[n.id])){B[n.id]=m;ch=true}});
  Object.keys(B).forEach(id=>{if(!ids.has(id)){delete B[id];ch=true}});Object.keys(BH).forEach(id=>{if(!ids.has(id)){delete BH[id];ch=true}});if(ch)persist()}
 const FLG=[["h","hu"],["pn","pu"],["o","ou"]];
@@ -2407,6 +2407,11 @@ const sydL=st=>({busy:"Synchronisation en cours",err:"Synchronisation en échec 
 const sydI=st=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC.cloud+(st=="ok"?'<path d="M9.6 13.6l1.8 1.8 3.4-3.6"/>':st=="err"?'<path d="M12 10.6v2.6M12 15.6v.01"/>':st=="busy"?'<path d="M9.5 14h.01M12 14h.01M14.5 14h.01"/>':'')+'</svg>';
 const sydH=()=>{const st=sySt();return st?'<button class="tg syd '+st+'" data-a="syd" aria-label="'+sydL(st)+'" title="'+sydL(st)+'">'+sydI(st)+'</button>':""};
 const sdu=()=>{if(!document.querySelectorAll)return;const st=sySt();document.querySelectorAll(".syd").forEach(b=>{b.className="tg syd "+st;b.setAttribute("aria-label",sydL(st));b.title=sydL(st);b.innerHTML=sydI(st)});if(st=="err"&&view=="browse"&&!document.querySelector(".syd"))render()};
+/* 24/12/2026 : deux appareils qui envoient le même paquet dans les mêmes secondes. Avant, l'envoi ne disait pas quelle version l'appareil avait lue : le plus ancien était refusé sans prévenir (et noté comme parti), le plus récent écrasait l'autre ;
+   à la lecture suivante la base croyait la carte déjà synchronisée, donc son absence passait pour une suppression : une carte ajoutée était perdue partout.
+   Maintenant revis_n_push2 reçoit le « rev » lu (seen) et rend dans « ko » les nœuds écrits par un autre depuis : ils ne sont pas notés comme partis, leur base devient la version distante qui vient d'être fusionnée, puis on relit, on fusionne (règles A1/A2 inchangées) et on renvoie.
+   « av » > ce qu'on a vu : un autre a écrit pendant l'envoi, même ailleurs : on relit aussi. CAS=false : le serveur n'a pas encore la fonction (404), ancien envoi inchangé. */
+let CAS=true,koN=0;
 async function sync(){
  if(!cfg.code||busy||!ready)return;
  if(!V2)return sync1();
@@ -2421,6 +2426,7 @@ async function sync(){
   {const rc=[];for(const r of rm.values()){const l=G(r.id);if(!l||!isPack(l)||!isPack(r))continue;const g=gcmp(l,r);
    /* version locale écartée par une génération distante qui fait foi pour le contenu, ou version distante (ancien client, ancienne génération) écartée par la nôtre */
    const c=g<0&&l.items&&!l.x&&(r.gc||r.x)?recCand(l,r):g>0&&r.items&&!r.x&&(l.gc||l.x)?recCand(r,l):null;if(c)rc.push(c);const cd=keep.has(r.id)?null:cDrops(l,r,g);if(cd)rc.push(cd)}if(rc.length&&!(await recSave(rc)))throw new Error("rec")}
+  const seen=+(r&&r.rev)||0,KO=new Set(),rsn=new Map();let lv=seen,oth=false;rm.forEach(n=>{if(isPack(n)&&n.items&&!n.x)rsn.set(n.id,bmap(n.items))});
   PENDG=new Set();mDirty=false;S.nodes=merge(S.nodes,[...rm.values()],keep,dirty);const bsn=baseSnap();setPull();TDv++;S.nodes.forEach(n=>{if(n.k=="img"&&n.x&&IMG.has(n.id)){IMG.delete(n.id);idel(n.id)}});
   rm.forEach(n=>{if(!PENDG.has(n.id))st.sv[n.id]=vers(n)});
   const ch=S.nodes.some(n=>ln.get(n.id)!==n);
@@ -2430,12 +2436,17 @@ async function sync(){
   // envoi par lots (300 nœuds ou environ 1,5 Mo) ; la version envoyée est notée au moment de l'envoi
   const out=S.nodes.filter(n=>!PENDG.has(n.id)&&(dirty.has(n.id)||vers(n)>(st.sv[n.id]??-1)));let lot=[],sz=0,bu=false;
   out.forEach(n=>{const k=st.sv[n.id];if(k!=null&&vers(n)<=k){hlcSee(k);n.u=hlc();bu=true}});if(bu)persist();
-  const send=async()=>{if(!lot.length)return;const us=lot.map(n=>[n.id,vers(n)]),p=rpc("revis_n_push",{p_hash:h,p_nodes:lot});lot=[];sz=0;await p;us.forEach(([id,u])=>{st.sv[id]=u});sySet(st)};
+  const send=async()=>{if(!lot.length)return;const l=lot,ver=()=>l.map(n=>[n.id,vers(n)]);lot=[];sz=0;let us=ver(),a=null;
+   if(CAS)try{a=await rpc("revis_n_push2",{p_hash:h,p_nodes:l,p_seen:seen})}catch(e){if(e.message!="404")throw e;CAS=false}
+   if(a){if(+a.av>lv)oth=true;lv=+a.rev||lv;(a.ko||[]).forEach(id=>KO.add(id))}else{us=ver();await rpc("revis_n_push",{p_hash:h,p_nodes:l})}
+   us.forEach(([id,u])=>{if(!KO.has(id))st.sv[id]=u});sySet(st)};
   for(const n of out){const k=JSON.stringify(n).length;if(lot.length&&(lot.length>=300||sz+k>15e5))await send();lot.push(n);sz+=k}
   await send();if(out.length)ping();
   if(!PENDG.size)st.rev=Math.max(st.rev||0,+(r&&r.rev)||0);sySet(st);
-  lastV=await rpc("revis_n_ver",{p_hash:h});
-  baseUp(bsn);
+  KO.forEach(id=>{const m=rsn.get(id);if(m)bsn.set(id,m);else bsn.delete(id)});
+  if(CAS)lastV=String(lv);else lastV=await rpc("revis_n_ver",{p_hash:h});
+  baseUp(bsn,KO);
+  if(KO.size||oth){ui(ch);busy=false;if(++koN<8)return sync();koN=0;setTimeout(sync,2000+Math.random()*2000);return}koN=0;
   sm=syOkMsg();
   busy=false;ui(ch);if(PENDG.size)setTimeout(sync,3000);return
  }catch(e){sm=syErr(e)}
@@ -5238,7 +5249,7 @@ html[data-nx="1"] body :is(:is(#asd,.asdx),:is(.shd,.shdx)):not(.pop) .shb{anima
 @media (prefers-reduced-motion:reduce){html[data-nx="1"][data-nx] body :is(#asd,.asdx):not(.still) .sh,html[data-nx="1"][data-nx] body :is(#bbd,.bbdx) .bbm{animation:decfd .15s linear both!important}}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-24a";
+const BUILD="2026-12-24b";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
