@@ -29,15 +29,15 @@ async function run(b) {
   t.ok(!a.length && await left() === 0 && await ev(() => !document.getElementById('asd')), 'Échap : fermeture immédiate, sans animation', JSON.stringify(a));
 
   // 2) menu ⋯
-  await p.locator('#app .nxtg [data-v="more"]').click(); await wait(30); a = await log();
+  await p.locator('#app .nxhd [data-v="more"]').click(); await wait(30); a = await log();
   t.ok(a.some(x => /pvm/.test(x.c)), 'menu ⋯ : grandit depuis le bouton', JSON.stringify(a));
   for (let i = 0; i < 5; i++) { await ev(() => A.pv('more')); await wait(25) }
   await wait(300); t.ok(await ev(() => document.querySelectorAll('.pvm,.pvmx').length) <= 1, 'menu ouvert et fermé très vite : jamais en double');
   await ev(() => { if (PV) A.pv(PV) }); await wait(250); await log();
 
   // relecture du 24/12/2026 : menu redessiné par une synchronisation, titre pendant la fermeture, action dans une feuille
-  await ev(() => A.cd(0)); await wait(200); await p.locator('#app .nxtg [data-v="more"]').click(); await wait(260); await ev(() => render()); await log();
-  await p.locator('#app .nxtg [data-v="more"]').click({ force: true }); await wait(20); a = await log();
+  await ev(() => A.cd(0)); await wait(200); await p.locator('#app .nxhd [data-v="more"]').click(); await wait(260); await ev(() => render()); await log();
+  await p.locator('#app .nxhd [data-v="more"]').click({ force: true }); await wait(20); a = await log();
   t.ok(a.some(x => /pvm/.test(x.c)), 'menu redessiné pendant qu\'il est ouvert : il retourne quand même au bouton', JSON.stringify(a)); await wait(250);
   await p.locator('#app .nxrv').click(); await wait(450); const tx = s => ev(s => { const m = document.querySelector(s).querySelector('.sh'), h = m.querySelector('.shh b'); return Math.round(h.offsetLeft) }, s), x0 = await tx('#asd');
   await ev(() => document.querySelector('#asd .shx').click()); t.ok(await ev(() => !!document.querySelector('.asdx')) && Math.abs(await tx('.asdx') - x0) <= 1, 'pendant la fermeture, le titre ne saute pas', String(x0)); await wait(300);

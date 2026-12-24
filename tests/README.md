@@ -20,6 +20,7 @@ Ce dossier **ne se déploie pas** : il ne fait pas partie des 8 fichiers du site
 |---|---|
 | `t-recouvrement.js` | Deux ou trois appareils qui envoient en même temps (24/12/2026, `revis_n_push2`) : aucune carte perdue, aucune suppression qui revient. |
 | `t-examen-passe.js` | Dossier dont l'examen est passé (24/12/2026) : plus proposé dans les révisions, toujours révisable, rien n'est écrit. |
+| `t-barre.js` | Barre du haut (24/12/2026) : recherche en icône ; affichage, tri et sélection en face du premier titre de la liste. |
 | `t-mouvement.js` | Animations (24/12/2026) : feuille fermée tout de suite pour l'app, rien d'orphelin, rien d'une carte à l'autre, rien avec « réduire les animations ». |
 | `t-verre.js`, `t-coherence.js`, `t-interface.js` | Apparence et écrans : verre, barres, feuilles, import, réglages. |
 | `t-fsrs.js` | Régression du calcul FSRS : il doit rester identique à `fsrs-reference.json`, enregistrée sur la version `1f6cb44`. Vérifie aussi les invariants sur 60 000 notes. |

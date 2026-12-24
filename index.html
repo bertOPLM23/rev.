@@ -1411,8 +1411,8 @@ html[data-nx="1"] .nxtg .nxths:focus-visible{outline:2px solid var(--acc);outlin
 /* téléphone, dans un dossier (barre la plus chargée) : le bouton retour garde seulement son chevron, le mot reste lu par VoiceOver */
 html[data-nx="1"] #app .tb .crw .bk>:is(span,svg){flex-shrink:0}
 html[data-nx="1"] #app .tb .crw .bk.ico>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:430px){html[data-nx="1"] #app .tb:has(.nxtg [data-v=more]) .crw .bk>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
- html[data-nx="1"] #app .tb:has(.nxtg [data-v=more]) .crw{flex:none;min-width:44px}}
+@media (max-width:430px){html[data-nx="1"] #app .tb:has(.nxtg [data-a=nxq]) .crw .bk>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ html[data-nx="1"] #app .tb:has(.nxtg [data-a=nxq]) .crw{flex:none;min-width:44px}}
 /* nouvelle apparence : dossier en haut à gauche des flashcards */
 html[data-nx="1"] #app[data-view=study] .card>.nxfd{position:absolute;top:17px;left:18px;right:18px;display:flex;align-items:center;gap:7px;margin:0;font-size:12px;line-height:1.3;font-weight:600;text-align:left;color:color-mix(in srgb,var(--mut) 50%,var(--ink));pointer-events:none}
 html[data-nx="1"] #app[data-view=study] .card>.nxfd .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -1939,11 +1939,12 @@ function pvHTML(){if(!PV)return"";
    +(so=="manual"?'<p class="pvn">Ordre manuel : maintiens une ligne puis glisse-la entre deux autres, ou utilise « Monter » et « Descendre » dans ⋯.</p>':"")
    +'<div class="pvs"></div><div class="pvh">Filtrer</div>'+[["all","Tous"],["f","Dossiers"],["fc","Flashcards"],["qcm","QCM"]].concat(cfg.srs?[["due","À réviser"]]:[]).map(([v,l])=>row("ft",v,l,ft==v)).join("")
    +(act?'<div class="pvs"></div>'+row("rsf","","Réinitialiser tri et filtre",false,"reset"):"")}
- return '<div class="pvx" data-a="pvc"></div><div class="pvm"><div class="pvsc" tabindex="-1" role="menu" aria-label="'+(PV=="more"?"Affichage, tri et réglages":PV=="view"?"Affichage":"Trier et filtrer")+'">'+m+'</div></div>'}
+ return '<div class="pvx" data-a="pvc"></div><div class="pvm"><div class="pvsc" tabindex="-1" role="menu" aria-label="'+(PV=="more"?"Affichage, tri et sélection":PV=="view"?"Affichage":"Trier et filtrer")+'">'+m+'</div></div>'}
 // hauteur du menu = place disponible sous le bouton ; estompage en haut/en bas quand il y a de la suite
 function pvEdges(el){if(!el)return;const up=el.scrollTop>2,dn=el.scrollTop+el.clientHeight<el.scrollHeight-2;el.classList.toggle("fu",up);el.classList.toggle("fd",dn)}
 function pvFit(){const m=document.querySelector(".pvm"),sc=document.querySelector(".pvsc");if(!m||!sc)return;
- m.style.maxHeight="";const r=m.getBoundingClientRect(),vh=window.visualViewport?visualViewport.height:innerHeight;
+ m.style.maxHeight="";m.classList.remove("up");const r=m.getBoundingClientRect(),vh=window.visualViewport?visualViewport.height:innerHeight,hd=m.closest(".nxhd"),ht=hd?hd.getBoundingClientRect().top:0;
+ if(hd&&vh-r.top-16<Math.min(320,sc.scrollHeight+14)&&ht>vh-r.top){m.classList.add("up");m.style.maxHeight=Math.max(150,Math.floor(ht-16))+"px";pvEdges(sc);return}
  m.style.maxHeight=Math.max(150,Math.floor(vh-r.top-16))+"px";pvEdges(sc)}
 function tbHTML(){if(NXB)return selm||fo?"":nxXbHTML();const vm=vmode(),vi=vm=="grid"?"vg":vm=="cols"?"vc":"vl",act=sortMode()!="name"||ft!="all"||fq.trim()||fo;
  const b=(a,v,on,label,icon,extra)=>'<button class="tg'+(on?" on":"")+'" data-a="'+a+'"'+(v?' data-v="'+v+'"':"")+' aria-label="'+label+'"'+(a=="pv"?' aria-haspopup="menu" aria-expanded="'+on+'"':"")+'>'+ic(icon,20)+(extra||"")+'</button>';
@@ -2494,7 +2495,7 @@ const killIds=ids=>{const b=uid(),now=hlc(),ds=new Map(ids.map(i=>[i,new Set(des
  S.nodes.forEach(n=>{if(a.has(n.id)&&!n.x){n.x=1;n.xt=now;n.xb=b;n.u=now;if(ids.includes(n.id)&&!ids.some(j=>j!=n.id&&ds.get(j).has(n.id)))n.xr=1}});
  save();clearTimeout(gct);gct=setTimeout(()=>{gc();save()},8000);return b};
 const vis=()=>{const z=fq.trim();let l=z?desc(cur).filter(n=>nm(n.name).includes(nm(z))):kidsS(cur);if(ft=="f"||ft=="fc"||ft=="qcm")l=l.filter(n=>n.k==ft);else if(ft=="due")l=l.filter(n=>dn(n)>0);return l};
-const listHTML=()=>{const l=vis();return l.length?(cfg.nx?nxList(l):l.map(n=>vmode()=="grid"?tile(n):item(n,fq.trim())).join("")):'<div class="empty">'+(ft!="all"?'<b>Rien ne correspond au filtre</b><button type="button" class="b sm" data-a="ft" data-v="all">Effacer le filtre</button>':cur?'<b>Ce dossier est vide</b><span>Ajoute un cours ou range ici un paquet existant.</span><button type="button" class="b sm" data-a="imp" data-v="ia">Ajouter un cours</button>':'<b>Bienvenue dans rev.</b><span>Transforme un cours en flashcards et en QCM, puis révise un peu chaque jour.</span><button type="button" class="b ok" data-a="imp" data-v="ia">Ajouter un premier cours</button>'+(cfg.code?'':'<button type="button" class="b sm" data-a="nxsp" data-v="sync">J\'ai déjà un code de synchronisation</button>'))+'</div>'};
+const listHTML=()=>{const l=vis();return l.length?(cfg.nx?nxList(l):l.map(n=>vmode()=="grid"?tile(n):item(n,fq.trim())).join("")):(cfg.nx&&ft!="all"?nxHd(ftLabel(ft)):'')+'<div class="empty">'+(ft!="all"?'<b>Rien ne correspond au filtre</b><button type="button" class="b sm" data-a="ft" data-v="all">Effacer le filtre</button>':cur?'<b>Ce dossier est vide</b><span>Ajoute un cours ou range ici un paquet existant.</span><button type="button" class="b sm" data-a="imp" data-v="ia">Ajouter un cours</button>':'<b>Bienvenue dans rev.</b><span>Transforme un cours en flashcards et en QCM, puis révise un peu chaque jour.</span><button type="button" class="b ok" data-a="imp" data-v="ia">Ajouter un premier cours</button>'+(cfg.code?'':'<button type="button" class="b sm" data-a="nxsp" data-v="sync">J\'ai déjà un code de synchronisation</button>'))+'</div>'};
 function searchResultsHTML(){const q=nm(sq.trim());if(q.length<2)return '<p class="help">Saisis au moins 2 lettres.</p>';
  const packs=desc(0).filter(n=>n.k=="fc"||n.k=="qcm"),res=[];
  packs.forEach(p=>{p.items.forEach(it=>{if(it.im)return;const t=p.k=="fc"?it.q+" "+(it.a||""):it.q+" "+(it.o||[]).map(o=>o.t).join(" ");if(nm(t).includes(q))res.push({p,disp:it.q})})});
@@ -3071,7 +3072,7 @@ function nxTile(n,u){const f=n.k=="f",s=selm&&selset.has(n.id),hd=u?u.every(p=>h
   +(selm?"":'<button class="dots" data-a="mn" data-v="'+n.id+'" aria-label="Options de '+esc(nam)+'">'+ic("more",20)+'</button>')+(u&&!selm?'<div class="cqs">'+cqBt(u)+'</div>':'')+'</div>'}
 /* liste → lignes : [paquet, null] ou [flashcards, [flashcards, QCM]] quand les deux moitiés d'un cours sont dans la liste */
 const nxUn=l=>{const ids=new Set(l.map(n=>n.id)),sn=new Set(),o=[];l.forEach(n=>{if(sn.has(n.id))return;const p=pairOf(n);if(p&&ids.has(p.id)){const u=both(n.id);u.forEach(x=>sn.add(x.id));o.push([u[0],u])}else o.push([n,null])});return o};
-const nxList=l=>{const g=vmode()=="grid",r=([n,u])=>g?nxTile(n,u):nxItem(n,fq.trim(),u),fs=l.filter(n=>n.k=="f"),ps=l.filter(n=>n.k!="f"),grp=(t,a)=>a.length?'<h2 class="nxs">'+t+'</h2><div class="nxg'+(g?" tiles":"")+'">'+nxUn(a).map(r).join("")+'</div>':"";
+const nxList=l=>{let hd=0;const g=vmode()=="grid",r=([n,u])=>g?nxTile(n,u):nxItem(n,fq.trim(),u),fs=l.filter(n=>n.k=="f"),ps=l.filter(n=>n.k!="f"),grp=(t,a)=>a.length?(hd++?'<h2 class="nxs">'+t+'</h2>':nxHd(t))+'<div class="nxg'+(g?" tiles":"")+'">'+nxUn(a).map(r).join("")+'</div>':"";
  return grp("Dossiers",fs)+grp(ps.some(n=>pairOf(n))?"Cours":"Paquets",ps)};
 // bande « aujourd'hui » : série et objectif, reprendre, à corriger, épinglés (remplace les encadrés de l'accueil)
 // ---- 19/10/2026 : rappels compacts (badge Examen près du titre, cartes Rattrapage / Retard) et bulle de détail ----
@@ -3162,9 +3163,8 @@ function nxBand(rest){let a="";
  return (a||b?'<div class="nxdl">'+(a||'<span></span>')+b+'</div>':"")+(c.length?'<div class="nxband" role="group" aria-label="Épinglés">'+c.join("")+'</div>':"")}
 function nxBody(o){let h="";const all=o.fcP.concat(o.qcP),c=cfg.srs?cn(all):{r:0,w:0},r=c.r,w=Math.min(c.w,newLeft()),due=r+w;
  if(selm)h+=nxSelTop();
- if(!cur&&!selm)h+='<button type="button" class="nxq" data-a="nxq">'+ic("search",19)+'<span>Dossiers, paquets, cartes</span></button>';
  if(!selm){if(!cur)h+=nxBand(due);h+=exCard()+nxCu();if(!cur)h+=bkCard()+codeCard()}
- h+=vmode()=="cols"&&!selm&&ft=="all"?colsHTML():'<div class="nxl" id="lst">'+listHTML()+'</div>';
+ h+=vmode()=="cols"&&!selm&&ft=="all"?nxHd("Dossiers")+colsHTML():'<div class="nxl" id="lst">'+listHTML()+'</div>';
  if(selm)return h+selDock();
  const hp=o.fcA.length||o.qcA.length,pl=w>1?" nouvelles":" nouvelle";
  /* constats 2 et 17 : à réviser et nouvelles annoncées à part ; fondu opaque derrière la barre */
@@ -3216,9 +3216,9 @@ const nxMoreM=row=>{const vm=vmode(),act=sortMode()!="name"||ft!="all"||fq.trim(
  if(view!="browse")return "";
  return '<div class="pvh">Affichage</div>'+[["grid","Icônes","vg"],["list","Liste","vl"]].concat(wide()?[["cols","Colonnes","vc"]]:[]).map(([v,l,i])=>row("vw",v,l,vm==v,i)).join("")
   +'<div class="pvs"></div>'+row("pv","sort",act?"Trier et filtrer (actif)":"Trier et filtrer…",false,"flt")+row("nxm","sel","Sélectionner",false,"sl")};
-const nxTg=s=>{const act=ft!="all";
- return '<span class="tgs nxtg">'+(s==2||sySt()=="err"?sydH():"")+'<button class="tg" data-a="stats" aria-label="Statistiques">'+ic("st",20)+'</button>'+nxSetB()
-  +'<button class="tg'+(PV?" on":"")+'" data-a="pv" data-v="more" aria-label="Affichage, tri et sélection" aria-haspopup="menu" aria-expanded="'+!!PV+'">'+ic("more",18)+(act?'<i class="dot"></i>':'')+'</button>'+pvHTML()+'</span>'};
+/* 24/12/2026 (demande d'Idriss) : la recherche est une icône de la barre du haut (plus de champ sur l'accueil) ; l'affichage, le tri et la sélection sont en face du premier titre de la liste (nxHd). */
+const nxTg=s=>'<span class="tgs nxtg"><button class="tg" data-a="nxq" aria-label="Rechercher">'+ic("search",20)+'</button>'+(s==2||sySt()=="err"?sydH():"")+'<button class="tg" data-a="stats" aria-label="Statistiques">'+ic("st",20)+'</button>'+nxSetB()+'</span>';
+const nxHd=t=>'<div class="nxhd"><h2 class="nxs">'+t+'</h2>'+(selm?'':'<button type="button" class="nxvb'+(PV?" on":"")+'" data-a="pv" data-v="more" aria-label="Affichage, tri et sélection" aria-haspopup="menu" aria-expanded="'+!!PV+'">'+ic({grid:"vg",cols:"vc"}[vmode()]||"vl",20)+(ft!="all"?'<i class="dot"></i>':'')+'</button>'+pvHTML())+'</div>';
 A.nxsqc=()=>{sq="";render();const i=$("sq");if(i)try{i.focus()}catch(e){}};
 A.nxt=()=>{};
 A.fht=()=>{cfg.fh=!cfg.fh;saveCfg();setNx();render()};
@@ -3396,7 +3396,7 @@ function render(){const mPv=document.querySelector("#app .pvm"),mL=moList(1),mD=
 
  nxNew();dgMark();if(cfg.nx){nxFit();requestAnimationFrame(nxFit)}else nxBbRender();
  document.documentElement.classList.toggle("hasdk",!!document.querySelector("#app .dock:not(.g4)"));
- try{const p=document.querySelector("#app .pvm");if(p&&mPv)p._mo=mPv._mo;else if(p)moIn(p,moFrom(),220);else if(mPv&&!p){const h=document.querySelector("#app .tb .nxtg,#app .nxrh .nxtg");if(h&&mPv._mo&&!MOK){h.appendChild(mPv);moOut(mPv,mPv,{pvm:"pvmx"},150)}}
+ try{const p=document.querySelector("#app .pvm");if(p&&mPv)p._mo=mPv._mo;else if(p)moIn(p,moFrom(),220);else if(mPv&&!p){const h=document.querySelector("#app .nxhd")||document.querySelector("#app .nxrh .nxtg");if(h&&mPv._mo&&!MOK){h.appendChild(mPv);moOut(mPv,mPv,{pvm:"pvmx"},150)}}
   moFlip(mL);if(moOk())moRes(mD,mV);moDay()}catch(e){}}
 // nouvelle apparence : si le mot du bouton retour serait coupé (« Réglag… »), on n'affiche que le chevron (le mot reste lu par VoiceOver)
 function nxBk(){const b=document.querySelector("#app .tb .crw .bk"),t=b&&b.querySelector(":scope>span");if(!t)return;b.classList.remove("ico");if(!cfg.nx)return;const r=document.createRange();r.selectNodeContents(t);const w=b.closest(".crw");const br=b.getBoundingClientRect();if(r.getBoundingClientRect().right>br.right-(parseFloat(getComputedStyle(b).paddingRight)||0)+.5||b.scrollWidth>b.clientWidth||t.scrollWidth>t.clientWidth+1||r.getBoundingClientRect().width>t.getBoundingClientRect().width+.5||b.getBoundingClientRect().right>(w?w.getBoundingClientRect().right:innerWidth)+.5)b.classList.add("ico")}
@@ -4935,7 +4935,7 @@ html[data-nx="1"] body .seg::before{display:none!important}
 html[data-nx="1"] body :is(#asd,.asdx) .b.rvgo:not(.sm){border-radius:999px}
 html[data-nx="1"] body :is(#asd,.asdx) .asr.rvk{padding-top:9px;padding-bottom:9px}
 /* barre du haut : nom du parent visible quand il tient (la place de l'interrupteur de thème est libre) */
-@media (max-width:430px){html[data-nx="1"] body #app .tb:has(.nxtg [data-v=more]) .crw .bk:not(.ico)>span{position:static;width:auto;height:auto;overflow:hidden;clip:auto;text-overflow:ellipsis}html[data-nx="1"] body #app .tb:has(.nxtg [data-v=more]) .crw{flex:1 1 0;min-width:0}}
+@media (max-width:430px){html[data-nx="1"] body #app .tb:has(.nxtg [data-a=nxq]) .crw .bk:not(.ico)>span{position:static;width:auto;height:auto;overflow:hidden;clip:auto;text-overflow:ellipsis}html[data-nx="1"] body #app .tb:has(.nxtg [data-a=nxq]) .crw{flex:1 1 0;min-width:0}}
 /* statistiques : aplats, sans reflets */
 html[data-nx="1"] body #app[data-view=stats] .pn{background:var(--card)!important;background-image:none!important}
 html[data-nx="1"] body #app .fc7 .fcb i{background:color-mix(in srgb,var(--acc) 48%,var(--card))!important;background-image:none!important;box-shadow:none!important;border-radius:6px 6px 2px 2px!important;filter:none}
@@ -4974,7 +4974,7 @@ html[data-nx="1"] body #app .tb .nxtg::after,html[data-nx="1"] body #app .tb .tg
 html[data-nx="1"] body #app .dock.g4 .b{background-image:none!important;box-shadow:none!important}
 html[data-nx="1"] body #app .dock.g4 .rb.ok{background:var(--acc)!important;color:var(--onp,#fff)!important}
 /* chemin : dans un dossier, le nom du dossier parent reste écrit quand il tient */
-@media (max-width:430px){html[data-nx="1"] body #app .tb:has(.nxtg [data-v=more]) .crw .bk:not(.ico){width:auto;padding:0 14px 0 8px}html[data-nx="1"] body #app .tb .crw .bk:not(.ico)>span{max-width:none;white-space:nowrap}}
+@media (max-width:430px){html[data-nx="1"] body #app .tb:has(.nxtg [data-a=nxq]) .crw .bk:not(.ico){width:auto;padding:0 14px 0 8px}html[data-nx="1"] body #app .tb .crw .bk:not(.ico)>span{max-width:none;white-space:nowrap}}
 html[data-nx="1"] body #app .pn::before,html[data-nx="1"] body #app .pn::after{background:none!important;box-shadow:none!important}
 html[data-nx="1"] body #app .pn{background-image:none!important;box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 5%,transparent)!important;border:1px solid var(--line)!important}
 @media (min-width:768px){.tb.tbon::before{left:-14px!important;right:-14px!important}}
@@ -5259,9 +5259,22 @@ html[data-nx="1"] body :is(:is(#asd,.asdx),:is(.shd,.shdx)):not(.pop) .shb{anima
 html[data-nx="1"] body #app .item.hid.xpa .main>*,html[data-nx="1"] body #app .cw.hid.xpa>:is(svg,span){opacity:1}
 html[data-nx="1"] body #app .item.hid.xpa .main :is(b,small),html[data-nx="1"] body #app .cw.hid.xpa:not(.on)>span{color:var(--mut)}
 html[data-nx="1"] body #app .item.hid.xpa .main>:is(.ic,.tic){opacity:.6}
+/* 24/12/2026 : affichage en face du premier titre de la liste, aligné sur les « ⋯ » des lignes */
+html[data-nx="1"][data-nx] body #app .nxhd{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:8px 0 2px}
+html[data-nx="1"][data-nx] body #app .nxhd>.nxs.nxs{margin:0 8px;flex:1;min-width:0}
+html[data-nx="1"][data-nx] body #app #lst .nxhd>.nxs{margin:0 8px}
+html[data-nx="1"][data-nx] body #app .nxhd+.cols{margin-top:0}
+html[data-nx="1"][data-nx] body #app .nxvb{position:relative;flex:none;margin-right:7px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:color-mix(in srgb,var(--mut) 60%,var(--ink));cursor:pointer;transition:scale .16s var(--ez-out),background-color .16s ease}
+html[data-nx="1"][data-nx] body #app .nxvb.on{background:var(--sel)}
+html[data-nx="1"][data-nx] body #app .nxvb:active{scale:var(--pr-1);background:var(--sel)}
+html[data-nx="1"][data-nx] body #app .nxvb:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+html[data-nx="1"][data-nx] body #app .nxvb .dot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+html[data-nx="1"][data-nx] body #app .nxhd :is(.pvm,.pvmx){top:calc(100% + 4px)}
+html[data-nx="1"][data-nx] body #app .nxhd :is(.pvm,.pvmx).up{top:auto;bottom:calc(100% + 4px)}
+@media (orientation:landscape) and (max-height:520px){html[data-nx="1"][data-nx] body #app .nxhd{margin:0}}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-24c";
+const BUILD="2026-12-24d";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
