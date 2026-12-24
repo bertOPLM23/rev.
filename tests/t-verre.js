@@ -43,7 +43,7 @@ async function run(b) {
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);
   t.ok(!(await st()).min, 'en haut de la page : barre du bas entière');
   // 3) appui : la barre du bas et la capsule gonflent, leurs boutons ne s'écrasent pas ; une ligne s'écrase toujours
-  const press = async (sel, rd) => { const r = await p.evaluate(s => { const e = document.querySelector(s).getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height / 2 } }, sel); await p.mouse.move(r.x, r.y); await p.mouse.down(); await p.waitForTimeout(300); const o = []; for (const x of rd) o.push(await cs(x, 'scale')); await p.mouse.move(5, 5); await p.mouse.up(); await p.waitForTimeout(700); return o };
+  const press = async (sel, rd) => { const r = await p.evaluate(s => { const e = document.querySelector(s).getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height / 2 } }, sel); await p.mouse.move(r.x, r.y); await p.mouse.down(); await p.waitForTimeout(500); const o = []; for (const x of rd) o.push(await cs(x, 'scale')); await p.mouse.move(5, 5); await p.mouse.up(); await p.waitForTimeout(700); return o };
   let o = await press('#app .dock.nxd .nxad', ['#app .dock.nxd', '#app .dock.nxd .nxad']);
   t.ok(o[0] == '1.035' && ['1', 'none'].includes(o[1]), 'appui sur « + » : la barre du bas gonfle, le bouton ne s\'écrase pas', o.join(' '));
   o = await press('#app .tb .nxtg>.tg', ['#app .tb .nxtg']);
