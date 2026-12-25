@@ -25,7 +25,7 @@ async function run(b) {
   t.ok(keep(i0) === keep(i1), 'examen terminé : FSRS (st, s, df, l, k, d, f), t, w et les anciens n, m strictement inchangés');
   t.ok(evTot(i1)[0] - evTot(i0)[0] === 4 && evTot(i1)[1] - evTot(i0)[1] === 2, 'compteurs ev : 4 réponses, 2 erreurs (la question valide laissée vide compte comme erreur)', JSON.stringify(evTot(i1)));
   t.ok(r.sc === 2 && r.bad === 2 && r.inv === 1 && /Score : 2 \/ 4/.test(r.html) && /50 %/.test(r.html), 'score 2 / 4 : la question sans bonne réponse est exclue du dénominateur', r.html.slice(0, 120).replace(/\n/g, ' '));
-  t.ok(await logN(d1) - l0 === 4, 'journal du jour +4 (aucune entrée pour la question invalide)', '+' + (await logN(d1) - l0));
+  t.ok(await logN(d1) - l0 === 3, 'journal du jour +3 : ni la question invalide, ni la question laissée vide (25/12/2026)', '+' + (await logN(d1) - l0));
   t.ok(!(i1.find(i => i.q == 'QQ-sans-bonne').ev) && /Questions mal configurées/.test(r.html) && /Révision normale : tes réponses mettent à jour ton planning\./.test(r.html), 'question invalide : aucune écriture ; récapitulatif « mal configurée » ; mention sous « Refaire mes erreurs » (D1)');
   // bouton « Signaler à corriger » : le drapeau n'est posé que sur action explicite
   t.ok(!(await items(d1)).some(i => i.fx), 'aucun drapeau « À corriger » posé automatiquement à la fin de l\'examen');

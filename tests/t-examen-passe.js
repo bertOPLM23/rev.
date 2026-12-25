@@ -11,7 +11,7 @@ async function run(b) {
   await ev(() => {
     const T = day(), r = (q, x) => ({ q, a: 'r', st: 2, s: 9, df: 5, l: T - 9, d: T - 1, n: 4, m: 0, t: 1e12, ...x }), u = () => hlc();
     S.nodes.push({ id: 'X', p: 0, k: 'f', name: 'Semestre 1', u: u() }, { id: 'Xr', p: 'X', k: 'f', name: 'Rattrapage', u: u() },
-      { id: 'x1', p: 'X', k: 'fc', name: 'Chimie', u: u(), items: [0, 1, 2, 3].map(i => r('C' + i)).concat([4, 5].map(i => r('C' + i, { m: 3 })), [6, 7, 8].map(i => ({ q: 'C' + i, a: 'r' })), [r('C9', { d: T + 3 })]) },
+      { id: 'x1', p: 'X', k: 'fc', name: 'Chimie', u: u(), items: [0, 1, 2, 3].map(i => r('C' + i)).concat([4, 5].map(i => r('C' + i, { n: 9, m: 4 })), [6, 7, 8].map(i => ({ q: 'C' + i, a: 'r' })), [r('C9', { d: T + 3 })]) },
       { id: 'x2', p: 'X', k: 'qcm', name: 'Chimie QCM', u: u(), items: [{ ...r('M0'), a: undefined, o: [0, 1, 2, 3, 4].map(j => ({ t: 'p' + j, k: j < 2 })), e: '' }] },
       { id: 'x3', p: 'Xr', k: 'fc', name: 'Physique', u: u(), items: [r('P0'), r('P1')] });
     save(); render();
@@ -20,7 +20,7 @@ async function run(b) {
   const setX = (id, n) => ev(([id, n]) => { const x = G(id); if (n == null) delete x.xd; else x.xd = day() + n; x.u = hlc(); save(); A.cd(0) }, [id, n]);
   const st = () => ev(() => { const o = { cur }; A.cd(0); const c = cn(desc(0).filter(n => isPack(n) && !hidRel(n, 0))); o.r = c.r; o.w = c.w; o.td = TD().due;
     o.row = dn(G('X')); o.btn = (document.querySelector('#app .dock .nxrv') || {}).textContent; const w = document.querySelector('#app .item[data-id="X"]'); o.hid = !!w && w.classList.contains('hid'); o.txt = w ? w.textContent : '';
-    o.hard = hardList().map(x => x.i.q).join(); A.stats(); o.fut = [...document.querySelectorAll('#app .fc7 .fcn')].map(x => +x.textContent); o.late = +((document.querySelector('#app .nxlt b') || {}).textContent || '0').replace(/\D.*/, ''); A.cd(0); return o });
+    o.hard = hardList().map(x => x.i.q).join(); A.stats(); o.fut = document.querySelector('#app .sxg').getAttribute('aria-label').split(', ').map(x => +x.match(/\d+$/)[0]); o.late = TD().odf + TD().odq; A.cd(0); return o });
   const snap = () => ev(() => JSON.stringify(S.nodes.filter(n => n.items || n.k == 'f')));
 
   const s0 = await st();
@@ -31,7 +31,7 @@ async function run(b) {
   t.ok(s2.w === s0.w - 3 && s2.row === 0, 'ni ses 3 nouvelles, ni sa pastille', JSON.stringify([s0.w, s2.w, s2.row]));
   t.ok(s2.hid && /Examen passé/.test(s2.txt), 'la ligne du dossier dit « Examen passé »', s2.txt);
   t.ok(s2.late === s0.late - 9 && s2.fut[3] === s0.fut[3] - 1, '« À venir » : ni son retard, ni ses révisions futures', JSON.stringify([s0.late, s2.late, s0.fut, s2.fut]));
-  t.ok(/C4/.test(s0.hard) && !/C[45]/.test(s2.hard), '« Souvent ratées » ne le propose plus', s2.hard);
+  t.ok(/C4/.test(s0.hard) && !/C[45]/.test(s2.hard), '« Cartes qui te résistent » ne le propose plus', s2.hard);
   // séance lancée depuis l'accueil, vrais clics
   await click('#app .dock .nxrv');
   t.ok(/3 paquets ne sont plus proposés ici : leur examen est passé/.test(await ev(() => document.querySelector('#asd').textContent)), 'feuille Réviser : elle dit pourquoi des paquets manquent', await ev(() => document.querySelector('#asd').textContent.slice(-160)));

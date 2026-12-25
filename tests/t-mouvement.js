@@ -48,11 +48,11 @@ async function run(b) {
   // 3) choix qui glisse
   await p.locator('#app .sb button[data-v="f1"]').click(); await wait(60); a = await log();
   t.ok(a.length === 1 && a[0].p === '::after', 'colonne de gauche : seule la pastille glisse, la liste ouverte ne bouge pas', JSON.stringify(a));
-  await ev(() => A.cd(0)); await wait(200); await ev(() => A.stats()); await wait(200); await log(); await p.locator('#app .seg button').nth(1).click(); await wait(60); a = await log();
-  t.ok(a.some(x => x.p === '::after'), 'onglets des Statistiques : la pastille glisse', JSON.stringify(a));
+  await ev(() => A.cd(0)); await wait(200); await ev(() => { cfg.snd = true; A.nxv('snd') }); await wait(500); await log(); await p.locator('#asd .seg button:not([disabled]):not(.on)').first().click(); await wait(60); a = await log();
+  t.ok(a.some(x => x.p === '::after'), 'volume des sons : la pastille glisse', JSON.stringify(a));
 
   // 4) listes
-  await ev(() => A.cd(0)); await wait(400); await log();
+  await ev(() => { cfg.snd = false; AS = null; asRender(); A.cd(0) }); await wait(400); await log();
   await ev(() => { S.nodes.push({ id: 'zz1', p: 0, k: 'f', name: 'Zoologie', u: hlc() }); render() }); a = await log();
   t.ok(a.length >= 1, 'dossier ajouté : la liste s\'agrandit en glissant', JSON.stringify(a)); await wait(400);
   await ev(() => { killIds(['zz1']); render() }); a = await log(); const gh = await ev(() => document.querySelectorAll('.moG').length);

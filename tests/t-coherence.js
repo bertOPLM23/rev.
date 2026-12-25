@@ -65,7 +65,7 @@ async function run(b) {
   const cs = (s, k) => ev(([s, k]) => { const e = [...document.querySelectorAll(s)].find(x => x.getBoundingClientRect().width > 0); if (!e) return null; const c = getComputedStyle(e); return k.map(x => c[x]).join('|') }, [s, k]);
   const line = ['borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'borderTopWidth'], one = v => { const a = (v || '').split('|'); return a.length === 5 && a[4] === '1px' && new Set(a.slice(0, 4)).size === 1 ? a[0] : null };
   const borders = [];
-  for (const [f, s] of [[() => A.cd(0), '#app .nxg'], [() => A.set(), '#app .nxsg'], [() => A.stats(), '#app .pn'], [() => A.go('z2'), '#app .nxqq'], [() => 0, '#app .nxog']]) { await ev(f); await p.waitForTimeout(150); borders.push(one(await cs(s, line))) }
+  for (const [f, s] of [[() => A.cd(0), '#app .nxg'], [() => A.set(), '#app .nxsg'], [() => A.stats(), '#app .sxc'], [() => A.go('z2'), '#app .nxqq'], [() => 0, '#app .nxog']]) { await ev(f); await p.waitForTimeout(150); borders.push(one(await cs(s, line))) }
   t.ok(borders.every(x => x && x === borders[0]), 'le même contour complet sur l\'accueil, les Réglages, les Statistiques et les QCM', borders.join(' '));
   const fq = await cs('#app .qb .q', ['fontFamily', 'fontWeight']); await ev(() => { A.cd(0); A.go('z1') }); await p.waitForTimeout(150);
   t.ok(fq === await cs('#app .card .q', ['fontFamily', 'fontWeight']) && !/Georgia/.test(fq), 'même police pour la question d\'un QCM et d\'une flashcard', fq + ' / ' + await cs('#app .card .q', ['fontFamily', 'fontWeight']));
@@ -89,8 +89,8 @@ async function run(b) {
   t.ok(s1 && s1 === s2 && s1 === s3, 'même couleur de sélection : colonne de gauche, colonnes, liste', [s1, s2, s3].join(' '));
   await ev(() => { A.cd(0); A.go('z1'); q = []; render() }); await p.waitForTimeout(150);
   t.ok(await ev(() => [...document.querySelectorAll('#app .done .b')].every(e => e.getBoundingClientRect().width <= 560)), 'fin de séance : boutons de 560 px au plus');
-  await ev(() => A.stats()); await p.waitForTimeout(200);
-  t.ok(await ev(() => { const a = [...document.querySelectorAll('.nxst0 .pn')].map(e => Math.round(e.getBoundingClientRect().bottom)); return a.length === 2 && a[0] === a[1] && document.querySelector('#app .tg[data-a="stats"]').classList.contains('on') }), 'Statistiques : deux panneaux de même hauteur, icône marquée');
+  await ev(() => { const L = LG(); L.r = { [day() - 1]: [40, 32] }; L.h[day() - 1] = 40; A.stats() }); await p.waitForTimeout(200);
+  t.ok(await ev(() => { const a = [...document.querySelectorAll('#app .sx7,#app .sx5')].map(e => Math.round(e.getBoundingClientRect().bottom)); return a.length === 2 && a[0] === a[1] && document.querySelector('#app .tg[data-a="stats"]').classList.contains('on') }), 'Statistiques : deux panneaux de même hauteur, icône marquée');
   t.ok(!d.errs.length, 'aucune erreur JavaScript', d.errs.join(' | '));
   return t;
 }

@@ -80,7 +80,7 @@ async function run(b) {
   t.ok(seen3 >= 1 && seen4 === 0, 'la limite de nouvelles cartes se libère à 04:00 (vues avant : ' + seen3 + ', après : ' + seen4 + ')');
 
   // 6) calendrier d'activité : la colonne de la semaine est celle du jour logique (mercredi 02:00 = mardi)
-  const cal = async iso => { await at(d, iso); return p.evaluate(() => { view = 'stats'; render(); const cells = [...document.querySelectorAll('i[data-a="hmd"]')], on = cells.findIndex(c => c.classList.contains('on')); const r = { on, n: cells.length, v: on >= 0 ? +cells[on].dataset.v : null, wd: (new Date(day() * 864e5).getUTCDay() + 6) % 7, d: day() }; view = 'browse'; render(); return r }) };
+  const cal = async iso => { await at(d, iso); return p.evaluate(() => { A.stats(); A.sxo('reg'); const cells = [...document.querySelectorAll('i[data-a="hmd"]')], on = cells.findIndex(c => c.classList.contains('on')); const r = { on, n: cells.length, v: on >= 0 ? +cells[on].dataset.v : null, wd: (new Date(day() * 864e5).getUTCDay() + 6) % 7, d: day() }; AS = null; view = 'browse'; render(); return r }) };
   for (const iso2 of ['2026-10-21T02:00:00+02:00', '2026-10-21T04:30:00+02:00', '2026-10-25T03:30:00+01:00', '2026-10-26T03:30:00+01:00']) {
     const r = await cal(iso2);
     t.ok(r.on >= 0 && r.v === r.d && r.on % 7 === r.wd, 'calendrier d\'activité ' + iso2 + ' : la case du jour est celle du jour logique et sa ligne est le bon jour de la semaine', JSON.stringify(r));

@@ -64,11 +64,11 @@ async function run(b) {
   // 4) statistiques : anciens n, m + compteurs d'examen
   {
     const e = await M.setup({ browser: b }), { d1, d2 } = e;
-    await d1.page.evaluate(() => { const p = G('pB'), it = p.items.find(x => x.q == 'QQ4'); it.n = 4; it.m = 1; it.ev = { devA: [3, 2] }; p.u = hlc(); save() });  // historique : 4 réponses, 1 erreur ; examens : 3 réponses, 2 erreurs
+    await d1.page.evaluate(() => { const p = G('pB'), it = p.items.find(x => x.q == 'QQ4'); it.n = 6; it.m = 2; it.ev = { devA: [3, 2] }; p.u = hlc(); save() });  // historique : 6 réponses, 2 erreurs ; examens : 3 réponses, 2 erreurs
     const s = await d1.page.evaluate(() => { const it = G('pB').items.find(x => x.q == 'QQ4'); return { n: nOf(it), m: mOf(it), hard: hardList().some(h => h.i === it), info: (() => { render(); return document.body.innerHTML.length > 0 })(), taux: (() => { const a = packsOf(G('pB')).reduce((a, p) => { p.items.forEach(i => { a.n += nOf(i); a.m += mOf(i) }); return a }, { n: 0, m: 0 }); return a })() } });
-    t.ok(s.n === 7 && s.m === 3 && s.hard, 'statistiques : n + ev = 7 réponses, m + ev = 3 erreurs ; la carte entre dans « souvent ratées » (m total ≥ 2)', J(s));
+    t.ok(s.n === 9 && s.m === 4 && s.hard, 'statistiques : n + ev = 9 réponses, m + ev = 4 erreurs ; la carte entre dans « cartes qui te résistent » (4 oublis au moins, 25/12/2026)', J(s));
     await e.both(3);
-    t.ok(await d2.page.evaluate(() => { const it = G('pB').items.find(x => x.q == 'QQ4'); return nOf(it) === 7 && mOf(it) === 3 && it.n === 4 && it.m === 1 }), 'les anciens compteurs n et m sont conservés tels quels et les mêmes chiffres s\'affichent sur l\'autre appareil');
+    t.ok(await d2.page.evaluate(() => { const it = G('pB').items.find(x => x.q == 'QQ4'); return nOf(it) === 9 && mOf(it) === 4 && it.n === 6 && it.m === 2 }), 'les anciens compteurs n et m sont conservés tels quels et les mêmes chiffres s\'affichent sur l\'autre appareil');
     await e.close();
   }
 
