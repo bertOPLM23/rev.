@@ -1990,9 +1990,9 @@ async function loadS(){let ls=null;try{ls=JSON.parse(localStorage.getItem(K))}ca
 function bootErr(){$("app").innerHTML='<div class="done"><h1>Données momentanément illisibles</h1><p class="help">Safari n\'a pas pu ouvrir la base de données de l\'app. Tes données ne sont pas effacées. Ferme complètement l\'app, puis rouvre-la.</p><button class="b ok" type="button" onclick="location.reload()">Réessayer</button></div>'}
 async function boot(){const w=setTimeout(()=>{if(!booted)$("app").innerHTML='<div class="empty">Chargement de tes données…</div>'},700);
  let s=null;try{s=await loadS()}catch(e){stErr=String(e)}clearTimeout(w);if(!s)return bootErr();
- S=s;S.nodes.forEach(hlcNode);try{await recLoad()}catch(e){}booted=true;setPull();persist();trashSweep();render();
+ S=s;S.nodes.forEach(hlcNode);AQU=(G("log-"+DEV)||{}).u??null;try{await recLoad()}catch(e){}booted=true;setPull();persist();trashSweep();render();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
- iload().then(()=>{ready=true;render();sync();rt()})}
+ iload().then(()=>{ready=true;render();aqDay();sync();rt()})}
 if(typeof addEventListener=="function"){addEventListener("pagehide",()=>{stFlush()});document.addEventListener("visibilitychange",()=>{if(document.hidden)stFlush()})}
 // ---- images (IndexedDB en local, synchronisées avec le reste) ----
 const idb=(()=>{let p;return()=>p||(p=new Promise((res,rej)=>{if(typeof indexedDB=="undefined")return rej(0);const r=indexedDB.open("revis-img",1);r.onupgradeneeded=()=>r.result.createObjectStore("i");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))})();
@@ -2159,7 +2159,7 @@ const recR=(i,ok)=>{const d=day();if(!(i.st==2||(i.st==null&&i.d!=null))||i.l===
 const EXK="revis-exam",exGet=()=>{try{return JSON.parse(localStorage.getItem(EXK))}catch(e){return null}},exClr=()=>{try{localStorage.removeItem(EXK)}catch(e){}};
 const exSave=()=>{if(view!="exam"||!ex||ex.done||!deck||!deck.own)return;try{localStorage.setItem(EXK,JSON.stringify({it:deck.items.map(i=>{const p=deck.own.get(i);return[p?p.id:null,p?p.items.indexOf(i):-1,ikey(i)]}),s:ex.s,i:ex.i,t0:ex.t0,end:ex.end,sd:QSD}))}catch(e){}};
 const qs=()=>{if(!cfg.code)return;clearTimeout(tm);tm=setTimeout(sync,view=="study"||view=="exam"?1500:600)};
-const save=()=>{TDv++;persist();qs()};
+const save=()=>{TDv++;try{aqRev()}catch(e){}persist();qs()};
 const SB="https://yjhkaecnjyyhhbjjospa.supabase.co",SK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlqaGthZWNuanl5aGhiampvc3BhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyMTk4NDEsImV4cCI6MjEwNTc5NTg0MX0.CG_Ga7Mgi6JaqmCcx2yIhyVZ3iSTRKTyVKK8QGw8NJA";
 const hash=async c=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("revis:"+c)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 /* 27/11/2026 : ONL = hash du code dont les données en ligne ont été lues pendant cette ouverture de l'app.
@@ -2424,7 +2424,7 @@ async function sync(){
   baseUp(bsn,KO);
   if(KO.size||oth){ui(ch);busy=false;if(++koN<8)return sync();koN=0;setTimeout(sync,2000+Math.random()*2000);return}koN=0;
   sm=syOkMsg();
-  busy=false;ui(ch);if(PENDG.size)setTimeout(sync,3000);return
+  busy=false;aqDay();ui(ch);if(PENDG.size)setTimeout(sync,3000);return
  }catch(e){sm=syErr(e)}
  busy=false;ui()}
 let lpt=0;async function poll(){if(!cfg.code||document.hidden||busy||!ready)return;if(Date.now()-lpt<(ws&&ws.readyState==1?3e4:2e4))return;lpt=Date.now();try{const v=await rpc(V2?"revis_n_ver":"revis_ver",{p_hash:await H()});if(v&&v!==lastV)sync()}catch(e){}}
@@ -3354,6 +3354,14 @@ const hardList=()=>{const T=day();return sxPacks().flatMap(p=>p.items.map(i=>({i
 function sxCours(){const T=day(),m=new Map();sxPacks().forEach(p=>{const k=p.p+"|"+nmU(p),g=m.get(k)||m.set(k,{p,n:0,a:0}).get(k);p.items.forEach(i=>{if(isNew(i)||i.f==null||i.f>T-21)return;g.n++;if(!(i.st==2&&i.s>=SXS))g.a++})});
  return[...m.values()].filter(g=>g.n>=10&&g.a*2>=g.n).sort((x,y)=>y.a/y.n-x.a/x.n||y.a-x.a).slice(0,3)}
 /* examens blancs : enregistrés à la fin de chaque examen dans le journal de l'appareil (champ eb), le plus récent d'abord */
+/* 26/12/2026 : relevé des cartes acquises, un nombre par jour et par dossier d'examen, dans le journal de l'appareil : aq[jour]=[heure,{dossier:n}] (400 jours au plus).
+   Il est refait à chaque révision (le journal part de toute façon à ce moment-là) ; un jour sans révision, le premier appareil ouvert le note une seule fois, après avoir lu les données en ligne. À la lecture, le relevé le plus tardif du jour fait foi. */
+let AQU=null;
+const aqSum=()=>{if(!cfg.srs)return null;const T=day(),v={};let sn=0;sxPacks().forEach(p=>{const o=gOwn(p);if(o==null)return;let a=0;p.items.forEach(i=>{if(isNew(i))return;sn++;if(sxAcq(i,T))a++});v[o]=(v[o]||0)+a});return sn?v:null},
+ aqSet=(L,v)=>{const T=day();L.aq={...(L.aq||{}),[T]:[Date.now(),v]};for(const d in L.aq)if(+d<T-400)delete L.aq[d]},
+ aqRev=()=>{const L=G("log-"+DEV);if(!L||L.x||L.u===AQU)return;AQU=L.u;const v=aqSum();if(v)aqSet(L,v)},
+ aqDay=()=>{if(!ready||cfg.code&&!ONL)return;const T=day();if(sxLogs().some(l=>l.aq&&l.aq[T]))return;const v=aqSum();if(!v)return;const L=LG();aqSet(L,v);L.u=AQU=hlc();persist();qs()},
+ aqGet=ids=>{const m=new Map();sxLogs().forEach(l=>{for(const d in l.aq||{}){const e=l.aq[d];if(Array.isArray(e)&&e[1]&&(!m.has(+d)||m.get(+d)[0]<e[0]))m.set(+d,e)}});const r=new Map();m.forEach((e,d)=>{const k=ids.filter(i=>e[1][i]!=null);if(k.length)r.set(d,k.reduce((a,i)=>a+(+e[1][i]||0),0))});return r};
 const sxEb=()=>sxLogs().flatMap(l=>Array.isArray(l.eb)?l.eb:[]).filter(e=>e&&e.n>0).sort((a,b)=>b.t-a.t);
 const sxRow=(v,ico,l,x)=>'<button type="button" class="sxli" data-a="sxo" data-v="'+v+'">'+ic(ico,20)+'<b>'+l+'</b><span>'+x+'</span>'+ic("cr",15)+'</button>',
  sxQ=(b,s,btn)=>'<div class="sxq"><b>'+b+'</b><small>'+s+'</small>'+(btn||"")+'</div>',
@@ -3380,15 +3388,16 @@ function sxHero(E,ps,T){const its=ps.flatMap(p=>p.items),n=its.length,o={ac:0,en
   x+=added;
   if(cfg.nl&&need>cfg.nl){x+=" Ta limite est de "+cfg.nl+" par jour.";bt='<button type="button" class="rqbtn sxw" data-a="nxv" data-v="nl">Changer la limite</button>'}}
  const sg=(c,v)=>v?'<i class="'+c+'" style="flex:'+v+' 1 0">'+(v>=n*.13?sxN(v):"")+'</i>':"",lg=(c,v,a,b)=>v?'<span><i class="'+c+'"></i>'+(v>=n*.13?"":sxN(v)+" ")+(v>1?b:a)+'</span>':"",hl=NXH.has("acq");
+ let q0="";if(hl&&cv&&f0!=null&&T-f0>=13){const k=[...aqGet(E.ids).keys()];if(k.length)q0=" La courbe des cartes acquises commence le "+sxD(Math.max(f0,Math.min(...k)))+", jour du premier relevé."}
  const br=n?'<div class="sxbar" role="img" aria-label="'+[o.ac&&sxP(o.ac,"acquise","acquises"),o.en&&sxN(o.en)+" en cours",o.nv&&sxP(o.nv,"jamais vue","jamais vues")].filter(Boolean).join(", ")+'">'+sg("sxa",o.ac)+sg("sxe",o.en)+sg("sxn",o.nv)+'</div><div class="sxlg">'+lg("sxa",o.ac,"acquise","acquises")+lg("sxe",o.en,"en cours","en cours")+lg("sxn",o.nv,"jamais vue","jamais vues")
-  +'<button type="button" class="nxsq nxkq'+(hl?" on":"")+'" data-a="nxh" data-v="acq" aria-label="Aide : carte acquise" aria-expanded="'+hl+'">'+ic("info",20)+'</button></div>'+(hl?'<p class="sxs">Une carte est acquise quand tu devrais la retenir au moins 3 semaines.</p>':""):"";
+  +'<button type="button" class="nxsq nxkq'+(hl?" on":"")+'" data-a="nxh" data-v="acq" aria-label="Aide : carte acquise" aria-expanded="'+hl+'">'+ic("info",20)+'</button></div>'+(hl?'<p class="sxs">Une carte est acquise quand tu devrais la retenir au moins 3 semaines.'+q0+'</p>':""):"";
  const y=E&&new Date(E.xd*864e5).getUTCFullYear()!==new Date(T*864e5).getUTCFullYear()&&left>200;
  const hd=E?'<p class="sxx"><b>Examen '+(left>1?"dans "+sxN(left)+" jours":left?"demain":"aujourd\'hui")+'</b>, '+(E.many&&E.nm?esc(E.nm)+", ":"")+sxD(E.xd,{weekday:"long",day:"numeric",month:"long",...(y?{year:"numeric"}:{})})+'</p>':"";
- /* courbe : cartes ajoutées (date de création des paquets) et cartes vues (jour de première vue) ; il faut deux semaines de recul */
+ /* courbe : cartes ajoutées (date de création des paquets), vues (jour de première vue) et acquises (relevé quotidien, aqGet) ; il faut deux semaines de recul */
  if(cv&&f0!=null&&T-f0>=13){const seen=n-o.nv,nf=seen-fs.length,ad=ps.map(p=>[Math.max(f0,Math.min(T,Math.floor((crAt(p)-new Date().getTimezoneOffset()*6e4-DSH)/864e5))),p.items.length]).sort((a,b)=>a[0]-b[0]),A0=[],V0=[];let a=0,v=nf,k=0,j=0;const F=fs.slice().sort((x,y)=>x-y);
   for(let d=f0;d<=T;d++){while(k<ad.length&&ad[k][0]<=d)a+=ad[k++][1];while(j<F.length&&F[j]<=d){v++;j++}A0.push(Math.max(a,v));V0.push(v)}
-  SXD.cv={f0,T,xd:E.xd,n,A0,V0,pace:o.nv?pace||0:0}}else SXD.cv=null;
- return'<section class="sxc sxhero'+(SXD.cv?" two":"")+'"><div>'+hd+'<h2 class="sxt">'+t+'</h2><p class="sxs">'+x+'</p>'+br+bt+'</div>'+(SXD.cv?'<div><div class="sxp sxv" data-g="cv" tabindex="0" role="img" aria-label="Cartes vues : '+sxN(n-o.nv)+' sur '+sxN(n)+' ajoutées, depuis le '+sxD(f0)+'"><div class="sxsv"></div><p class="sxcp ov"></p></div></div>':"")+'</section>'}
+  const aq=aqGet(E.ids);SXD.cv={f0,T,xd:E.xd,n,A0,V0,Q0:V0.map((q,j)=>j==T-f0?o.ac:aq.has(f0+j)?Math.min(q,aq.get(f0+j)):null),pace:o.nv?pace||0:0}}else SXD.cv=null;
+ return'<section class="sxc sxhero'+(SXD.cv?" two":"")+'"><div>'+hd+'<h2 class="sxt">'+t+'</h2><p class="sxs">'+x+'</p>'+br+bt+'</div>'+(SXD.cv?'<div><div class="sxp sxv" data-g="cv" tabindex="0" role="img" aria-label="Depuis le '+sxD(f0)+' : '+sxP(n,"carte ajoutée","cartes ajoutées")+", "+sxP(n-o.nv,"vue","vues")+", "+sxP(o.ac,"acquise","acquises")+'"><div class="sxsv"></div><p class="sxcp ov"></p></div></div>':"")+'</section>'}
 /* charge des 14 prochains jours ; le retard compte aujourd'hui, ou se répartit s'il est étalé ; un examen dans les 8 jours n'a plus de planning */
 function sxCharge(ps,T){if(cfg.fc===0)return"";const N=14,c={fc:Array(N).fill(0),qcm:Array(N).fill(0)},lr={fc:0,qcm:0},P=paceGet();let any=false;
  ps.forEach(p=>{const w=CAPP.get(p.id);if(w&&w.c<T)return;any=true;p.items.forEach(i=>{if(i.d==null||i.d>=T+N||xdOut(p,0,Math.max(i.d,T)))return;const j=Math.max(0,i.d-T);c[p.k][j]++;if(!j&&(i.st==1||i.st==3))lr[p.k]++})});
@@ -3418,11 +3427,17 @@ function sxDraw(){if(view!="stats")return;if(SXW!==null&&(innerWidth>=700)!==SXW
  if(el.dataset.g=="cv"){H=W>=460?228:188;const L=2,R=8,Tp=26,B=24,x=d=>L+(d-D.f0)/(D.xd-D.f0)*(W-L-R),y=v=>Tp+(1-v/D.n)*(H-Tp-B),xT=x(D.T),xX=x(D.xd),v=D.V0[D.V0.length-1],a=D.A0[D.A0.length-1],st=[];
   h+='<rect class="sxz" x="'+x(D.xd-CAPJ).toFixed(1)+'" y="'+Tp+'" width="'+(xX-x(D.xd-CAPJ)).toFixed(1)+'" height="'+(H-Tp-B)+'"/><path class="sxax" d="M'+L+' '+y(0)+'H'+(W-R)+'"/>';
   D.A0.forEach((q,j)=>{if(j)st.push([x(D.f0+j),y(D.A0[j-1])]);st.push([x(D.f0+j),y(q)])});h+=pa(st,"sxl2")+'<path class="sxl2 da" d="M'+xT.toFixed(1)+' '+y(a).toFixed(1)+'H'+(W-R)+'"/>';
-  if(D.pace>.2&&v<D.n){const e=Math.min(D.xd,D.T+(D.n-v)/D.pace);h+='<path class="sxl1 pr" d="M'+xT.toFixed(1)+' '+y(v).toFixed(1)+'L'+x(e).toFixed(1)+' '+y(Math.min(D.n,v+D.pace*(e-D.T))).toFixed(1)+'"/>'}
-  h+=pa(D.V0.map((q,j)=>[x(D.f0+j),y(q)]),"sxl1")+'<circle class="sxpt" cx="'+xT.toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="5.5"/>';
-  const rt=xT>W-96,ab=y(v)+24>H-B-2,eq=D.n-v<D.n*.04;h+=eq?tx(Math.min(Math.max(xT,70),W-70),Tp-10,sxP(v,"carte vue","cartes vues"),{c:"b",a:"middle"}):tx(Math.min(Math.max(xT,48),W-52),Tp-10,sxN(a)+(a>1?" ajoutées":" ajoutée"),{c:"b",a:"middle"})+tx(rt?xT-4:xT+4,ab?y(v)-12:y(v)+21,sxN(v)+(v>1?" vues":" vue"),{c:"b",a:rt?"end":""});
+  if(D.pace>.2&&v<D.n){const e=Math.min(D.xd,D.T+(D.n-v)/D.pace);h+='<path class="sxl3 pr" d="M'+xT.toFixed(1)+' '+y(v).toFixed(1)+'L'+x(e).toFixed(1)+' '+y(Math.min(D.n,v+D.pace*(e-D.T))).toFixed(1)+'"/>'}
+  h+=pa(D.V0.map((q,j)=>[x(D.f0+j),y(q)]),"sxl3")+'<circle class="sxpt v" cx="'+xT.toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="5"/>';
+  const qp=D.Q0.map((q,j)=>q!=null&&[x(D.f0+j),y(q)]).filter(Boolean),qv=D.Q0[D.Q0.length-1],qs=qv>0||D.Q0.some(q=>q>0);if(qs)h+=(qp.length>1?pa(qp,"sxl1"):"")+'<circle class="sxpt" cx="'+xT.toFixed(1)+'" cy="'+y(qv).toFixed(1)+'" r="5.5"/>';
+  const rt=xT>W-96,ab=y(v)+24>H-B-2,eq=D.n-v<D.n*.04,vy=ab||rt&&y(v)>Tp+26?y(v)-(ab?12:9):y(v)+21;h+=eq?tx(Math.min(Math.max(xT,70),W-70),Tp-10,sxP(v,"carte vue","cartes vues"),{c:"b",a:"middle"}):tx(Math.min(Math.max(xT,48),W-52),Tp-10,sxN(a)+(a>1?" ajoutées":" ajoutée"),{c:"b",a:"middle"})+tx(rt?xT-4:xT+4,vy,sxN(v)+(v>1?" vues":" vue"),{c:"b",a:rt?"end":""});
+  /* « acquises » : à droite de son point, ou sous « vues » si les deux se touchent ; près de l'examen, à gauche sous sa propre ligne ; rien si la place manque, le nombre est déjà dans la barre */
+  if(qs){const lv=eq?Tp-10:vy,mx=y(0)-6,s=sxN(qv)+(qv>1?" acquises":" acquise"),w=s.length*7.6,lf=xT+12+w>x(D.xd-CAPJ);let q,X=xT+4;
+   if(lf){const r=qp.filter(p=>p[0]>=xT-w-4).map(p=>p[1]);q=Math.max(...r)+19;if(q>mx+6||q-lv<17&&!eq)q=Math.min(...r)-9;X=xT-4}
+   else{q=Math.max(y(qv)+5,lv+17);if(q<y(qv)+14)X=xT+11}
+   q=Math.min(q,mx);if(q-lv>=16)h+=tx(X,q,s,{c:"b",a:lf?"end":""})}
   h+='<path class="sxdi" d="M'+(xX).toFixed(1)+' '+(y(0)-14)+'l6 6-6 6-6-6z"/>'+(xT>74?tx(L,H-6,sxD(D.f0,{day:"numeric",month:"short"})):"")+(xX-xT>66?tx(Math.max(xT,14),H-6,"auj.",{c:"n",a:"middle"}):"")+tx(W,H-6,"examen",{a:"end"});
-  el._p=D.V0.map((q,j)=>[x(D.f0+j),sxUp(j==D.V0.length-1?"aujourd\'hui":sxD(D.f0+j))+" : "+sxP(q,"vue","vues")+" sur "+sxP(D.A0[j],"ajoutée","ajoutées")])}
+  el._p=D.V0.map((q,j)=>[x(D.f0+j),sxUp(j==D.V0.length-1?"aujourd\'hui":sxD(D.f0+j))+" : "+sxP(q,"vue","vues")+" sur "+sxP(D.A0[j],"ajoutée","ajoutées")+(D.Q0[j]!=null&&qs?", "+sxP(D.Q0[j],"acquise","acquises").replace(" ","\u00a0"):"")])}
  else{H=156;const L=30,R=40,x=i=>L+i*(W-L-R)/7,y=v=>10+(1-(Math.max(.5,v)-.5)/.5)*(H-40),pt=D.W.map((w,i)=>w&&[x(i),y(w.p),w,i]).filter(Boolean),la=pt[pt.length-1],g=D.tg/100;
   h+=[.5,.75,1].map(v=>'<path class="sxax" d="M'+L+' '+y(v)+'H'+(W-R)+'"/>'+tx(0,y(v)+4,v*100)).join("")+'<path class="sxgo" d="M'+L+' '+y(g)+'H'+(W-R)+'"/>'+tx(W-R+6,y(g)+4,D.tg+" %")+pa(pt,"sxl1")+'<circle class="sxpt" cx="'+la[0].toFixed(1)+'" cy="'+la[1].toFixed(1)+'" r="5"/>';
   const bl=la[1]+22<H-30&&!(pt.length>1&&pt[pt.length-2][1]>la[1]+6);h+=tx(la[0]+(la[3]==7?4:0),bl?la[1]+21:la[1]-11,Math.round(la[2].p*100)+" %",{c:"b",a:"end"})+tx(L,H-6,"il y a 8 semaines")+tx(W-R,H-6,"ces 7 jours",{a:"end"});
@@ -3595,7 +3610,7 @@ function render0(){
 let rzt;if(typeof addEventListener=="function")addEventListener("resize",()=>{clearTimeout(rzt);rzt=setTimeout(()=>{if(view=="browse"&&cfg.vw=="cols")render()},150)});
 setTh();setIp();setDens();setFs();setLt();setDesk();setNx();boot();document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();else if(cfg.code&&tm){clearTimeout(tm);sync()}});
 /* A6 : si le jour logique a changé depuis le dernier dessin (RDAY) — app restée ouverte, retour au premier plan, changement d'heure — l'accueil et les statistiques sont redessinés ; jamais pendant une séance, un examen ou une édition (saisie en cours) */
-const dayChk=()=>{if(day()===RDAY)return;if(typeof ready!="undefined"&&ready&&(view=="browse"||view=="stats"))render()};
+const dayChk=()=>{if(day()===RDAY)return;aqDay();if(typeof ready!="undefined"&&ready&&(view=="browse"||view=="stats"))render()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayChk()});addEventListener("focus",dayChk);addEventListener("pageshow",dayChk);setInterval(dayChk,30000);
 /* thème automatique (aucun choix enregistré : TH vide) : suit le système en direct, sans rendu complet ni écriture (stockage, synchro) ; un choix manuel (TH) reste prioritaire */
 if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: dark)"),f=()=>{if(TH)return;const R=document.documentElement,o=R.dataset.theme;setTh();if(R.dataset.theme===o)return;const d=dark();
@@ -5331,8 +5346,8 @@ html[data-nx="1"][data-nx] body #app .nxhd :is(.pvm,.pvmx).up{top:auto;bottom:ca
 }
 @media (min-width:1500px) and (min-height:521px){html[data-desk="1"][data-ipad="1"]:not([data-sb="0"]) main:has(.sb){max-width:1664px}}
 /* ==== 25/12/2026 : Statistiques « Cap sur l'examen » (classes sx…, écran #app et feuilles #asd) ==== */
-html body{--sxen:#5d786c;--sxba:#7f978c;--sxja:#f3ecdd;--sxgo:#7a5c1c}
-html[data-theme="dark"] body{--sxen:#4a6c5e;--sxba:#56796a;--sxja:#26301f;--sxgo:#d2b273}
+html body{--sxvu:#5d786c;--sxen:#5d786c;--sxba:#7f978c;--sxja:#f3ecdd;--sxgo:#7a5c1c}
+html[data-theme="dark"] body{--sxvu:#7fa796;--sxen:#4a6c5e;--sxba:#56796a;--sxja:#26301f;--sxgo:#d2b273}
 html[data-nx="1"] body #app .sxgr{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px;color:var(--ink)}
 html[data-nx="1"] body #app .sxc{min-width:0;box-sizing:border-box;display:flex;flex-direction:column;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:22px}
 html[data-nx="1"] body #app .sxc h2{margin:0 0 2px;font:600 calc(17px*var(--fz,1))/1.3 -apple-system,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
@@ -5361,14 +5376,14 @@ html[data-nx="1"] body #app .sxv[data-g=cv]{min-height:188px}html[data-nx="1"] b
 html[data-nx="1"] body #app .sxv svg{display:block;overflow:visible}
 html[data-nx="1"] body #app .sxv text{font:400 12px -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;fill:var(--mut)}
 html[data-nx="1"] body #app .sxv text.b{font-size:14px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}html[data-nx="1"] body #app .sxv text.n{font-weight:600;fill:var(--ink)}
-html[data-nx="1"] body #app .sxv :is(.sxl1,.sxl2,.sxax,.sxgo){fill:none;stroke-linejoin:round;stroke-linecap:round}
-html[data-nx="1"] body #app .sxl1{stroke:var(--acc);stroke-width:2.5}html[data-nx="1"] body #app .sxl1.pr{stroke:var(--acc);stroke-width:2;stroke-dasharray:1 6}
+html[data-nx="1"] body #app .sxv :is(.sxl1,.sxl2,.sxl3,.sxax,.sxgo){fill:none;stroke-linejoin:round;stroke-linecap:round}
+html[data-nx="1"] body #app .sxl1{stroke:var(--acc);stroke-width:2.5}html[data-nx="1"] body #app .sxl3{stroke:var(--sxvu);stroke-width:2.5}html[data-nx="1"] body #app .sxl3.pr{stroke-width:2;stroke-dasharray:1 6}
 html[data-nx="1"] body #app .sxl2{stroke:var(--sxba);stroke-width:2}html[data-nx="1"] body #app .sxl2.da{stroke-width:1.5;stroke-dasharray:6 5}
 html[data-nx="1"] body #app .sxax{stroke:var(--line)}html[data-nx="1"] body #app .sxgo{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:6 5}
-html[data-nx="1"] body #app .sxpt{fill:var(--acc);stroke:var(--card);stroke-width:2}html[data-nx="1"] body #app .sxz{fill:var(--sxja)}html[data-nx="1"] body #app .sxdi{fill:#98772f}html[data-theme="dark"][data-nx="1"] body #app .sxdi{fill:#d2b273}
+html[data-nx="1"] body #app .sxpt{fill:var(--acc);stroke:var(--card);stroke-width:2}html[data-nx="1"] body #app .sxpt.v{fill:var(--sxvu)}html[data-nx="1"] body #app .sxz{fill:var(--sxja)}html[data-nx="1"] body #app .sxdi{fill:#98772f}html[data-theme="dark"][data-nx="1"] body #app .sxdi{fill:#d2b273}
 html[data-nx="1"] body #app .sxcu{position:absolute;top:0;bottom:22px;width:1px;background:var(--ink);opacity:.45;pointer-events:none}
 html[data-nx="1"] body #app .sxcp{margin:6px 0 0;min-height:20px;font-size:calc(14px*var(--fz,1));line-height:1.4;color:var(--mut);font-variant-numeric:tabular-nums}
-html[data-nx="1"] body #app .sxcp.ov{position:absolute;left:0;right:0;bottom:0;margin:0;padding-top:4px;min-height:0;background:var(--card);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html[data-nx="1"] body #app .sxcp.ov:empty{display:none}
+html[data-nx="1"] body #app .sxcp.ov{position:absolute;left:0;right:0;bottom:0;margin:0;padding-top:4px;min-height:0;background:var(--card);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html[data-nx="1"] body #app .sxcp.ov:empty{display:none}html[data-nx="1"] body #app .sxv[data-g=cv] .sxcp.ov{bottom:auto;top:calc(100% - 22px);white-space:normal}
 html[data-nx="1"] body #app .sxg{display:flex;align-items:flex-end;gap:2px;height:100px;border-bottom:1px solid var(--line);border-radius:0}
 html[data-nx="1"] body #app .sxg>span{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 html[data-nx="1"] body #app .sxg>span>i{width:100%;max-width:22px;border-radius:4px 4px 0 0;background:var(--sxba)}html[data-nx="1"] body #app .sxg>span.t>i{background:var(--acc)}
@@ -5419,7 +5434,7 @@ html body :is(#asd,.asdx) .sxcal i.l0{background:color-mix(in srgb,var(--ink) 9%
 @media (prefers-contrast:more){html body{--sxba:#4c655a}html[data-theme="dark"] body{--sxba:#8fb3a3}}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-25a";
+const BUILD="2026-12-26a";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});

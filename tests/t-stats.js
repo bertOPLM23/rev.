@@ -67,6 +67,20 @@ async function run(b) {
   t.ok(r === 1, 'revoir trois fois la même carte le même jour ne compte qu\'une fois', String(r));
   t.ok(!d.errs.length, 'aucune erreur JavaScript (iPhone)', d.errs.join(' | ')); await d.ctx.close();
 
+  // courbe des cartes acquises : point du jour, puis ligne ; deux jours de relevé, un jour sauté
+  d = await dev(50); p = d.page;
+  const cv = () => p.evaluate(() => { const e = document.querySelector('#app .sxv[data-g=cv]'); return [[...e.querySelectorAll('text.b')].map(x => x.textContent).join(' | '), e.querySelectorAll('path.sxl1').length, e.querySelectorAll('circle').length, SXD.cv.Q0.slice(-4).join()] });
+  let c0 = await cv(); t.ok(/70 vues \| 40 acquises/.test(c0[0]) && c0[1] === 0 && c0[2] === 2 && c0[3] === ',,,40', 'premier jour : un point « 40 acquises », pas de fausse courbe', JSON.stringify(c0));
+  t.ok(await p.evaluate(() => { const o = LG().aq[day()]; return o && o[1].S2 === 40 && Object.keys(o[1]).length === 1 }), 'le relevé est rangé par dossier d\'examen, sans l\'examen passé ni les paquets exclus');
+  await p.evaluate(() => { const L = LG(); L.aq[day() - 3] = [1, { S2: 22 }]; L.aq[day() - 1] = [1, { S2: 500 }]; L.aq[day() - 900] = [1, { S2: 3 }]; render() });
+  c0 = await cv(); t.ok(c0[1] === 1 && c0[3] === '22,,70,40', 'ensuite : une ligne, le jour non ouvert est sauté, jamais plus d\'acquises que de vues', JSON.stringify(c0));
+  const cb = await p.locator('#app .sxv[data-g=cv]').boundingBox(); await p.evaluate(y => scrollTo(0, y), cb.y - 200); await p.locator('#app .sxv[data-g=cv]').focus(); for (let k = 0; k < 4; k++) await p.keyboard.press('ArrowLeft');
+  t.ok(/vues sur \d+ ajoutées, 22\u00a0acquises$/.test(await p.evaluate(() => document.querySelector('#app .sxv[data-g=cv] .sxcp').textContent)) , 'lecture d\'un jour passé : les trois nombres', await txt(d, '#app .sxv[data-g=cv] .sxcp'));
+  await p.locator('#app [data-a="nxh"][data-v="acq"]').click(); t.ok(/courbe des cartes acquises commence le/.test(await txt(d, '#app .sxhero')), 'l\'aide dit depuis quand la courbe existe');
+  await p.evaluate(() => { deck = G('a'); const i = G('a').items[0]; rec(i, false); applyP(i, opts(i)[0]); i.t = hlc(); save() });
+  t.ok(await p.evaluate(() => LG().aq[day()][1].S2 === 39 && !LG().aq[day() - 900]), 'une carte oubliée fait baisser le relevé du jour ; les relevés de plus de 400 jours sont retirés');
+  t.ok(!d.errs.length, 'aucune erreur JavaScript (courbe)', d.errs.join(' | ')); await d.ctx.close();
+
   // 6) compteur du jour : des cartes, pas des réponses
   d = await dev(50); p = d.page;
   const day3 = await p.evaluate(async () => { const o = []; const s = async () => { A.cd(0); await new Promise(r => setTimeout(r, 750)); const b = document.querySelector('#app .nxday b'); o.push(b ? b.textContent : '') }; G('q').items.forEach(i => { if (i.d == null) { i.st = 2; i.s = 40; i.l = day() - 1; i.d = day() + 30; i.n = 1 } }); G('a').items = G('a').items.filter(i => i.d != null); G('q').items.slice(0, 4).forEach(i => { i.d = day() }); save(); await s();
@@ -92,6 +106,17 @@ async function run(b) {
   t.ok(await d2.page.evaluate(() => sxEb().length === 1 && sxEb()[0].n === 4), 'le score arrive sur l\'autre appareil');
   const n0 = e.srv.log.length; await d1.page.evaluate(() => A.stats()); await d2.page.evaluate(() => A.stats()); await e.both(3);
   t.ok(e.srv.log.length === n0, 'ouvrir les Statistiques n\'écrit rien', String(e.srv.log.length - n0));
+  // 9) courbe des cartes acquises (26/12/2026) : relevé quotidien
+  const aq = d => d.page.evaluate(() => [...aqGet(['f1'])].map(x => [x[0] - day(), x[1]]));
+  t.ok(!(await aq(d1)).length && !(await d1.page.evaluate(() => S.nodes.some(n => n.aq))), 'sans date d\'examen : aucun relevé');
+  await d1.page.evaluate(() => { const f = G('f1'); f.xd = day() + 60; f.u = hlc(); G('pA').items[2].s = 60; G('pA').items[2].t = hlc(); G('pA').u = hlc(); save() }); await e.both(3);
+  const v0 = await d1.page.evaluate(() => sxExam(sxPacks()).ps.flatMap(p => p.items).filter(i => sxAcq(i, day())).length), a1 = await aq(d1), a2 = await aq(d2);
+  t.ok(v0 >= 1 && JSON.stringify(a1) === '[[0,' + v0 + ']]' && JSON.stringify(a2) === JSON.stringify(a1), 'le jour où l\'app est ouverte, le nombre de cartes acquises est noté et arrive sur l\'autre appareil', JSON.stringify([v0, a1, a2]));
+  t.ok(await d1.page.evaluate(() => S.nodes.filter(n => n.aq).length) === 1, 'un seul appareil fait le relevé du jour');
+  const n1 = e.srv.log.length; for (let k = 0; k < 4; k++) await e.both(1);
+  t.ok(e.srv.log.length === n1, 'ensuite, plus aucune écriture', String(e.srv.log.length - n1));
+  await d2.page.evaluate(() => { A.cd(0); deck = G('pA'); const i = deck.items[2]; rec(i, false); applyP(i, opts(i)[0]); i.t = hlc(); tc(i); save() }); await e.both(3);
+  t.ok(JSON.stringify(await aq(d1)) === '[[0,' + (v0 - 1) + ']]' && JSON.stringify(await aq(d2)) === '[[0,' + (v0 - 1) + ']]', 'une révision met le relevé du jour à jour, le plus récent des deux appareils fait foi', JSON.stringify([await aq(d1), await aq(d2)]));
   t.ok(!d1.errs.length && !d2.errs.length, 'aucune erreur JavaScript (synchronisation)', d1.errs.concat(d2.errs).join(' | ')); await e.close();
   return t;
 }

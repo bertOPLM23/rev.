@@ -20,8 +20,8 @@ async function launch() {
   return pw.chromium.launch(fs.existsSync(exe) ? { executablePath: exe, args: ['--no-sandbox'] } : {});
 }
 
-// numéro de jour local à minuit (comme day() d'origine) pour construire les jeux de données
-function dayNow(tz = 'Europe/Paris', now = Date.now()) {
+// numéro du jour de révision (il commence à 4 h, comme day() depuis A6 ; corrigé le 26/12/2026 : à minuit, les tests lancés entre 0 h et 4 h avaient un jour d'avance sur l'app)
+function dayNow(tz = 'Europe/Paris', now = Date.now() - 144e5) {
   const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now).split('-').map(Number);
   return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 864e5);
 }
