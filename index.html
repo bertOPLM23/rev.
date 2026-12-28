@@ -1961,7 +1961,7 @@ let HLCv=0;const hlc=()=>{const n=Date.now();HLCv=n>HLCv?n:HLCv+1;return HLCv},h
 const vers=n=>Math.max(n.u||0,n.hu||0,n.pu||0,n.ou||0);
 const hlcNode=n=>{if(!n)return;hlcSee(n.u);hlcSee(n.gn);hlcSee(n.hu);hlcSee(n.pu);hlcSee(n.ou);if(n.items)n.items.forEach(i=>hlcSee(i&&i.t))};
 // anciens identifiants numériques → identifiants texte ; gid = identité de ce jeu de données (la synchro repart de zéro s'il change)
-function normS(s){if(s.nodes.some(n=>typeof n.id=="number")){const m={0:0};s.nodes.forEach(n=>m[n.id]=n.id<=4?"s"+n.id:uid());s.nodes.forEach(n=>{n.id=m[n.id];n.p=m[n.p]??0})}if(!s.gid)s.gid=uid();return s}
+function normS(s){if(s.nodes.some(n=>!n||typeof n!="object"))s.nodes=s.nodes.filter(n=>n&&typeof n=="object");if(s.nodes.some(n=>typeof n.id=="number")){const m={0:0};s.nodes.forEach(n=>m[n.id]=n.id<=4?"s"+n.id:uid());s.nodes.forEach(n=>{n.id=m[n.id];n.p=m[n.p]??0})}if(!s.gid)s.gid=uid();return s}
 // ---- stockage ----
 // Règles : (1) IndexedDB est le stockage principal ; (2) la copie localStorage n'existe que si elle est complète et à jour
 // (sinon elle est effacée) ; (3) au démarrage on garde la copie la plus récente (S.t) ; (4) rien n'est écrit avant la fin du chargement.
@@ -1971,7 +1971,9 @@ const DDB=(()=>{let p;return()=>p||(p=new Promise((res,rej)=>{let r;try{r=indexe
 const idbGet=async k=>{const db=await DDB();return new Promise((res,rej)=>{const q=db.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
 const idbPut=async(k,v)=>{const db=await DDB();return new Promise((res,rej)=>{let t;try{t=db.transaction("kv","readwrite",{durability:"strict"})}catch(e){t=db.transaction("kv","readwrite")}t.objectStore("kv").put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("abort"))})};
 function persist(){if(!booted)return;S.t=Date.now();const js=JSON.stringify(S);stSize=js.length;let ls=false;
- if(js.length<=LS_MAX){try{localStorage.setItem(K,js);ls=true}catch(e){}}if(!ls){try{localStorage.removeItem(K)}catch(e){}}
+ /* 28/12/2026 : au-delà de la limite, la copie de secours est écrite sans l'historique des réponses (lt:1) plutôt que pas du tout ; il est repris de la base ou du serveur au démarrage (loadS) */
+ const lj=js.length<=LS_MAX?js:S.nodes.some(isHist)?JSON.stringify({...S,nodes:S.nodes.filter(n=>!isHist(n)),lt:1}):js;
+ if(lj.length<=LS_MAX){try{localStorage.setItem(K,lj);ls=true}catch(e){}}if(!ls){try{localStorage.removeItem(K)}catch(e){}}
  if(stMode!="idb")return stState(ls);stQ={js,ls};stFlush()}
 async function stFlush(){if(stBusy)return;stBusy=true;
  while(stQ){const w=stQ;stQ=null;let ok=false;for(let k=0;k<2&&!ok;k++){try{await idbPut("S",w.js);ok=true;stLast=Date.now()}catch(e){stErr=String(e&&(e.name||e.message)||e)}}stState(ok||w.ls)}
@@ -1982,17 +1984,34 @@ function stState(ok){let el=document.getElementById("stw");
 async function loadS(){let ls=null;try{ls=JSON.parse(localStorage.getItem(K))}catch(e){}if(!(ls&&Array.isArray(ls.nodes)))ls=null;
  if(typeof indexedDB=="undefined"){stMode="ls";return normS(ls||seedS())}
  let db=null,err=false;const rd=idbGet("S").then(v=>{try{db=typeof v=="string"?JSON.parse(v):null}catch(e){db=null}if(db&&!Array.isArray(db.nodes))db=null;return 1},e=>{err=true;stErr=String(e&&(e.name||e.message)||e);return 1});
+ const full=o=>{if(!o.lt)return o;delete o.lt;if(db)o.nodes.push(...db.nodes.filter(n=>isHist(n)&&!o.nodes.some(x=>x.id===n.id)));else{try{localStorage.removeItem("revis-sy2")}catch(e){}}return o};
  if(!await Promise.race([rd,new Promise(r=>setTimeout(()=>r(0),2000))])){
   // base lente : la copie de secours, si elle vient de cette version (S.t), est complète et à jour ; sinon on attend la base
-  if(ls&&ls.t)return normS(ls);await rd}
- if(err){if(ls){stMode="ls";return normS(ls)}let used=null;try{used=localStorage.getItem("revis-cfg")}catch(e){}if(!used){stMode="ls";return normS(seedS())}return null}
- return normS(db&&ls?((ls.t||0)>=(db.t||0)?ls:db):db||ls||seedS())}
+  if(ls&&ls.t&&!ls.lt)return normS(ls);await rd}
+ if(err){if(ls){stMode="ls";return normS(full(ls))}let used=null;try{used=localStorage.getItem("revis-cfg")}catch(e){}if(!used){stMode="ls";return normS(seedS())}return null}
+ return normS(db&&ls?((ls.t||0)>=(db.t||0)?full(ls):db):db||(ls?full(ls):seedS()))}
 function bootErr(){$("app").innerHTML='<div class="done"><h1>Données momentanément illisibles</h1><p class="help">Safari n\'a pas pu ouvrir la base de données de l\'app. Tes données ne sont pas effacées. Ferme complètement l\'app, puis rouvre-la.</p><button class="b ok" type="button" onclick="location.reload()">Réessayer</button></div>'}
+/* 28/12/2026 : contrôle des données à l'ouverture. Seulement ce qui ferait planter l'app : nœud vide ou en double, carte vide, paquet sans liste de cartes. Un paquet abîmé est retiré et redemandé au serveur (jamais envoyé vide : ce serait une suppression) ; sans synchronisation il est gardé, vide. */
+function cleanS(s){let n=0;const m=new Map();s.nodes.forEach(o=>{if(!o||typeof o!="object"||o.id==null||!o.k){n++;return}
+  if((o.k=="fc"||o.k=="qcm")&&!o.x){if(!Array.isArray(o.items)){n++;if(cfg.code){if(s.baseH)delete s.baseH[o.id];if(s.base)delete s.base[o.id];return}o.items=[]}else if(o.items.some(i=>!i||typeof i!="object")){n++;o.items=o.items.filter(i=>i&&typeof i=="object")}}
+  const p=m.get(o.id);if(p){n++;if(vers(p)>=vers(o))return}m.set(o.id,o)});
+ if(n){s.nodes=[...m.values()];if(cfg.code)try{localStorage.removeItem("revis-sy2")}catch(e){}}return n}
+/* dossier disparu ou boucle (dossier supprimé ici pendant qu'un cours y était ajouté ailleurs, deux déplacements croisés) : l'élément était invisible ; il revient à la racine. Après une lecture en ligne seulement, si la synchronisation est active. */
+function treeFix(){if(!ready||cfg.code&&!ONL||view=="study"||view=="exam"||view=="edit")return;const L=new Map(S.nodes.filter(n=>!n.x&&(n.k=="f"||isPack(n))).map(n=>[String(n.id),n])),root=n=>n.p==null||n.p===0||n.p==="0",up=new Set();
+ L.forEach(n=>{const seen=[];let a=n;while(a&&!up.has(a)){if(seen.includes(a)){up.add(seen.slice(seen.indexOf(a)).sort((x,y)=>String(x.id)<String(y.id)?-1:1)[0]);return}seen.push(a);if(root(a))return;const b=L.get(String(a.p));if(!b){up.add(a);return}a=b}});
+ if(!up.size)return;up.forEach(n=>{n.p=0;n.u=hlc()});TDv++;persist();qs();render();const a=[...up];flash(a.length>1?a.length+" éléments dont le dossier n\'existe plus sont revenus à l\'accueil":"« "+nmU(a[0])+" » est revenu à l\'accueil : son dossier n\'existe plus")}
+/* copies automatiques : une par jour d'utilisation, les 5 dernières, sur cet appareil seulement (IndexedDB, clés C et C:<jour>), sans les images. Jamais relues sans demande : elles passent par la restauration habituelle. */
+let CPL=[];const CPN=5;
+async function cpDay(js,force){try{const T=day();if(!force&&CPL.some(c=>c.d===T))return;const o=JSON.parse(js||JSON.stringify(S)),ns=o.nodes.filter(n=>n&&!n.x),ps=ns.filter(n=>(n.k=="fc"||n.k=="qcm")&&Array.isArray(n.items)),nc=ps.reduce((a,p)=>a+p.items.length,0);if(!nc)return;
+  await idbPut("C:"+T,JSON.stringify({date:new Date().toISOString(),nodes:ns}));const all=[{d:T,at:Date.now(),np:ps.length,nc},...CPL.filter(c=>c.d!==T)].sort((a,b)=>b.d-a.d),out=all.slice(CPN);CPL=all.slice(0,CPN);await idbPut("C",JSON.stringify(CPL));for(const c of out)await idbPut("C:"+c.d,"")}catch(e){}}
+async function cpLoad(){try{const v=JSON.parse(await idbGet("C")||"[]");if(Array.isArray(v))CPL=v}catch(e){}}
+async function cpClear(){const l=CPL;CPL=[];try{await idbPut("C","[]");for(const c of l)await idbPut("C:"+c.d,"")}catch(e){}}
+const cpHTML=()=>!CPL.length?"":'<h2 class="h2">Copies automatiques</h2><p class="help">Une par jour d\'utilisation, les '+CPN+' dernières, sur cet appareil seulement et sans les images. Pour te protéger d\'une panne de l\'appareil, exporte aussi un fichier.</p><div class="menu">'+CPL.map(c=>'<button type="button" data-a="cpr" data-v="'+c.d+'"><span>'+sxUp(new Date(c.at).toLocaleDateString("fr",{weekday:"long",day:"numeric",month:"long"}))+' à '+new Date(c.at).toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"})+'</span><small style="display:block;color:var(--mut)">'+sxP(c.nc,"carte","cartes")+', '+sxP(c.np,"paquet","paquets")+'</small></button>').join("")+'</div>';
 async function boot(){const w=setTimeout(()=>{if(!booted)$("app").innerHTML='<div class="empty">Chargement de tes données…</div>'},700);
  let s=null;try{s=await loadS()}catch(e){stErr=String(e)}clearTimeout(w);if(!s)return bootErr();
- S=s;S.nodes.forEach(hlcNode);AQU=(G("log-"+DEV)||{}).u??null;try{await recLoad()}catch(e){}booted=true;setPull();persist();trashSweep();render();
+ const raw=JSON.stringify(s),bad=cleanS(s);await cpLoad();if(bad)await cpDay(raw,true);S=s;S.nodes.forEach(hlcNode);AQU=(G("log-"+DEV)||{}).u??null;try{await recLoad()}catch(e){}booted=true;setPull();persist();trashSweep();render();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
- iload().then(()=>{ready=true;render();aqDay();sync();rt()})}
+ iload().then(()=>{ready=true;render();aqDay();if(!cfg.code)treeFix();setTimeout(()=>cpDay(raw),3000);sync();rt()})}
 if(typeof addEventListener=="function"){addEventListener("pagehide",()=>{stFlush()});document.addEventListener("visibilitychange",()=>{if(document.hidden)stFlush()})}
 // ---- images (IndexedDB en local, synchronisées avec le reste) ----
 const idb=(()=>{let p;return()=>p||(p=new Promise((res,rej)=>{if(typeof indexedDB=="undefined")return rej(0);const r=indexedDB.open("revis-img",1);r.onupgradeneeded=()=>r.result.createObjectStore("i");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))})();
@@ -2155,6 +2174,23 @@ const fmtMin=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padSt
 const recE=(i,ok,an)=>{const e=i.ev&&typeof i.ev=="object"?{...i.ev}:{},c=Array.isArray(e[DEV])?e[DEV]:[0,0];e[DEV]=[(+c[0]||0)+1,(+c[1]||0)+(ok?0:1)];i.ev=e;if(an){const L=LG(),d=day();L.h[d]=(L.h[d]||0)+1;L.u=hlc()}tc(i)};
 /* 25/12/2026 : une seule réponse par carte et par jour (la première) : revoir trois fois la même carte fraîche faisait monter le taux */
 const recR=(i,ok)=>{const d=day();if(!(i.st==2||(i.st==null&&i.d!=null))||i.l===d)return;const L=LG();if(!L.r)L.r={};const a=L.r[d]||[0,0];a[0]++;if(ok)a[1]++;L.r[d]=a;L.u=hlc()};
+/* 28/12/2026 : historique des réponses (révisions seulement, pas les examens ni « sans modifier le planning »). Une ligne de texte par réponse, dans des nœuds « log-<appareil>-y<n> » de 500 réponses :
+   k:"log" exprès, donc les anciennes versions les synchronisent sans y toucher et une restauration ne les efface pas. Un seul auteur par nœud, comme le journal.
+   Ligne : carte (empreinte paquet + question) · seconde (base 36) · note 1 à 4 · temps de réponse en secondes (0 = inconnu) · jours depuis la dernière révision (- = jamais vue) · stabilité et difficulté AVANT la note · type (f, q).
+   Aucun champ n'est ajouté aux cartes : la fusion n'est pas concernée. Changer le texte d'une question commence une nouvelle carte dans l'historique. */
+const YN=500,YRE=/^log-.+-y\d+$/,isHist=n=>n.k=="log"&&YRE.test(n.id);
+const yKey=(p,i)=>{const t=(p?p.id:"")+"|"+ikey(i);let a=2166136261;for(let j=0;j<t.length;j++){a^=t.charCodeAt(j);a=Math.imul(a,16777619)}return(a>>>0).toString(36)};
+let YI=null,YT=0,YL=null;
+/* carte affichée : l'heure de départ sert au temps de réponse ; inconnu si l'app est passée en arrière-plan entre-temps */
+const yShow=()=>{let i=null;if(view=="study"&&deck){if(deck.k=="fc")i=q&&q.length?deck.items[q[0]]:null;else if(val)return;else i=order&&idx<order.length?deck.items[order[idx]]:null}const k=i?yKey(null,i):null;if(k!==YI){YI=k;YT=k?Date.now():0}};
+function yAdd(i,g){YL=null;try{const p=deck.virt&&deck.own?deck.own.get(i):deck,pre="log-"+DEV+"-y";let k=-1;S.nodes.forEach(n=>{if(n.k=="log"&&String(n.id).startsWith(pre)){const m=+n.id.slice(pre.length);if(m>k)k=m}});
+  let L=k>=0?G(pre+k):null;if(!L||L.x||!Array.isArray(L.y)||L.y.length>=YN){L={id:pre+(k+1),p:"-",k:"log",h:{},y:[],u:hlc()};S.nodes.push(L)}
+  const now=Date.now(),dt=YI===yKey(null,i)&&YT?Math.min(300,Math.max(1,Math.round((now-YT)/1000))):0,e=[yKey(p,i),Math.floor(now/1000).toString(36),g,dt,i.l==null?"-":Math.max(0,day()-i.l),i.s>0?+(+i.s).toFixed(1):"-",i.df>0?+(+i.df).toFixed(1):"-",deck.k=="fc"?"f":"q"].join(" ");
+  L.y.push(e);L.u=hlc();YL=[L.id,e];YI=null}catch(e){}}
+/* annuler une note, ou « J'ai hésité » (la note 3 devient 2) : seule la dernière ligne écrite est touchée */
+const yUndo=r=>{const L=r&&G(r[0]);if(!L||!L.y)return;const j=L.y.lastIndexOf(r[1]);if(j<0)return;L.y.splice(j,1);L.u=hlc()},
+ yHes=()=>{const L=YL&&G(YL[0]);if(!L||!L.y)return;const j=L.y.lastIndexOf(YL[1]);if(j<0)return;const a=YL[1].split(" ");a[2]="2";L.y[j]=YL[1]=a.join(" ");L.u=hlc()},
+ yAll=()=>S.nodes.filter(n=>isHist(n)&&!n.x&&Array.isArray(n.y)).flatMap(n=>n.y.map(e=>{const a=String(e).split(" ");return{c:a[0],t:parseInt(a[1],36)*1000,g:+a[2],dt:+a[3]||0,el:a[4]=="-"?null:+a[4],s:a[5]=="-"?null:+a[5],df:a[6]=="-"?null:+a[6],k:a[7]=="q"?"qcm":"fc"}})).filter(r=>r.t>0&&r.g>=1&&r.g<=4).sort((a,b)=>a.t-b.t||(a.c<b.c?-1:1));
 // examen en cours : conservé si Safari recharge la page
 const EXK="revis-exam",exGet=()=>{try{return JSON.parse(localStorage.getItem(EXK))}catch(e){return null}},exClr=()=>{try{localStorage.removeItem(EXK)}catch(e){}};
 const exSave=()=>{if(view!="exam"||!ex||ex.done||!deck||!deck.own)return;try{localStorage.setItem(EXK,JSON.stringify({it:deck.items.map(i=>{const p=deck.own.get(i);return[p?p.id:null,p?p.items.indexOf(i):-1,ikey(i)]}),s:ex.s,i:ex.i,t0:ex.t0,end:ex.end,sd:QSD}))}catch(e){}};
@@ -2164,10 +2200,12 @@ const SB="https://yjhkaecnjyyhhbjjospa.supabase.co",SK="eyJhbGciOiJIUzI1NiIsInR5
 const hash=async c=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("revis:"+c)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 /* 27/11/2026 : ONL = hash du code dont les données en ligne ont été lues pendant cette ouverture de l'app.
    Toute écriture (push, envoi ou suppression d'image) est refusée tant que ONL ne correspond pas au code : rien ne part de la copie locale avant. */
-let ONL=null;const RPW=/^revis_(n_)?push2?$|^revis_img_(put|del)$/;
+let ONL=null,RTO=15e3;const RPW=/^revis_(n_)?push2?$|^revis_img_(put|del)$/;
 /* revis-own = empreinte (16 premiers caractères du hash) du code dont viennent les données de cet appareil, notée à chaque lecture en ligne */
 const OWK="revis-own",ownGet=()=>{try{return localStorage.getItem(OWK)}catch(e){return null}},ownSet=h=>{try{localStorage.setItem(OWK,h.slice(0,16))}catch(e){}};
-const rpc=async(f,b)=>{if(RPW.test(f)&&(!b||!ONL||b.p_hash!==ONL))throw new Error("nopull");const r=await fetch(SB+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:SK,Authorization:"Bearer "+SK,"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);const x=await r.text();return x?JSON.parse(x):null};
+const rpc=async(f,b)=>{if(RPW.test(f)&&(!b||!ONL||b.p_hash!==ONL))throw new Error("nopull");/* 28/12/2026 : sans réponse, l'appel est abandonné (15 s pour la version, 60 s sinon) ; avant, la synchronisation restait bloquée jusqu'à la fermeture de l'app */
+ const ac=new AbortController(),tt=setTimeout(()=>ac.abort(),RTO*(/_ver$/.test(f)?1:4));
+ try{const r=await fetch(SB+"/rest/v1/rpc/"+f,{signal:ac.signal,method:"POST",headers:{apikey:SK,Authorization:"Bearer "+SK,"Content-Type":"application/json"},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);const x=await r.text();return x?JSON.parse(x):null}catch(e){if(ac.signal.aborted)throw new Error("timeout");throw e}finally{clearTimeout(tt)}};
 /* 27/11/2026 : changement de compte. Les cartes de deux comptes ne sont jamais mélangées : une sauvegarde est exportée,
    la copie locale de l'ancien compte est effacée de l'appareil, puis les données du nouveau code sont lues en ligne. */
 function acctPend(){let o=null;try{o=JSON.parse(localStorage.getItem(SYK))}catch(e){}const ow=ownGet();
@@ -2183,7 +2221,7 @@ async function acctSwitch(c){if(busy){setTimeout(()=>acctSwitch(c),400);return}
  ONL=null;U=null;cur=0;view="browse";deck=null;ex=null;menu=pend=null;selm=false;selset.clear();AS=null;CF=null;
  IMG.forEach((v,k)=>{idel(k)});IMG.clear();UP=null;
  ["revis-last","revis-exam","revis-up","revis-cu0",SYK,OWK].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
- REC=[];try{await recPersist()}catch(e){}
+ REC=[];try{await recPersist()}catch(e){}await cpClear();
  S={n:10,nodes:[],gid:uid()};TDv++;setPull();persist();
  cfg.code=c;saveCfg();sm="";asRender();render();rt();await sync()}
 // ---- fusion de synchro : contenu par paquet (le plus récent), progression carte par carte (la révision la plus récente) ----
@@ -2365,7 +2403,7 @@ async function sync1(){
   lastV=await rpc("revis_ver",{p_hash:h});
   sm=syOkMsg();
   busy=false;ui(ch);return
- }catch(e){sm=syErr(e)}
+ }catch(e){sm=syErr(e);syRe(e)}
  busy=false;ui()}
 // ---- synchronisation par paquet : on ne reçoit que les nœuds modifiés depuis la dernière révision, on n'envoie que les siens ----
 // revis-sy2 (par appareil) : rev = dernière révision reçue, sv[id] = version (u) connue du serveur pour chaque nœud.
@@ -2374,9 +2412,13 @@ const SYK="revis-sy2",syGet=h=>{let o=null;try{o=JSON.parse(localStorage.getItem
 // syF = échecs consécutifs : à partir de 2 sans raison réseau, on évoque la mise en pause du projet Supabase gratuit
 let syF=0,syOk=0;
 const syErr=e=>{syF++;if(e&&e.message=="rec")return"Synchronisation en pause : "+recMsg;if(e&&/^4\d\d$/.test(e.message)&&e.message!="404")return"Le serveur a refusé la synchronisation (données trop volumineuses ?). Exporte une sauvegarde par sécurité.";
+ if(e&&e.message=="timeout"&&syF<2)return"Le serveur met trop de temps à répondre. Nouvel essai automatique.";
  if(typeof navigator!="undefined"&&navigator.onLine===false)return"Pas de connexion Internet. Tes révisions restent enregistrées sur cet appareil et seront synchronisées au retour du réseau.";
  if(syF>=2)return"Le serveur ne répond pas alors que tu es connecté à Internet. Si l\'app n\'a été ouverte sur aucun appareil depuis plus de 7 jours, le serveur gratuit (Supabase) s\'est sans doute mis en pause : relance le projet « Mes révisions » depuis supabase.com (bouton « Restore »), puis touche « Synchroniser maintenant ». Tes données ne sont pas perdues.";
  return"Échec de la synchronisation (réseau ?). Réessaie."};
+/* après un échec : nouvel essai seul, de plus en plus espacé (30 s à 5 min), et tout de suite au retour du réseau ; pas si le serveur a refusé les données */
+let syT=null;const syRe=e=>{clearTimeout(syT);if(e&&/^4\d\d$/.test(e.message)&&!/^4(08|29)$/.test(e.message))return;syT=setTimeout(()=>{if(syF&&!document.hidden)sync()},Math.min(3e5,15e3*2**Math.min(syF,5)))};
+if(typeof addEventListener=="function")addEventListener("online",()=>{if(syF)sync()});
 const syOkMsg=()=>{syF=0;syOk=Date.now();return"Synchronisé à "+new Date().toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"})};
 const sySt=()=>!cfg.code?"":busy?"busy":syF?"err":syOk?"ok":"idle";
 const sydL=st=>({busy:"Synchronisation en cours",err:"Synchronisation en échec : voir les réglages",ok:"Synchronisé",idle:"Synchroniser"})[st]||"";
@@ -2424,8 +2466,8 @@ async function sync(){
   baseUp(bsn,KO);
   if(KO.size||oth){ui(ch);busy=false;if(++koN<8)return sync();koN=0;setTimeout(sync,2000+Math.random()*2000);return}koN=0;
   sm=syOkMsg();
-  busy=false;aqDay();ui(ch);if(PENDG.size)setTimeout(sync,3000);return
- }catch(e){sm=syErr(e)}
+  busy=false;aqDay();treeFix();ui(ch);if(PENDG.size)setTimeout(sync,3000);return
+ }catch(e){sm=syErr(e);syRe(e)}
  busy=false;ui()}
 let lpt=0;async function poll(){if(!cfg.code||document.hidden||busy||!ready)return;if(Date.now()-lpt<(ws&&ws.readyState==1?3e4:2e4))return;lpt=Date.now();try{const v=await rpc(V2?"revis_n_ver":"revis_ver",{p_hash:await H()});if(v&&v!==lastV)sync()}catch(e){}}
 async function rt(){if(!cfg.code||ws||typeof WebSocket!="function")return;try{const h=await H();tp="realtime:revis-"+h.slice(0,32);ws=new WebSocket(SB.replace("https","wss")+"/realtime/v1/websocket?apikey="+SK+"&vsn=1.0.0");
@@ -2658,13 +2700,13 @@ const A={
   old=()=>{let r=false;try{const t=$("pr");t.removeAttribute("readonly");t.select();t.setSelectionRange(0,t.value.length);r=document.execCommand("copy");t.setAttribute("readonly","");t.blur()}catch(e){}r?ok():ko()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(PR).then(ok,old);else old()},
  flip(k){back=!back;fl=k!=="k";render()},
- no(){if(cfg.srs&&!deck.free)return A.rate(1);const i=deck.items[q[0]];if(cfg.hc<6){cfg.hc++;saveCfg()}if(!deck.free){rec(i,false);save()}q.push(q.shift());back=false;render()},
- rate(g){g=+g;const i=deck.items[q[0]];if(!i)return;if(cfg.hc<6){cfg.hc++;saveCfg()}rec(i,g>1);recR(i,g>1);const p=opts(i)[g-1];applyP(i,p);save();const c=q.shift();
+ no(){if(cfg.srs&&!deck.free)return A.rate(1);const i=deck.items[q[0]];if(cfg.hc<6){cfg.hc++;saveCfg()}if(!deck.free){yAdd(i,1);rec(i,false);save()}q.push(q.shift());back=false;render()},
+ rate(g){g=+g;const i=deck.items[q[0]];if(!i)return;if(cfg.hc<6){cfg.hc++;saveCfg()}yAdd(i,g);rec(i,g>1);recR(i,g>1);const p=opts(i)[g-1];applyP(i,p);save();const c=q.shift();
   if(p.m){q.splice(Math.min(q.length,p.m<=1?2:p.m<=6?4:p.m<=10?7:9),0,c)}else known++;
   back=false;if(!q.length&&!deck.virt){deck.last="terminé";deck.u=hlc();save()}render()},
- yes(){if(cfg.srs&&!deck.free)return A.rate(3);const i=deck.items[q[0]];if(cfg.hc<6){cfg.hc++;saveCfg()}if(!deck.free){rec(i,true);save()}q.shift();known++;back=false;if(!q.length&&!deck.virt){deck.last="terminé";deck.u=hlc();save()}render()},
+ yes(){if(cfg.srs&&!deck.free)return A.rate(3);const i=deck.items[q[0]];if(cfg.hc<6){cfg.hc++;saveCfg()}if(!deck.free){yAdd(i,3);rec(i,true);save()}q.shift();known++;back=false;if(!q.length&&!deck.virt){deck.last="terminé";deck.u=hlc();save()}render()},
  opt(i){if(val)return;sel[i]=!sel[i];render()},
- val(){if(val||!qvOk())return;val=true;const it=deck.items[order[idx]],ok=po(it).every((o,i)=>!!sel[i]===!!o.k);sfx(ok?"ok":"ko");if(ok)score++;else wrong.push(order[idx]);if(!deck.free){rec(it,ok);if(cfg.srs){recR(it,ok);vprev=ok?cp(it):null;hesd=false;let p=opts(it)[ok?2:0];if(ok&&p.m)p={...p,st:2,k:null,m:0,iv:fI(p.s)};applyP(it,p)}save()}
+ val(){if(val||!qvOk())return;val=true;const it=deck.items[order[idx]],ok=po(it).every((o,i)=>!!sel[i]===!!o.k);sfx(ok?"ok":"ko");if(ok)score++;else wrong.push(order[idx]);if(!deck.free){yAdd(it,ok?3:1);rec(it,ok);if(cfg.srs){recR(it,ok);vprev=ok?cp(it):null;hesd=false;let p=opts(it)[ok?2:0];if(ok&&p.m)p={...p,st:2,k:null,m:0,iv:fI(p.s)};applyP(it,p)}save()}
   anp=!!(cfg.an&&ok);render();if(anp){const t=++ant,i0=idx,o0=order;setTimeout(()=>{if(t===ant&&anp&&view=="study"&&val&&idx===i0&&order===o0)A.next()},1500)}},
  /* 23/12/2026 (demande d'Idriss) : pendant le passage automatique après un sans-faute, toucher l'écran (ou une touche du clavier) l'arrête, pour cette question seulement */
  anx(){if(!anp)return false;anp=false;ant++;const b=document.querySelector("#app .dock .b.ok.an");if(b){b.classList.remove("an");b.insertAdjacentHTML("beforebegin",'<span class="anst" role="status">Passage automatique arrêté</span>')}return true},
@@ -2708,7 +2750,7 @@ const A={
  cok(){try{localStorage.setItem("revis-codeok","1")}catch(e){}render()},
  cuall(){const o=optN();if(cuAct()){delete o.cu;o.u=hlc();save()}else{cfg.cud=day();saveCfg()}render();flash("Tout ton retard est proposé dans « Réviser »")},
  cusp(){const o=optMk();o.cu={d0:day(),n:3};o.u=hlc();save();render();const k=rvLeft();flash("Retard étalé sur 3 jours : "+k+(k>1?" révisions":" révision")+" aujourd\'hui")},
- hes(){if(!val||!vprev||hesd||!deck||deck.free||!cfg.srs)return;const it=deck.items[order[idx]];if(!it)return;copyP(it,vprev);applyP(it,opts(it)[1]);it.t=hlc();it.w=DEV;tc(it);hesd=true;anp=false;ant++;save();render()},
+ hes(){if(!val||!vprev||hesd||!deck||deck.free||!cfg.srs)return;const it=deck.items[order[idx]];if(!it)return;yHes();copyP(it,vprev);applyP(it,opts(it)[1]);it.t=hlc();it.w=DEV;tc(it);hesd=true;anp=false;ant++;save();render()},
  fs(v){cfg.fs=+v;saveCfg();setFs();render()},
  fx(){const it=curIt();if(!it)return;const own=deck.virt&&deck.own?deck.own.get(it):deck;if(!own||!own.items)return;if(it.fx)delete it.fx;else it.fx=1;own.u=hlc();save();
   const b=document.querySelector(".fxb");if(b){b.classList.toggle("on",!!it.fx);b.setAttribute("aria-pressed",String(!!it.fx));b.setAttribute("aria-label",fxL(it.fx));b.title=fxL(it.fx)}
@@ -2729,11 +2771,14 @@ const A={
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);bkMark();bm="Sauvegarde exportée : "+name;render()},
  rst(){$("fb").click()},
  rsx(){rs=null;bm="";render()},
+ async cpr(d){AS={k:"nxp",w:"bk"};let o=null;try{o=JSON.parse(await idbGet("C:"+d))}catch(e){}if(!o||!Array.isArray(o.nodes)){bm="Cette copie est illisible.";render();return}
+  rs={nodes:o.nodes,np:o.nodes.filter(n=>n.k=="fc"||n.k=="qcm").length,date:new Date(o.date).toLocaleDateString("fr",{day:"numeric",month:"long",year:"numeric"})};bm="";render()},
  async rsok(){if(!rs||RSB)return;RSB=true;try{const R=rs,cur0=S.nodes.filter(n=>isPack(n)&&!n.x&&n.items&&n.items.length).map(p=>recPack(p));
   if(cur0.length&&!(await recSave([recEntry("avant-restauration",cur0,"État complet de cet appareil avant la restauration")]))){bm="Restauration bloquée. "+recMsg;render();return}
   const g=hlc(),ids=new Set(R.nodes.map(n=>n.id));
   S.nodes.forEach(n=>{if(n.k!="log"&&!n.x&&!ids.has(n.id)){n.x=1;n.u=g;n.gn=g;n.gw=DEV;n.gc=1;delete n.items;if(n.k=="img"){IMG.delete(n.id);idel(n.id)}}});
-  R.nodes.forEach(b=>{if(b.k=="log")return;const c={...b,u:g,gn:g,gw:DEV,gc:1,hu:g,pu:g,ou:g};if(isPack(c)&&c.items)c.items=c.items.map(x=>({...x,t:g,w:DEV}));if(c.k=="img"){if(c.d){IMG.set(c.id,c.d);iput(c.id,c.d)}delete c.d}const i=S.nodes.findIndex(n=>n.id==c.id);if(i>=0)S.nodes[i]=c;else S.nodes.push(c)});
+  /* journaux et historique : jamais remplacés, mais repris s'ils manquent (nouvel appareil) */
+  R.nodes.forEach(b=>{if(b.k=="log"){if(!G(b.id))S.nodes.push({...b});return}const c={...b,u:g,gn:g,gw:DEV,gc:1,hu:g,pu:g,ou:g};if(isPack(c)&&c.items)c.items=c.items.map(x=>({...x,t:g,w:DEV}));if(c.k=="img"){if(c.d){IMG.set(c.id,c.d);iput(c.id,c.d)}delete c.d}const i=S.nodes.findIndex(n=>n.id==c.id);if(i>=0)S.nodes[i]=c;else S.nodes.push(c)});
   rs=null;cur=0;bm="Sauvegarde restaurée.";save();render()}finally{RSB=false}},
  /* récupération locale : export, ajout explicite comme nouveaux paquets, suppression explicite */
  rcx(k){const e=REC.find(x=>x.k===k);if(!e)return;const data={app:"mes-revisions",type:"recuperation",date:new Date(e.at).toISOString(),nature:e.kind,note:e.note,paquets:e.packs},name="recuperation-"+new Date(e.at).toISOString().slice(0,10)+".json",blob=new Blob([JSON.stringify(data)],{type:"application/json"});
@@ -3220,7 +3265,7 @@ const NXHELP={
  nx:"Accueil épuré : tes dossiers d\'abord, Réviser en bas de l\'écran, Réglages en groupes.",
  fh:"Une pastille de la couleur du dossier derrière son icône, en liste, en icônes et en colonnes. Un sous-dossier sans couleur prend celle de son dossier.",
  ipad:"Désactivée : l\'app s\'affiche comme sur un téléphone, centrée."};
-const bkUI=()=>(rs?'<p class="help">Sauvegarde du '+esc(rs.date)+' : '+rs.np+' paquet'+(rs.np>1?"s":"")+'. Elle remplacera toutes tes données actuelles'+(cfg.code?', y compris sur tes autres appareils synchronisés':'')+'.</p><div class="menu"><button data-a="rsx">Annuler</button><button class="dg" data-a="rsok">Remplacer mes données</button></div>':'<p class="help">Un fichier JSON avec tous tes dossiers, paquets, images et ta progression. '+bkInfo()+'</p><div class="menu"><button data-a="exp">Exporter</button><button data-a="rst">Restaurer</button></div>')+(bm?'<p class="help">'+esc(bm)+'</p>':'')+(rs?'':recHTML());
+const bkUI=()=>(rs?'<p class="help">Sauvegarde du '+esc(rs.date)+' : '+rs.np+' paquet'+(rs.np>1?"s":"")+'. Elle remplacera toutes tes données actuelles'+(cfg.code?', y compris sur tes autres appareils synchronisés':'')+'.</p><div class="menu"><button data-a="rsx">Annuler</button><button class="dg" data-a="rsok">Remplacer mes données</button></div>':'<p class="help">Un fichier JSON avec tous tes dossiers, paquets, images et ta progression. '+bkInfo()+'</p><div class="menu"><button data-a="exp">Exporter</button><button data-a="rst">Restaurer</button></div>')+(bm?'<p class="help">'+esc(bm)+'</p>':'')+(rs?'':cpHTML()+recHTML());
 const recLbl=e=>({"avant-restauration":"Avant une restauration","avant-remise-a-zero":"Avant une remise à zéro","ancienne-generation":"Ajouts hors ligne écartés","conflit-contenu":"Modifications écartées (conflit)"})[e.kind]||e.kind;
 const recHTML=()=>!REC.length?"":'<h2 class="h2">Récupération ('+REC.length+')</h2><p class="help">Copies de sécurité gardées sur cet appareil seulement : jamais synchronisées, jamais réinjectées automatiquement.</p>'+REC.slice().reverse().map(e=>'<p class="help"><b>'+esc(recLbl(e))+'</b><br>'+esc(new Date(e.at).toLocaleDateString("fr",{day:"numeric",month:"long",year:"numeric"}))+' · '+e.packs.length+(e.packs.length>1?" paquets":" paquet")+', '+e.n+(e.n>1?" cartes":" carte")+(e.packs.length==1?' · '+esc(e.packs[0].name):'')+'</p><div class="menu"><button data-a="rcx" data-v="'+esc(e.k)+'">Exporter</button><button data-a="rca" data-v="'+esc(e.k)+'">Ajouter comme paquets</button><button class="dg" data-a="rcd" data-v="'+esc(e.k)+'">Supprimer</button></div>').join("");
 function nxSetHTML(){let sp=SETP;const C=NXC;if(sp=="sync"||sp=="bk"){AS={k:"nxp",w:sp};SETP=sp=null}
@@ -3484,7 +3529,7 @@ function nxStats(){const T=day(),L=sxLogs(),ps=sxPacks(),w=typeof innerWidth=="n
 /* nouvelle apparence : dossier de la carte en haut à gauche (point de couleur + nom), catégorie à droite */
 function nxFd(c){const own=deck.virt&&deck.own?deck.own.get(c):deck,f=own&&own.p?G(own.p):null,col=f?fcol(f):"";
  return '<span class="nxfd"'+(col?' style="--fc:'+esc(col)+'"':'')+'><i class="dt" aria-hidden="true"></i><span class="vh">Dossier : </span><span class="fn">'+esc(f?f.name:"Accueil")+'</span>'+(c.c?'<span class="vh">, catégorie : </span><span class="cat">'+esc(c.c)+'</span>':'')+'</span><span class="vh">. </span>'}
-function render(){const mPv=document.querySelector("#app .pvm"),mL=moList(1),mD=!!document.querySelector("#app .done"),mV=!!document.querySelector("#app .qb.vld");dgPark();RDAY=day();RM={k:new Map(),c:new Map(),d:new Map()};try{capAll()}catch(e){}try{render0()}finally{RM=null}
+function render(){const mPv=document.querySelector("#app .pvm"),mL=moList(1),mD=!!document.querySelector("#app .done"),mV=!!document.querySelector("#app .qb.vld");dgPark();RDAY=day();RM={k:new Map(),c:new Map(),d:new Map()};try{capAll()}catch(e){}try{render0()}finally{RM=null}yShow();
 
  nxNew();dgMark();if(cfg.nx){nxFit();requestAnimationFrame(nxFit)}else nxBbRender();
  document.documentElement.classList.toggle("hasdk",!!document.querySelector("#app .dock:not(.g4)"));
@@ -3610,8 +3655,8 @@ function render0(){
 let rzt;if(typeof addEventListener=="function")addEventListener("resize",()=>{clearTimeout(rzt);rzt=setTimeout(()=>{if(view=="browse"&&cfg.vw=="cols")render()},150)});
 setTh();setIp();setDens();setFs();setLt();setDesk();setNx();boot();document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();else if(cfg.code&&tm){clearTimeout(tm);sync()}});
 /* A6 : si le jour logique a changé depuis le dernier dessin (RDAY) — app restée ouverte, retour au premier plan, changement d'heure — l'accueil et les statistiques sont redessinés ; jamais pendant une séance, un examen ou une édition (saisie en cours) */
-const dayChk=()=>{if(day()===RDAY)return;aqDay();if(typeof ready!="undefined"&&ready&&(view=="browse"||view=="stats"))render()};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayChk()});addEventListener("focus",dayChk);addEventListener("pageshow",dayChk);setInterval(dayChk,30000);
+const dayChk=()=>{if(day()===RDAY)return;aqDay();cpDay();if(typeof ready!="undefined"&&ready&&(view=="browse"||view=="stats"))render()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)YT=0;else dayChk()});addEventListener("focus",dayChk);addEventListener("pageshow",dayChk);setInterval(dayChk,30000);
 /* thème automatique (aucun choix enregistré : TH vide) : suit le système en direct, sans rendu complet ni écriture (stockage, synchro) ; un choix manuel (TH) reste prioritaire */
 if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: dark)"),f=()=>{if(TH)return;const R=document.documentElement,o=R.dataset.theme;setTh();if(R.dataset.theme===o)return;const d=dark();
  document.querySelectorAll(".nxths").forEach(b=>{b.setAttribute("aria-checked",String(d));[...b.children].forEach((e,n)=>{e.classList.toggle("on",n?d:!d);if(!e.className)e.removeAttribute("class")})});
@@ -3724,7 +3769,7 @@ if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: da
    if(inUndo)return o.call(A,v);
    var s=snap();inUndo=true;
    try{o.call(A,v)}finally{inUndo=false}
-   if(s){if(!s.deck.free){var L2=LG();s.lh2=L2.h[s.ld];s.lr2=L2.r&&L2.r[s.ld]?L2.r[s.ld].slice():null}U.push(s);if(U.length>15)U.shift()}
+   if(s){if(!s.deck.free){var L2=LG();s.lh2=L2.h[s.ld];s.lr2=L2.r&&L2.r[s.ld]?L2.r[s.ld].slice():null;s.y=YL}U.push(s);if(U.length>15)U.shift()}
    sync();
   };
  });
@@ -3739,7 +3784,7 @@ if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: da
   if(!s.deck.free){s.it.t=hlc();s.it.w=DEV;if(s.own)s.own.u=hlc();
    var L=LG(),dh=(s.lh2||0)-(s.lh||0),h=(L.h[s.ld]||0)-dh;if(h>0)L.h[s.ld]=h;else delete L.h[s.ld];
    if(L.r&&L.r[s.ld]){var a=L.r[s.ld],p0=s.lr||[0,0],p1=s.lr2||p0,c0=a[0]-(p1[0]-p0[0]),c1=a[1]-(p1[1]-p0[1]);if(c0>0)L.r[s.ld]=[c0,Math.max(0,c1)];else delete L.r[s.ld]}
-   L.u=hlc();
+   L.u=hlc();yUndo(s.y);
   try{if(s.nw==null)localStorage.removeItem("revis-new");else localStorage.setItem("revis-new",s.nw)}catch(e){}}
   back=true;if(!s.deck.free)save();render();
  };
@@ -5432,9 +5477,11 @@ html body :is(#asd,.asdx) .sxcal i.l0{background:color-mix(in srgb,var(--ink) 9%
  html[data-nx="1"] body #app .sxgr>.sx7:has(+.sx5){grid-column:span 7}html[data-nx="1"] body #app .sxgr>.sx7+.sx5{grid-column:span 5}
  html[data-nx="1"] body #app .sxhero.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:34px;align-items:center}}
 @media (prefers-contrast:more){html body{--sxba:#4c655a}html[data-theme="dark"] body{--sxba:#8fb3a3}}
+/* 28/12/2026 : copies automatiques, deux lignes par bouton */
+html body :is(#asd,.asdx) .menu button[data-a="cpr"]{min-height:60px;padding-block:8px;line-height:1.3;border-radius:16px}html body :is(#asd,.asdx) .menu button[data-a="cpr"] small{font-size:14px;font-weight:400}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-26a";
+const BUILD="2026-12-28a";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
