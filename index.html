@@ -2716,7 +2716,7 @@ const A={
  next(){anp=false;ant++;idx++;sel={};val=false;vprev=null;hesd=false;if(idx>=order.length&&!deck.virt&&order.length==deck.items.length){deck.last=score+"/"+order.length;deck.u=hlc();save()}render()},
  redo(){startQ(wrong.slice())},
  restart(){if(deck&&deck.free)return A.fre();A.st(0,rmode)},
- stats(){view="stats";menu=pend=null;hmSel=null;om=false;render();scrollTo(0,0);if(cfg.code)setTimeout(sync,0)},
+ stats(){XD=null;view="stats";menu=pend=null;hmSel=null;om=false;render();scrollTo(0,0);if(cfg.code)setTimeout(sync,0)},
  hard(t){const own=new Map(),items=[];hardList().forEach(({i,p})=>{if(p.k==t){own.set(i,p);items.push(i)}});if(!items.length)return;deck={virt:1,own,name:"Cartes qui te résistent",k:t,items};A.st(1)},
  edit(id){ed={id};view="edit";menu=pend=null;render();scrollTo(0,0)},
  pimg(v){const[i,f]=v.split(":");pk={t:"card",id:ed.id,i:+i,f};$("fi").click()},
@@ -2793,7 +2793,7 @@ const A={
 };
 // ---- navigation : historique du navigateur (bouton retour, geste retour) ----
 let hs=[],hpop=false,hign=0;
-const lk=()=>view=="browse"?"b:"+cur:view=="stats"?"st:"+cur:view=="edit"?"e:"+(ed&&ed.id):view=="study"?"s":view=="exam"?"x":view=="set"&&SETP?"set:"+SETP:view;
+const lk=()=>view=="browse"?"b:"+cur:view=="stats"?(XD?"sd:":"st:")+cur:view=="edit"?"e:"+(ed&&ed.id):view=="study"?"s":view=="exam"?"x":view=="set"&&SETP?"set:"+SETP:view;
 function hsync(){if(typeof history=="undefined"||!history.pushState)return;const k=lk(),st={k,c:cur};
  try{if(!hs.length){hs=[k];history.replaceState(st,"");return}
  if(hpop){hpop=false;if(hs[hs.length-1]!==k){hs[hs.length-1]=k;history.replaceState(st,"")}return}
@@ -2805,7 +2805,7 @@ function restore(s){const i=s.k.indexOf(":"),p=i<0?s.k:s.k.slice(0,i),v=i<0?"":s
  menu=pend=null;om=false;dr=null;if(AS){AS=null;CF=null}
  if(p=="b")return A.cd(G(v)&&!G(v).x?v:0);
  cur=G(s.c)&&!G(s.c).x?s.c:0;
- if(p=="st"){view="stats";hmSel=null}else if(p=="set"){view="set";SETP=v||null}else if(p=="trash")view="trash";
+ if(p=="st"||p=="sd"){view="stats";hmSel=null;XD=p=="sd"?XD||"o":null}else if(p=="set"){view="set";SETP=v||null}else if(p=="trash")view="trash";
  else if(p=="e"&&G(v))(ed={id:v},view="edit");
  else if(p=="s"&&deck)view="study";
  else if(p=="x"&&ex&&deck){view="exam";if(!ex.done){clearInterval(xt);xt=setInterval(tick,500)}}
@@ -3320,7 +3320,8 @@ A.nxh=k=>{if(NXH.has(k))NXH.delete(k);else NXH.add(k);render()};
 A.nxsp=v=>{if(view!="set"&&v){AS={k:"nxp",w:v};return asRender()}SETP=v||null;render();scrollTo(0,0)};
 {const o=A.set;A.set=function(){if(view=="set"){SETP=null;return A.cd(cur)}SETP=null;return o.apply(this,arguments)}}
 // 20/10/2026 : re-toucher l'icône Statistiques depuis les Statistiques en sort (comme Réglages)
-{const o=A.stats;A.stats=function(){if(view=="stats"){return A.cd(cur)}return o.apply(this,arguments)}}
+{const o=A.stats;A.stats=function(){if(view=="stats"&&!XD){return A.cd(cur)}return o.apply(this,arguments)}}
+A.xhd=()=>{XD=XD||"o";render();scrollTo(0,0)};{const fo=(a,v)=>{render();const b=document.querySelector('#app [data-a="'+a+'"][data-v="'+v+'"]');if(b)b.focus({preventScroll:true})};A.xht=v=>{XD=v;fo("xht",v)};A.xhp=v=>{XP=+v;fo("xhp",v)}}
 A.sxo=v=>{hmSel=null;AS={k:"sx",w:v};asRender()};
 A.sxe=v=>{AS=innerWidth<700||document.querySelector("#asd .sxls")?{k:"sx",w:"card"}:null;A.cpe(v)};
 A.hmd=v=>{hmSel=+v;AS={k:"sx",w:"reg"};asRender()};
@@ -3465,6 +3466,56 @@ function sxMem(L,T,hard){const[n,k]=sxRet(L,T-29,T),tg=Math.round((cfg.rt||.9)*1
  SXD.ln=W.filter(Boolean).length>1?{W,T,tg}:null;
  return'<section class="sxc sx5"><h2>'+rp+' % de révisions réussies</h2><p class="sxs">Sur 30 jours. Tu vises '+tg+'\u00a0%.'+tr+'</p>'+(SXD.ln?'<div class="sxp sxv" data-g="ln" tabindex="0" role="img" aria-label="Par semaine, de la plus ancienne à la plus récente : '+W.map(w=>w?Math.round(w.p*100)+" %":"trop peu de réponses").join(", ")+'"><div class="sxsv"></div><p class="sxcp ov"></p></div>':"")+'</section>'}
 /* dessin des deux courbes à la largeur réelle (texte toujours à 12 et 14 px) ; refait au redimensionnement */
+/* 28/12/2026 : « Détails » (maquettes B et C) : période et quatre chiffres en haut, chaque chiffre ouvre son graphique et son tableau. Tout vient de l'historique des réponses (yAll), aucun rapport par matière.
+   XD = sujet ouvert (o oubli, n notes, t temps, h heures), null = écran Statistiques ; XP = période en jours, 0 = tout. Rien n'est dit d'un écart qui peut venir du hasard. */
+let XD=null,XP=30,XC=null;
+const XMIN=200,XHB=[[1,1,"1 j","le lendemain"],[2,3,"2-3 j","après 2 ou 3 jours"],[4,7,"4-7 j","après 4 à 7 jours"],[8,14,"8-14 j","après 8 à 14 jours"],[15,30,"15-30 j","après 15 à 30 jours"],[31,1e9,"31 j +","après plus de 30 jours"]],
+ xhRow=()=>cfg.srs?'<button type="button" class="sxli" data-a="xhd">'+ic("search",20)+'<b>Détails</b><span>Oubli, notes, temps, heures</span>'+ic("cr",15)+'</button>':"",
+ xhAll=()=>{const k=S.nodes.filter(isHist).map(n=>n.id+n.u+"/"+(n.y||[]).length).join();if(!XC||XC.k!==k)XC={k,v:yAll()};return XC.v},
+ xhMed=a=>{if(!a.length)return 0;const b=a.slice().sort((p,q)=>p-q);return b[b.length>>1]},xhPc=x=>Math.round(x*100)+"\u00a0%",xhOk=a=>a.filter(y=>y.g>1).length/a.length,
+ xhT=a=>a.filter(y=>y.dt>0).map(y=>y.dt),xhS=a=>a.length?xhMed(a)+"\u00a0s":"–",xhH=h=>h%24+"\u00a0h",
+ xhTab=(h,r)=>'<table class="xht"><thead><tr>'+h.map(t=>'<th scope="col">'+t+'</th>').join("")+'</tr></thead><tbody>'+r.map(l=>'<tr>'+l.map((t,j)=>j?'<td>'+t+'</td>':'<th scope="row">'+t+'</th>').join("")+'</tr>').join("")+'</tbody></table>',
+ xhMin=(a,on)=>{const m=Math.max(...a,1e-9);return'<span class="xhm" aria-hidden="true">'+a.map((v,j)=>'<i'+(j===on?' class="on"':"")+' style="height:'+(v>0?Math.max(6,Math.round(v/m*100)):0)+'%"></i>').join("")+'</span>'},
+ xhLo=a=>Math.max(0,Math.min(60,Math.floor((Math.min(...a)*100-6)/10)*10)),
+ xhG=(g,l,c)=>'<div class="sxp sxv xhv" data-g="'+g+'" tabindex="0" role="img" aria-label="'+esc(l)+'"><div class="sxsv"></div></div>'+(c||"")+'<p class="sxcp xhc"></p>';
+/* chaque sujet rend : t valeur courte, l légende, m mini-graphique, h titre, s phrase, g graphique, b tableau */
+function xhO(Y){const R=Y.filter(y=>y.el>=1&&y.s>0).map(y=>({...y,r:fR(y.el,y.s)}));if(R.length<50)return{t:"–",l:"retenu",m:"",h:"Pas encore assez de révisions",s:"Il faut 50 cartes revues un autre jour pour comparer l\'oubli prévu et l\'oubli réel. Tu en as "+R.length+" sur cette période."};
+ const av=a=>a.reduce((x,y)=>x+y.r,0)/a.length,P=av(R),O=xhOk(R),B=XHB.map(b=>{const a=R.filter(y=>y.el>=b[0]&&y.el<=b[1]);return{b,n:a.length,p:a.length?av(a):0,o:a.length?xhOk(a):0}}).filter(q=>q.n),V=B.filter(q=>q.n>=20),d=O-P,se=Math.sqrt(P*(1-P)/R.length);
+ let s="C\'est conforme à la prévision.";if(Math.abs(d)>=Math.max(.02,2*se)){const w=V.slice().sort((a,b)=>d<0?(a.o-a.p)*a.n-(b.o-b.p)*b.n:(b.o-b.p)*b.n-(a.o-a.p)*a.n)[0];s=w?"L\'écart vient surtout des cartes revues "+w.b[3]+" : "+xhPc(w.o)+" au lieu de "+xhPc(w.p)+".":d<0?"Tu oublies un peu plus que prévu.":"Tu retiens mieux que prévu."}
+ SXD.xo=V.length>1?{dr:(W,tx,pa)=>{const H=W>=460?250:200,A=4,Rr=44,lo=xhLo(V.flatMap(q=>[q.o,q.p])),y=v=>14+(1-(v*100-lo)/(100-lo))*(H-42),st=(W-A-Rr)/V.length,x=i=>A+st*(i+.5),e=V.length-1,dn=V[e].o<=V[e].p;
+  return[[lo,(lo+100)/2,100].map(v=>'<path class="sxax" d="M'+A+' '+y(v/100)+'H'+(W-Rr)+'"/>'+tx(W,y(v/100)+4,v+" %",{a:"end"})).join("")+pa(V.map((q,i)=>[x(i),y(q.p)]),"sxgo")+pa(V.map((q,i)=>[x(i),y(q.o)]),"sxl1")+V.map((q,i)=>'<circle class="sxpt" cx="'+x(i).toFixed(1)+'" cy="'+y(q.o).toFixed(1)+'" r="5"/>'+(W<270&&V.length>5&&i%2?"":tx(x(i),H-6,W<460?q.b[2].replace(" j",""):q.b[2],{a:"middle"}))).join("")+tx(x(e),y(V[e].o)+(dn?21:-11),xhPc(V[e].o),{c:"b",a:"middle"}),H,V.map((q,i)=>[x(i),"Revues "+q.b[3]+" : "+xhPc(q.o)+" retenues, "+xhPc(q.p)+" prévues"])]}}:null;
+ return{t:xhPc(O),l:"retenu, "+xhPc(P)+" prévus",m:xhMin(B.map(q=>q.n>=20?q.o:0),-1),h:"Tu retiens "+xhPc(O)+" de tes cartes, "+xhPc(P)+" étaient prévus",s,
+  g:SXD.xo?xhG("xo","Rappel réel et prévu selon le délai : "+V.map(q=>q.b[2]+", "+xhPc(q.o)+" au lieu de "+xhPc(q.p)).join(" ; "),'<p class="xhl" aria-hidden="true"><span><i class="ln"></i>réel</span><span><i class="ln pv"></i>prévu</span></p>'):"",
+  b:xhTab(["Révisée après","Prévu","Réel","Réponses"],B.map(q=>[q.b[2],xhPc(q.p),q.n>=20?"<b>"+xhPc(q.o)+"</b>":"–",sxN(q.n)]))+(V.length<B.length?'<p class="sxs">« – » : moins de 20 réponses.</p>':"")}}
+function xhN(Y){const F=Y.filter(y=>y.k=="fc"),NM=["Oubliée","Difficile","Bien","Facile"],G=a=>[1,2,3,4].map(g=>a.filter(y=>y.g==g).length);if(F.length<50)return{t:"–",l:"flashcards",m:"",h:"Pas encore assez de flashcards notées",s:"Les QCM n\'ont pas ces quatre notes. Il faut 50 flashcards, tu en as "+F.length+" sur cette période."};
+ const g=G(F),n=F.length,mx=g.indexOf(Math.max(...g)),bar=(t,a)=>{if(a.length<20)return"";const q=G(a);return'<div class="xhb"><span>'+t+'</span><div role="img" aria-label="'+NM.map((m,j)=>m+" "+xhPc(q[j]/a.length)).join(", ")+'">'+q.map((v,j)=>v?'<i class="g'+(j+1)+'" style="flex:'+v+' 1 0">'+(v/a.length*(innerWidth-74)>=(SXW?46:39)?xhPc(v/a.length):"")+'</i>':"").join("")+'</div></div>'};
+ return{t:xhPc(g[mx]/n),l:"notées « "+NM[mx]+" »",m:xhMin(g,mx),h:"« "+NM[mx]+" » : "+xhPc(g[mx]/n)+" de tes notes",s:g[1]/n>=.15?"« Difficile » compte comme une réussite. Si tu avais oublié la réponse, touche plutôt « Oubliée ».":"Sur les flashcards, selon le temps passé depuis la dernière révision.",
+  g:'<div class="xhbs">'+bar("Jamais vues",F.filter(y=>y.el==null))+bar("Revues avant 8 jours",F.filter(y=>y.el!=null&&y.el<8))+bar("Revues après 8 jours ou plus",F.filter(y=>y.el>=8))+'<p class="xhl" aria-hidden="true">'+NM.map((m,j)=>'<span><i class="g'+(j+1)+'"></i>'+m+'</span>').join("")+'</p></div>',
+  b:xhTab(["Note","Part","Réponses","Temps"],NM.map((m,j)=>[m,"<b>"+xhPc(g[j]/n)+"</b>",sxN(g[j]),xhS(xhT(F.filter(y=>y.g==j+1)))]))}}
+function xhD(Y){const K={fc:Y.filter(y=>y.k=="fc"&&y.dt),qcm:Y.filter(y=>y.k=="qcm"&&y.dt)},f=K.fc.length>=30,q=K.qcm.length>=30;if(!f&&!q)return{t:"–",l:"par carte",m:"",h:"Pas encore assez de temps mesurés",s:"Le temps n\'est pas compté quand tu quittes l\'app pendant une carte. Il faut 30 réponses mesurées."};
+ const A=f?K.fc:K.qcm,sp=f?5:10,N=13,C=Array(N).fill(0),md=xhMed(xhT(A)),tot=Math.round(Y.reduce((a,y)=>a+y.dt,0)/60),un=f?"carte":"question";A.forEach(y=>C[Math.min(N-1,Math.floor(y.dt/sp))]++);const mi=Math.min(N-1,Math.floor(md/sp)),mx=Math.max(...C),
+  ko=A.filter(y=>y.g==1),ok=A.filter(y=>y.g>1),two=ko.length>=20&&ok.length>=20;
+ SXD.xt={dr:(W,tx)=>{const H=W>=460?210:160,st=W/N;return['<path class="sxax" d="M0 '+(H-24)+'H'+W+'"/>'+C.map((v,j)=>{const h=v?Math.max(2,(H-50)*v/mx):0;return(h?'<rect class="xhr'+(j==mi?" on":"")+'" x="'+(st*j+1).toFixed(1)+'" y="'+(H-24-h).toFixed(1)+'" width="'+(st-2).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3"/>':"")+(j%4==0?tx(j?st*j:0,H-6,j*sp+" s",{a:j?"middle":""}):"")}).join("")+tx(Math.max(16,st*(mi+.5)),H-32-(H-50)*C[mi]/mx,md+" s",{c:"b",a:"middle"}),H,C.map((v,j)=>[st*(j+.5),(j==N-1?"Plus de "+j*sp+" s":"De "+j*sp+" à "+(j+1)*sp+" s")+" : "+sxP(v,"réponse","réponses")])]}};
+ const rw=(l,a)=>[l,"<b>"+xhS(xhT(a))+"</b>",sxN(a.length),fmtMin(Math.round(a.reduce((x,y)=>x+y.dt,0)/60)).replace(/ /g,"\u00a0")],R=[];if(f)R.push(rw("Carte réussie",K.fc.filter(y=>y.g>1)),rw("Carte oubliée",K.fc.filter(y=>y.g==1)));if(q)R.push(rw("QCM réussi",K.qcm.filter(y=>y.g>1)),rw("QCM raté",K.qcm.filter(y=>y.g==1)));
+ return{t:md+"\u00a0s",l:"par "+un,m:xhMin(C,mi),h:f&&q?md+"\u00a0s par carte, "+xhMed(xhT(K.qcm))+"\u00a0s par question":md+"\u00a0s par "+un,s:(two?"Une "+un+(f?" oubliée":" ratée")+" te prend "+xhMed(xhT(ko))+"\u00a0s, une "+un+" réussie "+xhMed(xhT(ok))+"\u00a0s. ":"")+"En tout : environ "+fmtMin(tot).replace(/ /g,"\u00a0")+" de révision.",
+  g:xhG("xt","Répartition du temps par "+un+", médiane "+md+" secondes",'<p class="xhl">'+(f?"Flashcards":"QCM")+', en vert foncé : ton temps habituel</p>'),b:xhTab(['<span class="vh">Résultat</span>',"Temps","Réponses","Total"],R)}}
+function xhU(Y){const R=Y.filter(y=>y.el>=1).map(y=>({...y,h:(h=>h<4?h+24:h)(new Date(y.t).getHours())})),B=[];for(let h=4;h<28;h+=2){const a=R.filter(y=>y.h>=h&&y.h<h+2);B.push({h,n:a.length,k:a.filter(y=>y.g>1).length})}
+ const V=B.filter(b=>b.n>=20).map(b=>({...b,o:b.k/b.n}));if(V.length<2)return{t:"–",l:"selon l\'heure",m:"",h:"Pas encore assez d\'heures différentes",s:"Il faut au moins 20 révisions dans deux tranches de 2 heures pour les comparer."};
+ const N=R.length,Kk=R.filter(y=>y.g>1).length,cmp=b=>{const m=N-b.n;if(b.n<40||m<40)return 0;const p2=(Kk-b.k)/m,p=Kk/N,se=Math.sqrt(p*(1-p)*(1/b.n+1/m)),d=b.o-p2;return Math.abs(d)>=Math.max(.04,2.6*se)?d:0},
+  hi=V.reduce((a,b)=>b.o>a.o?b:a),lo=V.reduce((a,b)=>b.o<a.o?b:a),ch=cmp(hi)>0,cl=cmp(lo)<0,X=ch?hi:cl?lo:null,sl=b=>xhH(b.h)+" - "+xhH(b.h+2),be=b=>"entre "+xhH(b.h)+" et "+xhH(b.h+2);
+ SXD.xh={dr:(W,tx,pa)=>{const i0=B.findIndex(b=>b.n),i1=B.length-1-B.slice().reverse().findIndex(b=>b.n),L=B.slice(i0,i1+1),H=W>=460?230:180,Rr=44,m=xhLo(V.map(b=>b.o)),y=v=>18+(1-(v*100-m)/(100-m))*(H-46),st=(W-Rr)/L.length,x=b=>st*(L.findIndex(c=>c.h==b.h)+.5),nl=L.length>7&&W<360?2:1;
+  return[[m,(m+100)/2,100].map(v=>'<path class="sxax" d="M0 '+y(v/100)+'H'+(W-Rr)+'"/>'+tx(W,y(v/100)+4,v+" %",{a:"end"})).join("")+pa(V.map(b=>[x(b),y(b.o)]),"sxl2")+V.map(b=>'<circle class="sxpt'+(X&&b.h==X.h?"":" v")+'" cx="'+x(b).toFixed(1)+'" cy="'+y(b.o).toFixed(1)+'" r="'+(X&&b.h==X.h?7:5)+'"/>').join("")+L.map((b,j)=>j%nl?"":tx(st*(j+.5),H-6,xhH(b.h),{a:"middle"})).join("")+(X?tx(x(X),y(X.o)+(ch?-13:23),xhPc(X.o),{c:"b",a:"middle"}):""),H,V.map(b=>[x(b),"De "+xhH(b.h)+" à "+xhH(b.h+2)+" : "+xhPc(b.o)+" de réussite, "+sxP(b.n,"révision","révisions")])]}};
+ const rs=X?(Kk-X.k)/(N-X.n):0;
+ return{t:X?sl(X):"Aucun écart",l:X?(ch?"ta meilleure tranche":"la plus faible"):"net selon l\'heure",m:xhMin(V.map(b=>b.o),X?V.findIndex(b=>b.h==X.h):-1),h:X?(ch?"Tu réussis le mieux ":"Tu réussis moins bien ")+be(X):"Aucune heure ne sort du lot",
+  s:X?xhPc(X.o)+" de réussite, contre "+xhPc(rs)+" le reste du temps."+(ch&&cl?" La plus faible : "+be(lo)+", "+xhPc(lo.o)+".":"")+" Écart observé, pas forcément causé par l\'heure.":"Les différences entre tranches de 2 heures peuvent venir du hasard. Révise quand cela t\'arrange.",
+  g:xhG("xh","Réussite par tranche de 2 heures : "+V.map(b=>xhH(b.h)+", "+xhPc(b.o)).join(" ; ")),b:xhTab(["Heure","Réussite","Révisions"],B.filter(b=>b.n).map(b=>[sl(b),b.n>=20?"<b>"+xhPc(b.k/b.n)+"</b>":"–",sxN(b.n)]))+(B.some(b=>b.n&&b.n<20)?'<p class="sxs">« – » : moins de 20 révisions.</p>':"")}}
+function xhHTML(){SXW=typeof innerWidth=="number"&&innerWidth>=700;const Al=xhAll(),Y=XP?Al.filter(y=>y.t>=Date.now()-XP*864e5):Al,vd=(h,s,n)=>'<div class="sxgr"><section class="sxc"><h2 class="sxt">'+h+'</h2><p class="sxs">'+s+'</p><div class="xhp" role="img" aria-label="'+n+' sur '+XMIN+'"><i style="width:'+Math.round(n/XMIN*100)+'%"></i></div></section></div>',
+  h='<div class="tb"><div class="crw"><button class="bk" data-a="stats" aria-label="Statistiques">'+ic("chev",22)+'<span>Statistiques</span></button></div>'+tg(1)+'</div><h1>Détails</h1>';
+ if(Al.length<XMIN)return h+vd("Pas encore assez de réponses","Il en faut "+XMIN+" pour que ces chiffres veuillent dire quelque chose. "+(Al.length?"Tu en as "+Al.length+".":"L\'historique commence à ta prochaine révision."),Al.length);
+ const sg='<div class="seg xhs" role="radiogroup" aria-label="Période">'+[[30,"1 mois"],[90,"3 mois"],[0,"Tout"]].map(([v,l])=>'<button type="button" role="radio" aria-checked="'+(XP==v)+'" class="'+(XP==v?"on":"")+'" data-a="xhp" data-v="'+v+'">'+l+'</button>').join("")+'</div>';
+ if(Y.length<XMIN)return h+sg+vd("Trop peu de réponses sur cette période","Il en faut "+XMIN+", tu en as "+Y.length+". Choisis une période plus longue.",Y.length);
+ const D={o:xhO(Y),n:xhN(Y),t:xhD(Y),h:xhU(Y)},NM={o:"Oubli",n:"Notes",t:"Temps",h:"Heures"},d=D[XD]||D.o;
+ return h+sg+'<div class="xhk" role="group" aria-label="Sujet affiché">'+["o","n","t","h"].map(k=>'<button type="button" data-a="xht" data-v="'+k+'" aria-pressed="'+(XD==k)+'" class="'+(XD==k?"on":"")+'"><small>'+NM[k]+'</small><b>'+D[k].t+'</b><span>'+D[k].l+'</span>'+D[k].m+'</button>').join("")+'</div><div class="sxgr"><section class="sxc xhd"><h2 class="sxt">'+d.h+'</h2><p class="sxs">'+d.s+'</p>'+(d.b?'<div class="xh2"><div>'+(d.g||"")+'</div><div>'+d.b+'</div></div>':"")+'</section></div><p class="sxs xhf">'+sxP(Y.length,"réponse","réponses")+" depuis le "+new Date(Y[0].t).toLocaleDateString("fr",{day:"numeric",month:"long"}).replace(/^1 /,"1er ")+". Tous tes cours, tous tes appareils.</p>"}
 let SXD={cv:null,ln:null},SXW=null;
 function sxDraw(){if(view!="stats")return;if(SXW!==null&&(innerWidth>=700)!==SXW)return render();
  document.querySelectorAll("#app .sxv").forEach(el=>{const W=Math.round(el.clientWidth),D=SXD[el.dataset.g];if(!D||W<120||el._w===W)return;el._w=W;
@@ -3483,6 +3534,7 @@ function sxDraw(){if(view!="stats")return;if(SXW!==null&&(innerWidth>=700)!==SXW
    q=Math.min(q,mx);if(q-lv>=16)h+=tx(X,q,s,{c:"b",a:lf?"end":""})}
   h+='<path class="sxdi" d="M'+(xX).toFixed(1)+' '+(y(0)-14)+'l6 6-6 6-6-6z"/>'+(xT>74?tx(L,H-6,sxD(D.f0,{day:"numeric",month:"short"})):"")+(xX-xT>66?tx(Math.max(xT,14),H-6,"auj.",{c:"n",a:"middle"}):"")+tx(W,H-6,"examen",{a:"end"});
   el._p=D.V0.map((q,j)=>[x(D.f0+j),sxUp(j==D.V0.length-1?"aujourd\'hui":sxD(D.f0+j))+" : "+sxP(q,"vue","vues")+" sur "+sxP(D.A0[j],"ajoutée","ajoutées")+(D.Q0[j]!=null&&qs?", "+sxP(D.Q0[j],"acquise","acquises").replace(" ","\u00a0"):"")])}
+ else if(D.dr){[h,H,el._p]=D.dr(W,tx,pa)}
  else{H=156;const L=30,R=40,x=i=>L+i*(W-L-R)/7,y=v=>10+(1-(Math.max(.5,v)-.5)/.5)*(H-40),pt=D.W.map((w,i)=>w&&[x(i),y(w.p),w,i]).filter(Boolean),la=pt[pt.length-1],g=D.tg/100;
   h+=[.5,.75,1].map(v=>'<path class="sxax" d="M'+L+' '+y(v)+'H'+(W-R)+'"/>'+tx(0,y(v)+4,v*100)).join("")+'<path class="sxgo" d="M'+L+' '+y(g)+'H'+(W-R)+'"/>'+tx(W-R+6,y(g)+4,D.tg+" %")+pa(pt,"sxl1")+'<circle class="sxpt" cx="'+la[0].toFixed(1)+'" cy="'+la[1].toFixed(1)+'" r="5"/>';
   const bl=la[1]+22<H-30&&!(pt.length>1&&pt[pt.length-2][1]>la[1]+6);h+=tx(la[0]+(la[3]==7?4:0),bl?la[1]+21:la[1]-11,Math.round(la[2].p*100)+" %",{c:"b",a:"end"})+tx(L,H-6,"il y a 8 semaines")+tx(W-R,H-6,"ces 7 jours",{a:"end"});
@@ -3513,7 +3565,7 @@ function sxSheet(){const p=t=>'<p class="cft">'+t+'</p>';
  if(AS.w=="cours"){const L=sxCours();return asShell("Cours à reprendre",L.length?p("Découverts il y a plus de 3 semaines, et au moins la moitié des cartes ne sont pas encore acquises. Relis le cours avant de les réviser.")+'<div class="sxls">'+sxCoH(L)+'</div>':p("Aucun cours ne décroche en ce moment."))}
  if(AS.w=="ex"){const L=sxEb();return asShell("Examens blancs",(L.length?'<div class="sxls">'+sxEbH(L,40)+'</div>':p("Le score de tes prochains examens blancs s\'affichera ici."))+sxEbBt())}
  return asShell("Régularité",sxReg())}
-function nxStats(){const T=day(),L=sxLogs(),ps=sxPacks(),w=typeof innerWidth=="number"&&innerWidth>=700;SXW=w;let h=crumbs()+'<h1>Statistiques</h1><div class="sxgr">';
+function nxStats(){if(XD)return xhHTML();const T=day(),L=sxLogs(),ps=sxPacks(),w=typeof innerWidth=="number"&&innerWidth>=700;SXW=w;let h=crumbs()+'<h1>Statistiques</h1><div class="sxgr">';
  const hard=hardList(),eb=sxEb(),dy=sxDays(L,T),any=L.some(l=>Object.keys(l.h||{}).length);
  if(!any&&!ps.some(p=>p.items.length)&&!nxXds(1).length)return h+'<section class="sxc"><h2 class="sxt">Rien à montrer pour l\'instant</h2><p class="sxs">Ajoute un cours et révise : ton avancement s\'affichera ici.</p><button type="button" class="b ok sxw" data-a="imp" data-v="ia">Nouveau cours</button></section></div>';
  let co=[];
@@ -3523,8 +3575,8 @@ function nxStats(){const T=day(),L=sxLogs(),ps=sxPacks(),w=typeof innerWidth=="n
  const more=(l,v,n)=>n?'<button type="button" class="rqbtn sxw" data-a="sxo" data-v="'+v+'">'+l+'</button>':"";
  if(w){h+='<div class="sx3">'+(hard.length?'<section class="sxc"><h2>'+sxP(hard.length,"carte qui te résiste","cartes qui te résistent")+'</h2><p class="sxs">Mieux vaut les réécrire que les refaire.</p>'+sxHardH(hard,3)+more("Voir les "+hard.length+" cartes","card",hard.length>3)+'</section>':"")
    +(co.length?'<section class="sxc"><h2>'+co.length+' cours à reprendre</h2><p class="sxs">'+(co.length>1?"Découverts":"Découvert")+' il y a plus de 3 semaines, pas encore acquis.</p>'+sxCoH(co)+'</section>':"")
-   +'<section class="sxc"><h2>Examens blancs</h2>'+(eb.length?sxEbH(eb,3)+more("Voir les "+eb.length+" examens","ex",eb.length>3):'<p class="sxs">Le score de tes prochains examens blancs s\'affichera ici.</p>')+(eb.length<=3?sxEbBt():"")+'</section></div><section class="sxc sxrw">'+sxRow("reg","st","Régularité",sxP(dy,"jour","jours")+" sur 30")+'</section>'}
- else h+='<section class="sxc sxrw">'+(hard.length?sxRow("card","edit","Cartes à réécrire",hard.length):"")+(co.length?sxRow("cours","clk","Cours à reprendre",co.length):"")+sxRow("ex","qcm","Examens blancs",eb.length?eb[0].ok+" sur "+eb[0].n:"Aucun")+sxRow("reg","st","Régularité",sxP(dy,"jour","jours")+" sur 30")+'</section>';
+   +'<section class="sxc"><h2>Examens blancs</h2>'+(eb.length?sxEbH(eb,3)+more("Voir les "+eb.length+" examens","ex",eb.length>3):'<p class="sxs">Le score de tes prochains examens blancs s\'affichera ici.</p>')+(eb.length<=3?sxEbBt():"")+'</section></div><section class="sxc sxrw">'+sxRow("reg","st","Régularité",sxP(dy,"jour","jours")+" sur 30")+xhRow()+'</section>'}
+ else h+='<section class="sxc sxrw">'+(hard.length?sxRow("card","edit","Cartes à réécrire",hard.length):"")+(co.length?sxRow("cours","clk","Cours à reprendre",co.length):"")+sxRow("ex","qcm","Examens blancs",eb.length?eb[0].ok+" sur "+eb[0].n:"Aucun")+sxRow("reg","st","Régularité",sxP(dy,"jour","jours")+" sur 30")+xhRow()+'</section>';
  return h+'</div>'}
 /* nouvelle apparence : dossier de la carte en haut à gauche (point de couleur + nom), catégorie à droite */
 function nxFd(c){const own=deck.virt&&deck.own?deck.own.get(c):deck,f=own&&own.p?G(own.p):null,col=f?fcol(f):"";
@@ -5479,9 +5531,33 @@ html body :is(#asd,.asdx) .sxcal i.l0{background:color-mix(in srgb,var(--ink) 9%
 @media (prefers-contrast:more){html body{--sxba:#4c655a}html[data-theme="dark"] body{--sxba:#8fb3a3}}
 /* 28/12/2026 : copies automatiques, deux lignes par bouton */
 html body :is(#asd,.asdx) .menu button[data-a="cpr"]{min-height:60px;padding-block:8px;line-height:1.3;border-radius:16px}html body :is(#asd,.asdx) .menu button[data-a="cpr"] small{font-size:14px;font-weight:400}
+/* 28/12/2026 : écran « Détails » des Statistiques */
+html[data-nx="1"] body #app .xhs{margin-top:14px}
+html[data-nx="1"] body #app .xhk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+html[data-nx="1"] body #app .xhk button{appearance:none;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:88px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:none;color:var(--ink);font:400 14px/1.35 -apple-system,system-ui,sans-serif;text-align:left;cursor:pointer;transition:scale .16s cubic-bezier(.23,1,.32,1)}
+html[data-nx="1"] body #app .xhk button:active{scale:var(--pr-2)}
+html[data-nx="1"] body #app .xhk button.on{background:var(--sel);border-color:var(--acc)}
+html[data-nx="1"] body #app .xhk small{font-size:calc(14px*var(--fz,1));color:var(--mut)}
+html[data-nx="1"] body #app .xhk b{font-size:calc(20px*var(--fz,1));font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+html[data-nx="1"] body #app .xhk button>span:not(.xhm){font-size:calc(14px*var(--fz,1));color:var(--mut)}
+html[data-nx="1"] body #app .xhm{display:none}
+html[data-nx="1"] body #app .xhm i{flex:1;min-width:0;border-radius:2px;background:var(--sxba)}html[data-nx="1"] body #app .xhm i.on{background:var(--acc)}
+html[data-nx="1"] body #app .xh2{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:4px}html[data-nx="1"] body #app .xh2>div{min-width:0}
+html[data-nx="1"] body #app .xhr{fill:var(--sxba)}html[data-nx="1"] body #app .xhr.on{fill:var(--acc)}
+html[data-nx="1"] body #app .xhl{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:calc(14px*var(--fz,1));line-height:1.4;color:var(--mut)}html[data-nx="1"] body #app .xhl span{display:inline-flex;align-items:center;gap:6px}
+html[data-nx="1"] body #app .xhl i{width:12px;height:12px;border-radius:4px}html[data-nx="1"] body #app .xhl i.ln{width:18px;height:0;border-radius:0;border-top:3px solid var(--acc)}html[data-nx="1"] body #app .xhl i.pv{border-top:2px dashed var(--mut)}
+html[data-nx="1"] body #app .xhb{margin-top:12px;font-size:calc(14px*var(--fz,1));line-height:1.4}html[data-nx="1"] body #app .xhb>div{display:flex;gap:2px;height:30px;margin-top:4px}
+html[data-nx="1"] body #app .xhb i{display:flex;align-items:center;justify-content:center;min-width:4px;border-radius:4px;font:600 14px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+html[data-nx="1"] body #app i.g1{background:none;box-shadow:inset 0 0 0 1.5px var(--sxba);color:var(--ink)}html[data-nx="1"] body #app i.g2{background:color-mix(in srgb,var(--acc) 24%,var(--card));color:var(--ink)}html[data-nx="1"] body #app i.g3{background:var(--sxen);color:#fff}html[data-nx="1"] body #app i.g4{background:var(--acc);color:var(--onp)}
+html[data-nx="1"] body #app .xht{width:100%;border-collapse:collapse;font-size:calc(16px*var(--fz,1));line-height:1.35;font-variant-numeric:tabular-nums}
+html[data-nx="1"] body #app .xht :is(td,thead th+th){white-space:nowrap}html[data-nx="1"] body #app .xht :is(th,td){padding:9px 0 9px 8px;text-align:right;font-weight:400;border-top:1px solid var(--line)}html[data-nx="1"] body #app .xht th:first-child{padding-left:0;text-align:left}html[data-nx="1"] body #app .xht thead th{border-top:0;font-size:calc(14px*var(--fz,1));color:var(--mut);vertical-align:bottom}html[data-nx="1"] body #app .xht b{font-weight:600}
+html[data-nx="1"] body #app .xh2 .xht+.sxs{margin-top:8px}html[data-nx="1"] body #app .xhf{margin:14px 2px 0}
+html[data-nx="1"] body #app .xhp{height:10px;margin-top:14px;border-radius:99px;background:var(--sel);overflow:hidden}html[data-nx="1"] body #app .xhp i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+@media (min-width:700px){html[data-nx="1"] body #app .xhk{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}html[data-nx="1"] body #app .xhm{display:flex;align-items:flex-end;gap:2px;width:100%;height:36px;margin-top:10px}}
+@media (min-width:1000px){html[data-nx="1"] body #app .xhk b{font-size:calc(28px*var(--fz,1))}html[data-nx="1"] body #app .xh2{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:34px;align-items:center}}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-28a";
+const BUILD="2026-12-28b";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
