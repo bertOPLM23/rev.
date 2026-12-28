@@ -3321,7 +3321,7 @@ A.nxsp=v=>{if(view!="set"&&v){AS={k:"nxp",w:v};return asRender()}SETP=v||null;re
 {const o=A.set;A.set=function(){if(view=="set"){SETP=null;return A.cd(cur)}SETP=null;return o.apply(this,arguments)}}
 // 20/10/2026 : re-toucher l'icône Statistiques depuis les Statistiques en sort (comme Réglages)
 {const o=A.stats;A.stats=function(){if(view=="stats"&&!XD){return A.cd(cur)}return o.apply(this,arguments)}}
-A.xhd=()=>{XD=XD||"o";render();scrollTo(0,0)};{const fo=(a,v)=>{render();const b=document.querySelector('#app [data-a="'+a+'"][data-v="'+v+'"]');if(b)b.focus({preventScroll:true})};A.xht=v=>{XD=v;fo("xht",v)};A.xhp=v=>{XP=+v;fo("xhp",v)}}
+A.xhd=()=>{XD=XD||"o";render();scrollTo(0,0)};{const fo=(a,v)=>{const k=document.querySelector("#app :focus-visible");render();const b=k&&document.querySelector('#app [data-a="'+a+'"][data-v="'+v+'"]');if(b)b.focus({preventScroll:true})};A.xht=v=>{XD=v;fo("xht",v)};A.xhp=v=>{XP=+v;fo("xhp",v)}}
 A.sxo=v=>{hmSel=null;AS={k:"sx",w:v};asRender()};
 A.sxe=v=>{AS=innerWidth<700||document.querySelector("#asd .sxls")?{k:"sx",w:"card"}:null;A.cpe(v)};
 A.hmd=v=>{hmSel=+v;AS={k:"sx",w:"reg"};asRender()};

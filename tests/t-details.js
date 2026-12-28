@@ -34,6 +34,7 @@ async function run(b) {
   await p.locator('#app [data-a="xhp"][data-v="0"]').click(); await wait(150);
   t.ok(/1 100 réponses/.test((await txt(d, '#app .xhf')).replace(/\u202f|\u00a0/g, ' ')) && /contre 60 %/.test(await txt(d, '#app .xhd')), '« Tout » ajoute les anciennes, le sujet reste ouvert', await txt(d, '#app .xhf'));
   await p.locator('#app .xhk [data-v="n"]').focus(); await p.keyboard.press('Enter'); await wait(200); t.ok(await p.evaluate(() => XD + document.activeElement.dataset.v) === 'nn', 'au clavier, le sujet choisi garde le focus'); await p.evaluate(() => A.xht('h'));
+  await p.evaluate(() => document.activeElement.blur()); await p.locator('#app .xhk [data-v="t"]').click(); await wait(200); t.ok(await p.evaluate(() => XD == 't' && !document.querySelector('#app .xhk :focus-visible')), 'au clic, aucun contour de clavier'); await p.evaluate(() => A.xht('h'));
   t.ok(!/S2|Rein/.test(await txt(d, '#app')), 'aucun rapport par dossier ou par matière');
   await p.locator('#app .tb .bk').click(); await wait(300); t.ok(await txt(d, '#app h1') === 'Statistiques', 'retour : Statistiques');
   await p.locator('#app [data-a="xhd"]').click(); await wait(200); await p.evaluate(() => history.back()); await wait(300); t.ok(await txt(d, '#app h1') === 'Statistiques', 'geste retour du navigateur : Statistiques');
