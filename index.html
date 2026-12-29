@@ -1770,25 +1770,36 @@ function asHTML(){if(!AS)return"";
   if(cfg.srs&&ns.some(n=>packsOf(n).some(p=>p.items&&p.items.length)))a+=asR("skn",null,"Marquer comme déjà révisé","sp");
   a+=asR("srst",null,"Remettre à zéro","reset");const nu=cntU(ns.map(n=>n.id));
   return asShell(nu+" sélectionné"+(nu>1?"s":""),'<div class="asg">'+a+'</div>')}
- /* 23/12/2026 (constat 7, maquette G) : 6 commandes, le reste derrière « Plus d'options » ; sur iPad et Mac, menu ancré au bouton (asPop) ; un cours (deux paquets) = un seul menu */
- const n=G(AS.id);if(!n||n.x)return"";const f=n.k=="f",u=both(n.id),duo=u.length>1,inh=!n.h&&hidRel(n,cur),man=sortMode()=="manual",g=man?grpU(n):[],gi=g.findIndex(v=>v.some(x=>x.id==n.id)),has=u.some(y=>packsOf(y).some(p=>p.items&&p.items.length)),ttl=duo?cqB(n):n.name;
- if(AS.more){let m=asR("mn",n.id,"Retour","chev","bkr");let a=asR("info",n.id,"Informations","info")+asR("pin",n.id,n.pn?"Désépingler":"Épingler sur l\'accueil","pin");
-  if(!inh&&(f||duo))a+=asR("hide",n.id,n.h?"Inclure dans les révisions":"Exclure des révisions",n.h?"eye":"eyeoff");
-  if(!f)a+=asR("dup",n.id,"Dupliquer","dup");
-  if(man&&gi>0)a+=asR("mvu",n.id,"Monter","up");if(man&&gi>=0&&gi<g.length-1)a+=asR("mvd",n.id,"Descendre","down");
-  let b=(cfg.srs&&has?asR("kn",n.id,"Marquer comme déjà révisé","sp"):"")+(has?asR("rz",n.id,"Remettre à zéro","reset"):"");
-  if(duo)b+=asR("del1",u[0].id,"Supprimer les flashcards","trash","dg")+asR("del1",u[1].id,"Supprimer les QCM","trash","dg");
-  return asShell(ttl,'<div class="asg">'+m+'</div><div class="asg">'+a+'</div>'+(b?'<div class="asg">'+b+'</div>':''))}
- let a1=has?asR("rvs",n.id,"Réviser","play"):"";
- if(duo)a1+=asR("edit",u[0].id,"Modifier les flashcards","edit")+asR("edit",u[1].id,"Modifier les QCM","edit");else if(!f)a1+=asR("edit",n.id,"Modifier les "+(n.k=="fc"?"cartes":"questions"),"edit");
- let a2=asR("ren",n.id,"Renommer","ren")+asR("mv",n.id,"Déplacer","move");
- if(f)a2+=asR("col",n.id,"Couleur","palette")+(cfg.srs?asR("xd",n.id,xdAct(n)?"Examen : "+dstr(n.xd):n.xd!=null?"Examen passé : "+dstr(n.xd):"Date d\'examen","cal"):"");
- if(!f&&!duo&&!inh)a2+=asR("hide",n.id,n.h?"Inclure dans les révisions":"Exclure des révisions",n.h?"eye":"eyeoff");
- a2+=asR("mno",n.id,"Plus d\'options","more","mor");
- return asShell(ttl,(a1?'<div class="asg">'+a1+'</div>':'')+'<div class="asg">'+a2+'</div><div class="asg">'+asR("del",n.id,"Supprimer","trash","dg")+'</div>')}
-/* menu d'un élément sur grand écran : ancré au bouton touché (en dessous, ou au-dessus s'il manque de place) */
-let ASP=null;const popOn=()=>!!AS&&(AS.k=="item"||AS.k=="nxa")&&typeof innerWidth=="number"&&innerWidth>=700&&innerHeight>=520;
-function asPop(el){const on=popOn()&&ASP;el.classList.toggle("pop",!!on);if(!on)return;const m=el.querySelector(".sh");if(!m)return;const vw=innerWidth,vh=innerHeight,w=Math.min(290,vw-24),r=ASP;
+ /* 29/12/2026 (maquette B, forme du menu de Fichiers sur iPad ; remplace « Plus d'options » du 23/12) : un seul menu ancré au bouton, sur tous les appareils : trois raccourcis, des groupes,
+    un sous-menu à côté (AS.sub) ; hauteur limitée, le reste défile. Un cours (deux paquets) = un seul menu */
+ const n=G(AS.id);if(!n||n.x)return"";const f=n.k=="f",u=both(n.id),duo=u.length>1,inh=!n.h&&hidRel(n,cur),man=sortMode()=="manual",g=man?grpU(n):[],gi=g.findIndex(v=>v.some(x=>x.id==n.id)),has=u.some(y=>packsOf(y).some(p=>p.items&&p.items.length)),ttl=duo?cqB(n):n.name,R=(a,l,i,c)=>asR(a,n.id,l,i,c);
+ const Q=(a,l,i)=>'<button type="button" class="mnb" data-a="'+a+'" data-v="'+n.id+'">'+ic(i,24)+'<span>'+l+'</span></button>',gr=[
+  duo?asR("edit",u[0].id,"Modifier les flashcards","edit")+asR("edit",u[1].id,"Modifier les QCM","edit"):!f?R("edit","Modifier les "+(n.k=="fc"?"cartes":"questions"),"edit"):R("col","Couleur","palette")+(cfg.srs?R("xd",xdAct(n)?"Examen : "+dstr(n.xd):n.xd!=null?"Examen passé : "+dstr(n.xd):"Date d\'examen","cal"):""),
+  R("info","Informations","info")+R("pin",n.pn?"Désépingler":"Épingler sur l\'accueil","pin")+(f?"":R("dup","Dupliquer","dup"))+(man&&gi>0?R("mvu","Monter","up"):"")+(man&&gi>=0&&gi<g.length-1?R("mvd","Descendre","down"):""),
+  (inh?"":R("hide",n.h?"Inclure dans les révisions":"Exclure des révisions",n.h?"eye":"eyeoff"))+(cfg.srs&&has?R("kn","Marquer comme déjà révisé","sp"):"")+(has?R("rz","Remettre à zéro","reset"):""),
+  duo?'<button type="button" class="asr mno" data-a="mno" data-v="'+n.id+'" aria-haspopup="true" aria-expanded="'+!!AS.sub+'">'+ic("trash",20)+'<span>Supprimer une partie</span>'+ic("chev",18)+'</button>':"",
+  R("del","Supprimer","trash","dg")].filter(Boolean).map(x=>'<div class="asg">'+x+'</div>').join("");
+ return'<div class="shb" data-a="asc"></div><section class="sh mnp" role="dialog" aria-modal="true" aria-label="Options de '+esc(ttl)+'"><div class="shc"><div class="mnq">'+(has?Q("rvs","Réviser","play"):"")+Q("ren","Renommer","ren")+Q("mv","Déplacer","move")+'</div>'+gr+'</div></section>'
+  +(AS.sub&&duo?'<button type="button" class="mnc" data-a="mnx" data-v="'+n.id+'" aria-label="Fermer le sous-menu"></button><section class="mns" role="dialog" aria-modal="true" aria-label="Supprimer une partie">'+asR("del1",u[0].id,"Flashcards","trash","dg")+asR("del1",u[1].id,"QCM","trash","dg")+'</section>':"")}
+/* menu ancré au bouton touché : celui d'un élément partout (mnFit), celui de « + » sur grand écran seulement (en dessous, ou au-dessus s'il manque de place) */
+let ASP=null,MNM="";const popOn=()=>!!AS&&typeof innerWidth=="number"&&(AS.k=="item"||AS.k=="nxa"&&innerWidth>=700&&innerHeight>=520);
+/* marges de l'écran, encoche et barre du bas comprises */
+const mnBox=el=>{const c=getComputedStyle(el),p=k=>(parseFloat(c[k])||0)+12;return{t:p("paddingTop"),b:innerHeight-p("paddingBottom"),l:p("paddingLeft"),r:innerWidth-p("paddingRight")}};
+/* 410 px au plus ; s'il faut défiler, le menu s'arrête au milieu d'une ligne pour que cela se voie */
+const MNH=410;function mnFit(el){const m=el.querySelector(".sh"),c=m.querySelector(".shc"),B=mnBox(el),r=ASP||{left:innerWidth/2,right:innerWidth/2+131,top:innerHeight/2-240};
+ m.style.width=Math.min(262,B.r-B.l)+"px";m.style.height="auto";const mt=m.getBoundingClientRect(),mx=Math.min(MNH,B.b-B.t);let h=mt.height;
+ if(h>mx){h=mx;[...c.querySelectorAll(".asr")].forEach(e=>{const q=e.getBoundingClientRect(),y=q.top+q.height/2-mt.top;if(y<=mx)h=y})}
+ m.style.height=Math.round(h)+"px";m.style.left=Math.round(Math.max(B.l,Math.min(r.right-6-mt.width,B.r-mt.width)))+"px";m.style.top=Math.round(Math.max(B.t,Math.min(r.top+36,B.b-h)))+"px"}
+/* sous-menu : à gauche de sa ligne, sinon à droite, sinon par-dessus (iPhone) */
+function mnSub(el,was){const s=el.querySelector(".mns");el.classList.toggle("sub",!!s);if(!s)return;const w=el.querySelector(".mno");w.scrollIntoView({block:"nearest"});
+ const B=mnBox(el),r=w.getBoundingClientRect(),M=el.querySelector(".sh").getBoundingClientRect(),q=s.getBoundingClientRect(),l=M.left-q.width+10,k=el.querySelector(".mnc").style;
+ s.style.left=Math.round(l>=B.l-4?l:M.right+q.width-10<=B.r?M.right-10:B.l-4)+"px";s.style.top=Math.round(Math.max(B.t,Math.min(r.top-8,B.b-q.height)))+"px";k.left=M.left+"px";k.top=M.top+"px";k.width=M.width+"px";k.height=M.height+"px";
+ if(!was&&!MOK)moIn(s,r,180)}
+/* souris : le sous-menu s'ouvre au survol de sa ligne et se ferme quand on la quitte pour une autre */
+document.addEventListener("pointerdown",e=>{MNM=e.pointerType},{capture:true,passive:true});
+document.addEventListener("pointermove",e=>{if(e.pointerType!="mouse"||!AS||AS.k!="item"||!e.target.closest)return;const w=document.querySelector("#asd .mno");if(!w)return;
+ if(!AS.sub){if(w.contains(e.target))A.mno(AS.id)}else if(e.target.closest(".mnc")){const r=w.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom)A.mnx(AS.id,1)}},{passive:true});
+function asPop(el){const on=popOn()&&(ASP||AS.k=="item");el.classList.toggle("pop",!!on);if(!on)return;if(AS.k=="item")return mnFit(el);const m=el.querySelector(".sh");if(!m)return;const vw=innerWidth,vh=innerHeight,w=Math.min(290,vw-24),r=ASP;
  m.style.width=w+"px";m.style.left=Math.max(12,Math.min(r.right-w,vw-w-12))+"px";m.style.maxHeight="";const h=m.offsetHeight,dn=vh-r.bottom-20,up=r.top-20,above=h>dn&&up>dn;m.style.maxHeight=Math.max(200,above?up:dn)+"px";
  m.style.top=above?"auto":r.bottom+8+"px";m.style.bottom=above?vh-r.top+8+"px":"auto";m.style.transformOrigin=Math.round(Math.max(16,Math.min(r.left+r.width/2-m.getBoundingClientRect().left,w-16)))+"px "+Math.round(r.top+r.height/2-m.getBoundingClientRect().top)+"px"}
 /* 24/12/2026 — mouvement (demande d'Idriss : feuilles et menus qui sortent du bouton touché, choix qui glisse, résultats, listes).
@@ -1850,9 +1861,9 @@ let asHold=false;function asRender(){if(asHold&&!AS)return;let el=document.getEl
  const fresh=!el;if(!el){el=document.createElement("div");el.id="asd";el.className="shd asd";document.body.appendChild(el);el._t=performance.now();sfx("panel")}else{if(el._s===AS&&el._h===html&&performance.now()-el._t<80)return;el.classList.add("still")}
  const af=document.activeElement,fk=!fresh&&af&&el.contains(af)&&af.dataset&&af.dataset.a?[af.dataset.a,af.dataset.v]:null;
  if(!fresh&&el._s===AS&&/^(nam|nfd|col|xv)$/.test(AS.k)&&af&&el.contains(af)&&af.tagName=="INPUT"){document.documentElement.classList.add("sho");return}
- const sc0=el._k===AS.k?((el.querySelector(".shc")||{}).scrollTop||0):0;
+ const sc0=el._k===AS.k?((el.querySelector(".shc")||{}).scrollTop||0):0,sb0=!!el.querySelector(".mns");
  if(AS&&AS.k=="nxp"&&el._h){const a=document.activeElement;if(el._h===html||(a&&el.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName))){document.documentElement.classList.add("sho");return}}
- el.innerHTML=html;el._h=html;el._k=AS.k;el._s=AS;document.documentElement.classList.add("sho");asPop(el);if(fresh){const pp=el.classList.contains("pop");moIn(el.querySelector(".sh"),pp?ASP&&!MOK?ASP:null:moFrom(),pp?220:340,el)}if(sc0){const c=el.querySelector(".shc");if(c)c.scrollTop=sc0}
+ el.innerHTML=html;el._h=html;el._k=AS.k;el._s=AS;document.documentElement.classList.add("sho");asPop(el);if(fresh){const pp=el.classList.contains("pop");moIn(el.querySelector(".sh"),pp?ASP&&!MOK?ASP:null:moFrom(),pp?220:340,el)}if(sc0){const c=el.querySelector(".shc");if(c)c.scrollTop=sc0}mnSub(el,sb0);
  if(fk)[...el.querySelectorAll('[data-a="'+fk[0]+'"]')].some(b=>{if(b.dataset.v!==fk[1])return false;try{b.focus({preventScroll:true})}catch(e){}return true})}
 function dupNodes(ids){const ns=ids.map(G).filter(isPack).filter(n=>!n.x);if(!ns.length)return;const made=[];
  ns.forEach(n=>{const c=cp(n);c.id=uid();c.name=pairOf(n)?cqB(n)+" (copie) · "+(n.k=="fc"?"Flashcards":"QCM"):n.name+" (copie)";["h","hu","pn","pu","o","ou","last","x","xt","xb","xr","xp"].forEach(f=>delete c[f]);(c.items||[]).forEach(i=>PFX.forEach(f=>delete i[f]));c.u=hlc();S.nodes.push(c);made.push(c.id)});
@@ -2634,7 +2645,8 @@ const A={
  fcst(){cfg.fc=cfg.fc===0?1:0;saveCfg();render()},
  back(){view="browse";om=false;render()},
  mn(id){const b=document.querySelector('#app [data-a="mn"][data-v="'+CSS.escape(String(id))+'"]');if(b&&!(document.getElementById("asd")&&ASP))ASP=b.getBoundingClientRect();AS={k:'item',id};asRender()},
- mno(id){AS={k:'item',id,more:1};asRender()},
+ mno(id){AS={k:'item',id,sub:1};asRender();if(MOK){const b=document.querySelector("#asd .mns button");if(b)b.focus({preventScroll:true})}},
+ mnx(id,q){AS={k:'item',id};if(q!==1&&MNM=="mouse"&&!MOK)AS.sub=1;asRender();if(MOK){const b=document.querySelector("#asd .mno");if(b)b.focus({preventScroll:true})}},
  asc(){AS=null;CF=null;RVP=null;ASP=null},
  ascf(){const f=CF;CF=null;if(f)f()},
  info(id){AS={k:'info',id};asRender()},
@@ -2956,7 +2968,7 @@ document.addEventListener("click",e=>{if(sw||dd){sw=false;dd=false;return}const 
  asRender()}});
 document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("pvsc"))pvEdges(t)},true);
 if(typeof addEventListener=="function"){addEventListener("resize",()=>{if(PV)pvFit();if(view=="imp"&&!!document.getElementById("im2")!=(impW()&&imp2.w!="mn"))render()});if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(PV)pvFit()})}
-document.addEventListener("keydown",e=>{if(AS&&e.key=="Escape"){AS=null;CF=null;asRender()}else if(PV&&e.key=="Escape"){PV=null;render()}});
+document.addEventListener("keydown",e=>{if(AS&&AS.sub&&e.key=="Escape")A.mnx(AS.id,1);else if(AS&&e.key=="Escape"){AS=null;CF=null;asRender()}else if(PV&&e.key=="Escape"){PV=null;render()}});
 document.addEventListener("keydown",e=>{const g=e.target.tagName;
  if(e.key=="Enter"&&e.target.id=="nmn"&&AS&&AS.k=="nam"){e.preventDefault();const sv=AS;sv.v=e.target.value;AS=null;A.ok();if(AS&&AS.k=="conf")AS.back=sv;return asRender()}
  if(view!="study"||deck.k!="fc"||/BUTTON|INPUT|TEXTAREA/.test(g))return;
@@ -3263,7 +3275,7 @@ A.fht=()=>{cfg.fh=!cfg.fh;saveCfg();setNx();render()};
 A.nxm=v=>{PV=null;if(typeof A[v]=="function")A[v]();else render();if(document.querySelector(".pvm"))render()};
 A.nxq=()=>{A.search();const i=$("sq");if(i)try{i.focus()}catch(e){}};
 A.nxa=()=>{const b=document.querySelector('#app [data-a="nxa"]');ASP=b?b.getBoundingClientRect():null;AS={k:"nxa"};asRender()};
-if(typeof addEventListener=="function"){addEventListener("resize",()=>{const e=document.getElementById("asd");if(AS&&e&&e.classList.contains("pop")){AS=null;ASP=null;asRender()}});}
+let MNW=typeof innerWidth=="number"?innerWidth:0;if(typeof addEventListener=="function"){addEventListener("resize",()=>{const e=document.getElementById("asd");if(AS&&e&&e.classList.contains("pop")){if(innerWidth==MNW&&AS.k=="item"){mnFit(e);mnSub(e,true)}else{AS=null;ASP=null;asRender()}}MNW=innerWidth});}
 // une seule possibilité (flashcards seulement, sans choix nouvelles/à revoir) : la révision part directement
 A.nxr=()=>{const o=nxInfo();if(o.fcP.length&&!o.qcA.length&&(!cfg.srs||(o.F.t&&!(o.F.r&&o.F.w)))&&!(!cur&&fxList().length))return A.allg("fc");rvShow(rvMk(cur))};
 A.rvs=id=>{const n=G(id);if(!n||n.x)return;rvShow(n.k=="f"?rvMk(n.id):rvMk(0,both(id).map(x=>x.id)))};
@@ -5046,7 +5058,6 @@ html[data-nx="1"] body :is(#asd,.asdx).pop .asr{min-height:44px;border-radius:16
 html[data-nx="1"] body :is(#asd,.asdx).pop.still .sh{animation:none}
 :is(#asd,.asdx).still .sh,:is(#asd,.asdx).still .shb{animation:none!important}
 @keyframes decpop{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
-html[data-nx="1"] body :is(#asd,.asdx) .asr.mor{color:var(--ink)}
 /* constat 8 : iPad, une colonne de lignes si les noms sont longs ; compteurs dans la barre latérale */
 html[data-nx="1"] body #app .sb .sd{min-height:44px;border-radius:16px;font-size:16px;display:flex;align-items:center;gap:10px;line-height:1.2}
 html[data-nx="1"] body #app .sb .sd>span{flex:1;min-width:0;white-space:normal;overflow-wrap:break-word}
@@ -5613,9 +5624,26 @@ html[data-nx="1"] body #app .xht :is(td,thead th+th){white-space:nowrap}html[dat
 html[data-nx="1"] body #app .xhp{height:10px;margin-top:14px;border-radius:99px;background:var(--sel);overflow:hidden}html[data-nx="1"] body #app .xhp i{display:block;height:100%;border-radius:99px;background:var(--acc)}
 @media (min-width:700px){html[data-nx="1"] body #app .xhk{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}html[data-nx="1"] body #app .xhk.n3{grid-template-columns:repeat(3,minmax(0,1fr))}html[data-nx="1"] body #app .xhk.n2{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-nx="1"] body #app .xhk.n1{grid-template-columns:minmax(0,1fr)}html[data-nx="1"] body #app .xhm{display:flex;align-items:flex-end;gap:2px;width:100%;height:36px;margin-top:10px}}
 @media (min-width:1000px){html[data-nx="1"] body #app .xhk b{font-size:calc(28px*var(--fz,1))}html[data-nx="1"] body #app .xh2{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:34px;align-items:center}}
+/* 29/12/2026 : menu ⋯ d'un élément (maquette B) : raccourcis en haut, traits entre les groupes, sous-menu à côté */
+:is(#asd,.asdx).pop{box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .sh.mnp{overflow:hidden;padding:0;border-radius:22px}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnp .shc{display:block;box-sizing:border-box;height:100%;max-height:none;padding:8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mut) 55%,transparent) transparent}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnq{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding-bottom:7px}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnb{appearance:none;display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;min-height:62px;padding:4px 0;border:0;border-radius:16px;background:none;color:var(--ink);font:600 14px/1.2 -apple-system,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;transition:background-color .16s ease,scale .16s var(--ez-out)}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnb:active{scale:var(--pr-1)}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnp .asg.asg{margin:0;padding:0 0 7px;border:0!important}html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnp .asg:last-child{padding-bottom:0}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnp .asg.asg::before{content:"";display:block;height:1px;margin:0 14px 7px;background:var(--line)}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop :is(.mnp,.mns) .asr{gap:14px;padding:5px 12px 5px 14px;font-size:16px;font-weight:500;line-height:1.25;border:0;border-radius:16px}html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop :is(.mnp,.mns) .asr>span{flex:1;min-width:0}html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop :is(.mnp,.mns) .asr:not(.dg) svg{color:var(--ink)}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mno>svg:last-child{rotate:180deg;opacity:.6}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnp :is(.mnb,.asr):active,html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mns .asr:active,html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mno[aria-expanded="true"]{background:var(--sel)}
+@media (hover:hover) and (pointer:fine){html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnp :is(.mnb,.asr):hover,html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mns .asr:hover{background:var(--sel)}}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mns{position:fixed;z-index:2;box-sizing:border-box;width:158px;padding:8px;border:1px solid var(--gv-edge);border-radius:22px;background:var(--gv-pan);box-shadow:var(--gv-spec),var(--gv-s2);-webkit-backdrop-filter:var(--gv-b2);backdrop-filter:var(--gv-b2)}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnc{appearance:none;position:fixed;z-index:1;margin:0;padding:0;border:0;border-radius:22px;background:none;-webkit-tap-highlight-color:transparent}
+html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop.sub .mnp :is(.mnb,.asr:not(.mno)){opacity:.5}
+html[data-nx="1"][data-nx] body .asdx .mns{opacity:0;transition:opacity .1s linear}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-29a";
+const BUILD="2026-12-29b";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
