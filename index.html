@@ -1928,16 +1928,6 @@ const eyeI=z=>'<span class="eyo" title="Exclu des révisions" aria-label="Exclu 
 const hdC=n=>n.h||hidMan(n,cur)?" hid":" hid xpa"; // xpa = exclu parce que l'examen est passé : grisé, mais lisible
 const exI=(n,z)=>n.h||hidMan(n,cur)?eyeI(z):'<span class="eyo" title="Examen passé" aria-label="Examen passé, plus proposé dans les révisions">'+ic("cal",z||14)+'</span>';
 const lastGet=()=>{try{return JSON.parse(localStorage.getItem("revis-last"))}catch(e){return null}};
-const lastSet=o=>{try{localStorage.setItem("revis-last",JSON.stringify(o))}catch(e){}};
-function resumeInfo(){const p=lastGet();if(!p)return null;
- if(p.a=="go"){const n=G(p.id);if(!n||n.x||(n.k!="fc"&&n.k!="qcm")||xdOut(n,0))return null;
-  const folder=path(n.p).slice(-1)[0],c=cn([n]),w=Math.min(c.w,newLeft());
-  return{label:(folder?esc(folder.name)+" · ":"")+esc(n.name),r:c.r,w}}
- if(p.a=="all"){const folder=p.cur?G(p.cur):null;if(p.cur&&(!folder||folder.x||xdOut(folder,0)))return null;
-  const ds=desc(p.cur||0).filter(x=>x.k==p.t&&!hidRel(x,p.cur||0));if(!ds.length)return null;
-  const c=cn(ds),w=Math.min(c.w,newLeft());
-  return{label:(folder?esc(folder.name)+" · ":"")+(p.t=="fc"?"Flashcards":"QCM"),r:c.r,w}}
- return null}
 let TH=null;try{TH=localStorage.getItem("revis-theme")}catch(e){}
 const dark=()=>TH?TH=="dark":(typeof matchMedia=="function"&&matchMedia("(prefers-color-scheme: dark)").matches),setTh=()=>{document.documentElement.dataset.theme=dark()?"dark":"light"},tg=s=>NXB?nxTg(s):cfg.nx?nxTgS(s):'<span class="tgs">'+(s==2||sySt()=="err"?sydH():"")+(s?'<button class="tg" data-a="stats" aria-label="Statistiques">'+ic("st",18)+'</button>':'')+'<button class="tg" data-a="set" aria-label="Réglages">'+ic("set",18)+'</button><button class="tg" data-a="th" title="Changer de thème" aria-label="Passer en mode '+(dark()?"clair":"sombre")+'">'+ic(dark()?"sun":"moon",18)+'</button></span>';
 let colSel=null,om=false,us=null,gct,fl=false,hmSel=null,ex,xs,xt,pk,rs=null,bm="",ready=false;const IMG=new Map();let DEV=null;try{DEV=localStorage.getItem("revis-dev")}catch(e){}if(!DEV){DEV=Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{localStorage.setItem("revis-dev",DEV)}catch(e){}}
@@ -2012,7 +2002,7 @@ async function boot(){const w=setTimeout(()=>{if(!booted)$("app").innerHTML='<di
  const raw=JSON.stringify(s),bad=cleanS(s);await cpLoad();if(bad)await cpDay(raw,true);S=s;S.nodes.forEach(hlcNode);AQU=(G("log-"+DEV)||{}).u??null;try{await recLoad()}catch(e){}booted=true;setPull();persist();trashSweep();render();
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
  iload().then(()=>{ready=true;render();aqDay();if(!cfg.code)treeFix();setTimeout(()=>cpDay(raw),3000);sync();rt()})}
-if(typeof addEventListener=="function"){addEventListener("pagehide",()=>{stFlush()});document.addEventListener("visibilitychange",()=>{if(document.hidden)stFlush()})}
+if(typeof addEventListener=="function"){addEventListener("pagehide",()=>{stFlush()});document.addEventListener("visibilitychange",()=>{if(document.hidden){try{rpTick(1)}catch(e){}stFlush()}})}
 // ---- images (IndexedDB en local, synchronisées avec le reste) ----
 const idb=(()=>{let p;return()=>p||(p=new Promise((res,rej)=>{if(typeof indexedDB=="undefined")return rej(0);const r=indexedDB.open("revis-img",1);r.onupgradeneeded=()=>r.result.createObjectStore("i");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))})();
 const iput=async(k,v)=>{try{(await idb()).transaction("i","readwrite").objectStore("i").put(v,k)}catch(e){}};
@@ -2584,18 +2574,20 @@ const A={
  th(){TH=dark()?"light":"dark";try{localStorage.setItem("revis-theme",TH)}catch(e){}try{setPush()}catch(e){}setTh();render()},
  thm(v){const t=v=="light"||v=="dark"?v:null;if(t!==TH){TH=t;try{t?localStorage.setItem("revis-theme",t):localStorage.removeItem("revis-theme")}catch(e){}try{setPush()}catch(e){}setTh()}render()},
  cd(id){cur=nid(id);view="browse";menu=pend=null;om=false;PV=null;colSel=null;cropen=false;selm=false;selset.clear();fq="";ft="all";fo=false;render();qs()},
- resume(){const p=lastGet();if(!p)return;if(p.a=="go")return A.go(p.id);if(p.a=="all"){cur=nid(p.cur||0);return A.all(p.t,"both")}},
+ resume(){const o=rpInfo();if(!o)return render();const R=o.R;if(!o.s){const x=rvSum(R),ks=["fc","qcm"].filter(k=>x.on[k]&&rvNum(R,k=="fc"?x.F:x.Q)>0);if(!ks.length)return render();rvStart(ks[0],R);RVC=ks[1]?{...R,k:ks[1]}:null;return}
+  RPL=o.L||null;RPN=o.L?Math.max(o.s.n||0,o.nb):0;try{rvStart(o.k,R)}finally{RPL=null;RPN=0}RVC=o.L&&o.s.nx?{...R,k:o.s.nx}:null},
  cro(){cropen=!cropen;render()},
  search(){view="search";sq="";menu=pend=null;om=false;render()},
  sq(v){sq=v;const l=$("sres");if(l)l.innerHTML=searchResultsHTML()},
  stab(v){statsTab=v;render()},
- go(id){deck=G(id);lastSet({a:"go",id});A.st()},
- all(t,m){const ds=desc(cur).filter(n=>n.k==t&&!hidRel(n,cur)),own=new Map();ds.forEach(n=>n.items.forEach(i=>own.set(i,n)));deck={virt:1,own,sc:cur,name:(cur?G(cur).name:"Tout")+", "+(t=="fc"?"flashcards":"QCM"),k:t,items:ds.flatMap(n=>n.items)};const ls=()=>lastSet({a:"all",cur,t});if(m||!cfg.srs){ls();return A.st(0,m)}A.rvq(ls)},
- rvq(ls){const R=sessOrder(deck,"rev").length,N=sessOrder(deck,"new").length;if(!R||!N){if(ls)ls();return A.st(0,"both")}RVP={deck,R,N,t:deck.k,ls};AS={k:"rev"};asRender()},
- rv(m){const p=RVP;RVP=null;if(!p)return;deck=p.deck;if(p.ls)p.ls();A.st(0,m)},
- st(f,m){RVC=null;view="study";menu=pend=null;nodue=false;fl=false;ms.clear();rmode=m||"both";anp=false;ant++;stF=!!f;let l=cfg.srs&&!f?sessOrder(deck,m):shuf(ix(deck.items.length));
+ go(id){deck=G(id);A.st()},
+ all(t,m){const ds=desc(cur).filter(n=>n.k==t&&!hidRel(n,cur)),own=new Map();ds.forEach(n=>n.items.forEach(i=>own.set(i,n)));deck={virt:1,own,sc:cur,name:(cur?G(cur).name:"Tout")+", "+(t=="fc"?"flashcards":"QCM"),k:t,items:ds.flatMap(n=>n.items)};if(m||!cfg.srs)return A.st(0,m);A.rvq()},
+ rvq(){const R=sessOrder(deck,"rev").length,N=sessOrder(deck,"new").length;if(!R||!N)return A.st(0,"both");RVP={deck,R,N,t:deck.k};AS={k:"rev"};asRender()},
+ rv(m){const p=RVP;RVP=null;if(!p)return;deck=p.deck;A.st(0,m)},
+ st(f,m){RVC=null;view="study";menu=pend=null;nodue=false;fl=false;ms.clear();rmode=m||"both";anp=false;ant++;stF=!!f;RPS=null;let l=RPL?rpIx():cfg.srs&&!f?sessOrder(deck,m):shuf(ix(deck.items.length));
  if(!l.length){nodue=true;order=[];q=[];tot=0;return render()}
- if(deck.k=="fc"){q=l;tot=l.length;known=0;back=false;render()}else startQ(l)},
+ rpMk(!deck.virt?{ids:[deck.id],m}:deck.sc!=null?{id:deck.sc,m}:null,l.length);
+ if(deck.k=="fc"){q=l;tot=RPN||l.length;known=tot-l.length;back=false;render()}else startQ(l)},
  stf(){A.st(1)},
  async syn(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(20));cfg.code=[...r].map(x=>a[x%32]).join("");saveCfg();rt();render();await sync()},
  async join(){const c=$("jc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!=20){sm="Le code compte 20 caractères.";return render()}
@@ -2636,7 +2628,7 @@ const A={
  an(){cfg.an=!cfg.an;saveCfg();render()},
  free(id){const n=G(id);if(!n||n.x)return;FRP={id};AS={k:"free"};asRender()},
  fgo(t){const n=FRP&&G(FRP.id);if(!n||n.x)return;const ps=n.k=="f"?desc(n.id).filter(x=>x.k==t&&!x.x&&x.items&&!hidRel(x,n.id)):(n.k==t?[n]:[]);if(!ps.length)return;const own=new Map();ps.forEach(p=>p.items.forEach(i=>own.set(i,p)));const its=ps.flatMap(p=>p.items);if(!its.length)return;A.frun({virt:1,free:1,own,name:"Libre · "+n.name,k:t,items:its})},
- frun(d){RVC=null;deck=d;view="study";menu=pend=null;nodue=false;fl=false;ms.clear();anp=false;ant++;const l=ix(deck.items.length),o=cfg.fo=="seq"?l:shuf(l);if(deck.k=="fc"){q=o;tot=o.length;known=0;back=false;render()}else startQ(o);scrollTo(0,0)},
+ frun(d){RVC=null;deck=d;view="study";menu=pend=null;nodue=false;fl=false;ms.clear();anp=false;ant++;const l=ix(deck.items.length),o=RPL?rpIx():cfg.fo=="seq"?l:shuf(l);RPS=null;if(deck.k=="fc"){q=o;tot=RPN||o.length;known=tot-o.length;back=false;render()}else startQ(o);scrollTo(0,0)},
  fre(){A.frun(deck)},
  bks(){const o=bkGet();o.snz=Date.now()+3*864e5;bkSet(o);render()},
  fcst(){cfg.fc=cfg.fc===0?1:0;saveCfg();render()},
@@ -2700,13 +2692,13 @@ const A={
   old=()=>{let r=false;try{const t=$("pr");t.removeAttribute("readonly");t.select();t.setSelectionRange(0,t.value.length);r=document.execCommand("copy");t.setAttribute("readonly","");t.blur()}catch(e){}r?ok():ko()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(PR).then(ok,old);else old()},
  flip(k){back=!back;fl=k!=="k";render()},
- no(){if(cfg.srs&&!deck.free)return A.rate(1);const i=deck.items[q[0]];if(cfg.hc<6){cfg.hc++;saveCfg()}if(!deck.free){yAdd(i,1);rec(i,false);save()}q.push(q.shift());back=false;render()},
- rate(g){g=+g;const i=deck.items[q[0]];if(!i)return;if(cfg.hc<6){cfg.hc++;saveCfg()}yAdd(i,g);rec(i,g>1);recR(i,g>1);const p=opts(i)[g-1];applyP(i,p);save();const c=q.shift();
+ no(){if(cfg.srs&&!deck.free)return A.rate(1);rpA();const i=deck.items[q[0]];if(cfg.hc<6){cfg.hc++;saveCfg()}if(!deck.free){yAdd(i,1);rec(i,false);save()}q.push(q.shift());back=false;render()},
+ rate(g){g=+g;const i=deck.items[q[0]];if(!i)return;rpA();if(cfg.hc<6){cfg.hc++;saveCfg()}yAdd(i,g);rec(i,g>1);recR(i,g>1);const p=opts(i)[g-1];applyP(i,p);save();const c=q.shift();
   if(p.m){q.splice(Math.min(q.length,p.m<=1?2:p.m<=6?4:p.m<=10?7:9),0,c)}else known++;
   back=false;if(!q.length&&!deck.virt){deck.last="terminé";deck.u=hlc();save()}render()},
- yes(){if(cfg.srs&&!deck.free)return A.rate(3);const i=deck.items[q[0]];if(cfg.hc<6){cfg.hc++;saveCfg()}if(!deck.free){yAdd(i,3);rec(i,true);save()}q.shift();known++;back=false;if(!q.length&&!deck.virt){deck.last="terminé";deck.u=hlc();save()}render()},
+ yes(){if(cfg.srs&&!deck.free)return A.rate(3);rpA();const i=deck.items[q[0]];if(cfg.hc<6){cfg.hc++;saveCfg()}if(!deck.free){yAdd(i,3);rec(i,true);save()}q.shift();known++;back=false;if(!q.length&&!deck.virt){deck.last="terminé";deck.u=hlc();save()}render()},
  opt(i){if(val)return;sel[i]=!sel[i];render()},
- val(){if(val||!qvOk())return;val=true;const it=deck.items[order[idx]],ok=po(it).every((o,i)=>!!sel[i]===!!o.k);sfx(ok?"ok":"ko");if(ok)score++;else wrong.push(order[idx]);if(!deck.free){yAdd(it,ok?3:1);rec(it,ok);if(cfg.srs){recR(it,ok);vprev=ok?cp(it):null;hesd=false;let p=opts(it)[ok?2:0];if(ok&&p.m)p={...p,st:2,k:null,m:0,iv:fI(p.s)};applyP(it,p)}save()}
+ val(){if(val||!qvOk())return;val=true;rpA();const it=deck.items[order[idx]],ok=po(it).every((o,i)=>!!sel[i]===!!o.k);sfx(ok?"ok":"ko");if(ok)score++;else wrong.push(order[idx]);if(!deck.free){yAdd(it,ok?3:1);rec(it,ok);if(cfg.srs){recR(it,ok);vprev=ok?cp(it):null;hesd=false;let p=opts(it)[ok?2:0];if(ok&&p.m)p={...p,st:2,k:null,m:0,iv:fI(p.s)};applyP(it,p)}save()}
   anp=!!(cfg.an&&ok);render();if(anp){const t=++ant,i0=idx,o0=order;setTimeout(()=>{if(t===ant&&anp&&view=="study"&&val&&idx===i0&&order===o0)A.next()},1500)}},
  /* 23/12/2026 (demande d'Idriss) : pendant le passage automatique après un sans-faute, toucher l'écran (ou une touche du clavier) l'arrête, pour cette question seulement */
  anx(){if(!anp)return false;anp=false;ant++;const b=document.querySelector("#app .dock .b.ok.an");if(b){b.classList.remove("an");b.insertAdjacentHTML("beforebegin",'<span class="anst" role="status">Passage automatique arrêté</span>')}return true},
@@ -2714,7 +2706,7 @@ const A={
  qfx(){A.fx();render()},
  xfx(v){const it=deck&&deck.items[+v];if(view!="exam"||!ex||!ex.done||!it)return;const own=deck.virt&&deck.own?deck.own.get(it):deck;if(!own||!own.items)return;if(it.fx)delete it.fx;else it.fx=1;own.u=hlc();save();render();flash(it.fx?"Question marquée à corriger":"Retirée de « À corriger »")},
  next(){anp=false;ant++;idx++;sel={};val=false;vprev=null;hesd=false;if(idx>=order.length&&!deck.virt&&order.length==deck.items.length){deck.last=score+"/"+order.length;deck.u=hlc();save()}render()},
- redo(){startQ(wrong.slice())},
+ redo(){RPS=null;startQ(wrong.slice())},
  restart(){if(deck&&deck.free)return A.fre();A.st(0,rmode)},
  stats(){XD=null;view="stats";menu=pend=null;hmSel=null;om=false;render();scrollTo(0,0);if(cfg.code)setTimeout(sync,0)},
  hard(t){const own=new Map(),items=[];hardList().forEach(({i,p})=>{if(p.k==t){own.set(i,p);items.push(i)}});if(!items.length)return;deck={virt:1,own,name:"Cartes qui te résistent",k:t,items};A.st(1)},
@@ -2736,7 +2728,7 @@ const A={
   /* 25/12/2026 : une question laissée vide ne compte plus comme une révision du jour ; le score est gardé (journal de l'appareil, champ eb : date, questions, justes, durée en secondes), sauf si rien n'a été répondu */
   if(ex.an){const L=LG();L.eb=(Array.isArray(L.eb)?L.eb:[]).concat({t:now,d:day(),n:deck.items.length-ex.inv.length,ok:ex.sc,s:Math.round(ex.dt/1000)}).slice(-100);L.u=hlc()}save();pend=null;render();scrollTo(0,0)},
  xq(){CF=()=>{clearInterval(xt);exClr();pend=null;view="browse";render()};AS={k:"conf",title:"Arrêter l\'examen ?",text:"Tes réponses seront perdues et rien ne sera compté. Pour faire une pause, quitte simplement l\'app : l\'examen reste ouvert, mais le chrono continue.",ok:"Arrêter l\'examen",no:"Continuer",danger:1};asRender()},
- xredo(){view="study";nodue=false;startQ(ex.bad.slice())},
+ xredo(){RPS=null;view="study";nodue=false;startQ(ex.bad.slice())},
  allg(t){A.all(t,"both")},
  cont(t){const sc=deck?(deck.virt?deck.sc:deck.p):0;cur=nid(sc==null?0:sc);if(cur&&(!G(cur)||G(cur).x))cur=0;A.all(t,"both");scrollTo(0,0)},
  more(){if(XB.d!=day())XB={d:day(),n:{}};const ks=new Set();dkPacks().forEach(p=>{const o=ownOf(p);if(o!=null&&p.items.some(isNew)&&!gLeft(o,p.k))ks.add(o+"|"+p.k)});ks.forEach(gk=>{XB.n[gk]=(XB.n[gk]||0)+MORE});TDv++;A.st(0,"new");scrollTo(0,0)},
@@ -3177,7 +3169,7 @@ function nxBand(rest){let a="";
  return (a||b?'<div class="nxdl">'+(a||'<span></span>')+b+'</div>':"")+(c.length?'<div class="nxband" role="group" aria-label="Épinglés">'+c.join("")+'</div>':"")}
 function nxBody(o){let h="";const all=o.fcP.concat(o.qcP),c=cfg.srs?cn(all):{r:0,w:0},r=c.r,w=Math.min(c.w,newLeft()),due=r+w;
  if(selm)h+=nxSelTop();
- if(!selm){if(!cur)h+=nxBand(due);h+=exCard()+nxCu();if(!cur)h+=bkCard()+codeCard()}
+ if(!selm){if(!cur)h+=nxBand(due)+rpHTML();h+=exCard()+nxCu();if(!cur)h+=bkCard()+codeCard()}
  h+=vmode()=="cols"&&!selm&&ft=="all"?nxHd("Dossiers")+colsHTML():'<div class="nxl" id="lst">'+listHTML()+'</div>';
  if(selm)return h+selDock();
  const hp=o.fcA.length||o.qcA.length,pl=w>1?" nouvelles":" nouvelle";
@@ -3198,7 +3190,7 @@ const rvAll=R=>(R.ids?R.ids.map(G):desc(R.id||0)).filter(n=>n&&!n.x&&isPack(n)&&
 function nxRevHTML(){const R=RVS||(RVS=rvMk(cur)),x=rvSum(R),n0=R.ids?G(R.ids[0]):R.id?G(R.id):null,ttl=n0?"Réviser « "+(R.ids&&R.ids.length>1?cqB(n0)||n0.name:n0.name)+" »":"Réviser",p=t=>'<p class="help nxh">'+t+'</p>',pl=(k,a,b)=>k+" "+(k>1?b:a);
  const sub=(k,N)=>R.free||!cfg.srs?pl(N.t,k=="fc"?"carte":"question",k=="fc"?"cartes":"questions"):[N.r?N.r+" à réviser":"",N.w?pl(N.w,"nouvelle","nouvelles"):""].filter(Boolean).join(" · ")||"Rien aujourd\'hui";
  const row=(k,l,N)=>{const t='<span class="rvl"><b>'+l+'</b><small>'+sub(k,N)+'</small></span>';return x.two?'<button type="button" class="asr rvk" role="checkbox" aria-checked="'+!!R[k]+'" data-a="rvk" data-v="'+k+'">'+ic(k,22)+t+'<span class="cb'+(R[k]?" on":"")+'">'+(R[k]?CK:"")+'</span></button>':'<div class="asr rvk st">'+ic(k,22)+t+'</div>'};
- let h="";const ri=!R.ids&&!R.id?resumeInfo():null,ex=!R.ids&&rvAll(R).some(n=>n.k=="qcm"),hidX=R.ids?0:rvAll(R).filter(n=>!hidMan(n,R.id||0)&&xdOut(n,R.id||0)).length,fx=!R.ids&&!R.id?fxList().length:0;
+ let h="";const ex=!R.ids&&rvAll(R).some(n=>n.k=="qcm"),hidX=R.ids?0:rvAll(R).filter(n=>!hidMan(n,R.id||0)&&xdOut(n,R.id||0)).length,fx=!R.ids&&!R.id?fxList().length:0;
  if(!x.F.t&&!x.Q.t)h+=p(hidX?"Rien à proposer ici : l\'examen est passé. Ouvre le dossier pour le réviser quand même, ou change sa date d\'examen.":rvAll(R).length?"Tout est exclu des révisions ici. Touche un paquet pour le réviser, ou inclus-le depuis son menu ⋯.":"Aucune carte ici pour l\'instant.");
  else{const none=cfg.srs&&!R.free&&!(x.r+x.w);
   h+='<div class="asg">'+(x.F.t?row("fc","Flashcards",x.F):"")+(x.Q.t?row("qcm","QCM",x.Q):"")+'</div>';
@@ -3208,7 +3200,7 @@ function nxRevHTML(){const R=RVS||(RVS=rvMk(cur)),x=rvSum(R),n0=R.ids?G(R.ids[0]
   const N=rvNum(R,x);
   h+='<button type="button" class="b ok rvgo" data-a="rvgo"'+(N?"":" disabled")+'>'+(N?"Commencer, "+N+" à faire":x.on.fc||x.on.qcm?"Rien à réviser aujourd\'hui":"Coche au moins un type")+'</button>';
   if(none&&(x.on.fc||x.on.qcm))h+=p("Tout est à jour. Pour relire quand même, active « Sans modifier le planning ».")}
- const more=(ri?asR("resume",null,"Reprendre : "+ri.label,"play"):"")+(ex?asR("rvx",R.id||0,"Mode examen","clk"):"")+(fx?asR("fxl",null,fx+" à corriger","flag"):"");
+ const more=(ex?asR("rvx",R.id||0,"Mode examen","clk"):"")+(fx?asR("fxl",null,fx+" à corriger","flag"):"");
  if(more)h+='<div class="asg rvm">'+more+'</div>';
  const hid=R.ids?0:rvAll(R).filter(n=>hidMan(n,R.id||0)).length;if(hidX&&(x.F.t||x.Q.t))h+=p(hidX>1?hidX+" paquets ne sont plus proposés ici : leur examen est passé.":"1 paquet n\'est plus proposé ici : son examen est passé.");if(hid&&(x.F.t||x.Q.t))h+=p(hid+(hid>1?" paquets exclus des révisions ne sont":" paquet exclu des révisions n\'est")+" pas proposé"+(hid>1?"s":"")+" ici.");
  return asShell(ttl,h)}
@@ -3216,9 +3208,41 @@ const rvMk=(id,ids)=>{const R={id:id||0,ids:ids||null,fc:true,qcm:true,m:"both",
 const rvShow=R=>{RVS=R;AS={k:"nxr"};asRender()};
 function rvStart(k,R){const ps=rvPk(R,k);if(!ps.length)return;const own=new Map();ps.forEach(p=>p.items.forEach(i=>own.set(i,p)));const n0=R.id?G(R.id):null,nam=R.ids?nmU(ps[0]):n0?n0.name:"Tout",kn=k=="fc"?"flashcards":"QCM";
  if(R.free)A.frun({virt:1,free:1,own,sc:R.id||0,name:nam+", relecture",k,items:ps.flatMap(p=>p.items)});
- else if(R.ids&&ps.length==1){deck=ps[0];lastSet({a:"go",id:ps[0].id});A.st(0,R.m)}
- else{deck={virt:1,own,sc:R.id||0,name:nam+", "+kn,k,items:ps.flatMap(p=>p.items)};if(!R.ids)lastSet({a:"all",cur:R.id||0,t:k});A.st(0,R.m)}
+ else if(R.ids&&ps.length==1){deck=ps[0];A.st(0,R.m)}
+ else{deck={virt:1,own,sc:R.id||0,name:nam+", "+kn,k,items:ps.flatMap(p=>p.items)};A.st(0,R.m)}
+ if(!nodue)rpMk(R,k=="fc"?q.length:order.length);
  scrollTo(0,0)}
+/* 29/12/2026 (maquette A, choix d'Idriss) : « Reprendre » sur l'accueil, juste au-dessus des dossiers ; grisé s'il n'y a rien à reprendre.
+   Nœud synchronisé {id:"rp",p:"-",k:"set",c:{c: dernier cours, s: séance quittée}} (à part des réglages, comme « xv »). s = {i: paquets, ou f: dossier (0 = tout), k: type, m, fr: sans modifier le planning, nx: suite prévue, n: total, l: cartes restantes (yKey) dans l'ordre, z: heure du relevé}.
+   Écrit à la 1re réponse, en quittant la séance, en quittant l'app et à la fin ; jamais à chaque carte. À la lecture, une carte révisée depuis le relevé (ici ou ailleurs), supprimée ou exclue ne compte plus. */
+let RPS=null,RPL=null,RPN=0,RPX=null;
+const rpC=()=>{const n=G("rp");if(n&&!n.x&&n.c)return n.c;const o=lastGet();return o&&o.a=="go"?{c:o.id}:{}},
+ rpSet=c=>{const n=G("rp");if(n&&!n.x&&cj(n.c)==cj(c))return;if(n){n.c=c;n.u=hlc();delete n.x}else S.nodes.push({id:"rp",p:"-",k:"set",u:hlc(),c});save()},
+ rpMk=(R,n)=>{RPS=R?{dk:deck,k:deck.k,i:R.ids||null,f:R.id||0,m:R.m||"both",fr:!!R.free,n:RPN||n}:null},
+ rpD=d=>d===deck||!!(d&&deck&&!d.virt&&!deck.virt&&d.id===deck.id),
+ rpA=()=>{if(RPS&&rpD(RPS.dk))RPS.a=true},
+ rpIx=()=>{const M=new Map(deck.items.map((x,i)=>[x,i]));return RPL.map(x=>M.get(x)).filter(i=>i!=null)},
+ rpR=s=>({id:s.f||0,ids:s.i||null,fc:true,qcm:true,m:s.m||"both",free:!!s.fr}),
+ rpPk=(R,k)=>{const f=R.id?G(R.id):null;return R.id&&(!f||f.x||hidRel(f,0))?[]:rvPk(R,k).filter(p=>!hidRel(p,0))},
+ rpIt=s=>{const M=new Map();rpPk(rpR(s),s.k).forEach(p=>p.items.forEach(i=>{const k=yKey(p,i),a=M.get(k);a?a.push(i):M.set(k,[i])}));return String(s.l||"").split(" ").map(k=>{const a=M.get(k);return a&&a.shift()}).filter(i=>i&&(s.fr||!(i.t>(s.z||0))))};
+function rpTick(h){const P=RPS;if(!P||!P.a||!rpD(P.dk))return;const out=view!="study";if(h&&out)return;
+ const L=(P.k=="fc"?q:order.slice(val?idx+1:idx)).map(i=>deck.items[i]).filter(Boolean),fin=!L.length;
+ if(P.w&&fin===P.fin&&!h&&(!out||P.lv)){P.lv=out;return}
+ P.w=true;P.fin=fin;P.lv=out;const c0=rpC(),c={},nx=RVC?RVC.k:"",id=P.i?{i:P.i}:{f:P.f},b={...id,k:P.k,m:P.m};if(P.fr)b.fr=1;if(P.i)c.c=P.i[0];else if(c0.c)c.c=c0.c;
+ if(!fin){if(nx)b.nx=nx;b.n=P.n;b.l=L.map(i=>yKey(deck.virt?deck.own.get(i):deck,i)).join(" ");const o=c0.s,z=o&&o.z||0;c.s={...b,z:o&&cj({...o,z:0})==cj({...b,z:0})&&!L.some(i=>i.t>z)?z:hlc()}}
+ else if(nx)c.s={...b,k:nx};
+ rpSet(c)}
+function rpInfo(){const c=rpC(),s=c.s,n=G("rp"),K=TDv+"|"+day()+"|"+(n?n.u:0)+"|"+!!cfg.srs+"|"+cfg.nl;if(RPX&&RPX.k===K&&RPX.c===c)return RPX.v;const v=(()=>{
+ if(s){const R=rpR(s),n0=G(s.i?s.i[0]:s.f),nom=s.i?n0&&nmU(n0):s.f?n0&&n0.name:"Tous les cours";
+  if(nom){if(s.l){const L=rpIt(s),nb=L.length;if(nb)return{s,R,k:s.k,L,nb,nom,p:s.n>nb?Math.round((s.n-nb)*100/s.n):0}}
+   const k=s.l?s.nx:s.k,ps=k?rpPk(R,k):[],nb=ps.length?rvNum(R,rvN(R,k)):0;if(nb)return{s:{...s,nx:""},R,k,nb,nom}}}
+ const p=c.c&&G(c.c);if(!p||p.x||!isPack(p))return null;const ids=both(p.id).filter(x=>!x.x&&x.items&&x.items.length&&!hidRel(x,0)).map(x=>x.id);if(!ids.length)return null;
+ const R=rvMk(0,ids),x=rvSum(R);return(cfg.srs?x.r+x.w:x.t)?{R,x,nom:nmU(p)}:null})();
+ RPX={k:K,c,v};return v}
+function rpHTML(){if(!S.nodes.some(n=>isPack(n)&&!n.x&&n.items&&n.items.length))return"";const o=rpInfo(),pl=(n,a,b)=>n+"\u00a0"+(n>1?b:a),pb='<span class="rpp">'+ic("play",20)+'</span>';
+ if(!o)return exCard()?"":'<button type="button" class="rpl" disabled><span class="rpt"><b>Rien à reprendre</b></span>'+pb+'</button>';
+ const d=o.s?(o.k=="qcm"?pl(o.nb,"question restante","questions restantes"):pl(o.nb,"carte restante","cartes restantes")):cfg.srs?[o.x.r?o.x.r+"\u00a0à réviser":"",o.x.w?pl(o.x.w,"nouvelle","nouvelles"):""].filter(Boolean).join(" · "):pl(o.x.t,"carte","cartes");
+ return'<button type="button" class="rpl" data-a="resume" aria-label="Reprendre : '+esc(o.nom)+", "+d+'"><span class="rpt"><b>'+esc(o.nom)+'</b><small>Reprendre · '+d+'</small></span>'+(o.p?'<span class="rpg" style="--p:'+o.p+'">'+pb+'</span>':pb)+'</button>'}
 // suite de la séance (« Réviser » avec les deux types cochés : flashcards, puis QCM)
 const rvNext=()=>{const R=RVC;if(!R||(R.id&&(!G(R.id)||G(R.id).x)))return"";const N=rvN(R,R.k),n=R.free||!cfg.srs?N.t:R.m=="rev"?N.r:R.m=="new"?N.w:N.r+N.w;return n?'<button class="b ok" data-a="rvc">Continuer avec les '+(R.k=="fc"?"flashcards":"QCM")+' ('+n+')</button>':""};
 const asR2=(a,id,label,sub,icon)=>'<button type="button" class="asr rvk" data-a="'+a+'" data-v="'+(id==null?"":id)+'">'+ic(icon,22)+'<span class="rvl"><b>'+label+'</b><small>'+sub+'</small></span></button>';
@@ -3602,7 +3626,7 @@ function nxStats(){if(XD)return xhHTML();const T=day(),L=sxLogs(),ps=sxPacks(),w
 /* nouvelle apparence : dossier de la carte en haut à gauche (point de couleur + nom), catégorie à droite */
 function nxFd(c){const own=deck.virt&&deck.own?deck.own.get(c):deck,f=own&&own.p?G(own.p):null,col=f?fcol(f):"";
  return '<span class="nxfd"'+(col?' style="--fc:'+esc(col)+'"':'')+'><i class="dt" aria-hidden="true"></i><span class="vh">Dossier : </span><span class="fn">'+esc(f?f.name:"Accueil")+'</span>'+(c.c?'<span class="vh">, catégorie : </span><span class="cat">'+esc(c.c)+'</span>':'')+'</span><span class="vh">. </span>'}
-function render(){const mPv=document.querySelector("#app .pvm"),mL=moList(1),mD=!!document.querySelector("#app .done"),mV=!!document.querySelector("#app .qb.vld");dgPark();RDAY=day();RM={k:new Map(),c:new Map(),d:new Map()};try{capAll()}catch(e){}try{render0()}finally{RM=null}yShow();
+function render(){try{rpTick()}catch(e){}const mPv=document.querySelector("#app .pvm"),mL=moList(1),mD=!!document.querySelector("#app .done"),mV=!!document.querySelector("#app .qb.vld");dgPark();RDAY=day();RM={k:new Map(),c:new Map(),d:new Map()};try{capAll()}catch(e){}try{render0()}finally{RM=null}yShow();
 
  nxNew();dgMark();if(cfg.nx){nxFit();requestAnimationFrame(nxFit)}else nxBbRender();
  document.documentElement.classList.toggle("hasdk",!!document.querySelector("#app .dock:not(.g4)"));
@@ -3623,8 +3647,6 @@ function render0(){
   h=cfg.nx&&!cur?'<div class="tb nxhm"><h1>rev<span class="rvd">.</span></h1>'+tg(2)+'</div>'+filterBar():crumbs()+'<div class="h1r"><h1>'+(cur?esc(G(cur).name):'rev<span class="rvd">.</span>')+'</h1>'+tbHTML()+'</div>'+filterBar();
   if(cfg.nx)h+=nxBody(nxInfo());else{
   if(!selm&&!fo&&!cur)h+=dayCard(cfg.srs?(fcP.length?F.t:0)+(qcP.length?Qi.t:0):0);
-  if(!selm&&!fo&&!cur){const ri=resumeInfo();if(ri){const dd=cfg.srs?[ri.r?ri.r+" à réviser":"",ri.w?ri.w+" nouvelle"+(ri.w>1?"s":""):""].filter(Boolean).join(", "):"";
-   h+='<button class="resume" data-a="resume"><small class="lbl">REPRENDRE</small><b>'+ri.label+'</b>'+(dd?'<small class="rdue">'+dd+'</small>':'')+'</button>'}}
   if(!selm&&!fo)h+=exCard()+goalCards()+cuCard();
   if(!selm&&!fo&&!cur)h+=fixCard()+pinsHTML()+bkCard()+codeCard();
   if(!selm&&!fo&&(fcA.length||qcA.length)){
@@ -5555,6 +5577,13 @@ html body :is(#asd,.asdx) .menu button[data-a="cpr"]{min-height:60px;padding-blo
 /* 28/12/2026 : écran « Détails » des Statistiques */
 html[data-nx="1"] body #app .xvl{appearance:none;display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-top:14px;padding:8px 8px 8px 18px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:none;color:var(--ink);font:400 16px/1.35 -apple-system,system-ui,sans-serif;text-align:left;cursor:pointer;transition:scale .16s cubic-bezier(.23,1,.32,1)}
 html[data-nx="1"] body #app .xvl:active{scale:var(--pr-2)}
+/* 29/12/2026 : « Reprendre » sur l'accueil */
+html[data-nx="1"] body #app .rpl{appearance:none;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;box-sizing:border-box;margin:12px 0 0;padding:9px 12px 9px 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:none;color:var(--ink);font:400 16px/1.35 -apple-system,system-ui,sans-serif;text-align:left;cursor:pointer;opacity:1;transition:scale .16s cubic-bezier(.23,1,.32,1)}
+html[data-nx="1"] body #app .rpl:not(:disabled):active{scale:var(--pr-2)}html[data-nx="1"] body #app .rpl:disabled{cursor:default;color:var(--mut)}
+html[data-nx="1"] body #app .rpt{flex:1;min-width:0;display:flex;flex-direction:column}html[data-nx="1"] body #app .rpt b{font-weight:600;font-size:calc(17px*var(--fz,1));overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}html[data-nx="1"] body #app .rpl:disabled b{font-weight:500}html[data-nx="1"] body #app .rpt small{font-size:calc(14px*var(--fz,1));color:var(--mut)}
+html[data-nx="1"] body #app .rpp{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sel);color:var(--acc)}html[data-nx="1"] body #app .rpl:disabled .rpp{background:none;color:var(--mut)}
+html[data-nx="1"] body #app .rpg{flex:none;padding:5px;margin:-5px 0;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0)}html[data-nx="1"] body #app .rpg .rpp{box-shadow:0 0 0 2px var(--card)}
+@media (orientation:landscape) and (max-height:520px){html[data-nx="1"] body #app .rpl{margin-top:4px;min-height:54px;padding-block:4px}}
 html[data-nx="1"] body #app .xvl>span{flex:1;min-width:0;display:flex;flex-direction:column}html[data-nx="1"] body #app .xvl b{font-weight:600;font-size:calc(17px*var(--fz,1))}html[data-nx="1"] body #app .xvl small{font-size:calc(14px*var(--fz,1));color:var(--mut)}
 html[data-nx="1"] body #app .xvl i{flex:none;display:grid;place-items:center;min-height:44px;box-sizing:border-box;padding:0 16px;border:1px solid var(--btb);border-radius:99px;font-style:normal;font-weight:600;font-size:16px}
 html[data-nx="1"] body :is(#asd,.asdx) .xvr{gap:4px;min-height:58px}html[data-nx="1"] body :is(#asd,.asdx) .xvr .rvl{flex:1;min-width:0}html[data-nx="1"] body :is(#asd,.asdx) .xvr b{font-weight:600;font-size:17px}
@@ -5586,7 +5615,7 @@ html[data-nx="1"] body #app .xhp{height:10px;margin-top:14px;border-radius:99px;
 @media (min-width:1000px){html[data-nx="1"] body #app .xhk b{font-size:calc(28px*var(--fz,1))}html[data-nx="1"] body #app .xh2{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:34px;align-items:center}}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-28c";
+const BUILD="2026-12-29a";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});

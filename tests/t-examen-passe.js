@@ -42,8 +42,8 @@ async function run(b) {
   await click('#app .item[data-id="X"] .main');
   t.ok(await ev(() => cur === 'X' && dn(G('x1')) === 6 && !document.querySelector('#app .item[data-id="x1"]').classList.contains('hid')) && /\d/.test(await ev(() => document.querySelector('#app .dock .nxrv').textContent)), 'dossier ouvert : ses cartes restent révisables');
   await click('#app .item[data-id="x1"] .main'); await ev(() => { if (document.querySelector('#asd')) A.asc() });
-  await ev(() => { lastSet({ a: 'go', id: 'x1' }); A.cd(0) });
-  t.ok(await ev(() => resumeInfo() === null), '« Reprendre » ne le propose plus');
+  await ev(() => { localStorage.setItem('revis-last', JSON.stringify({ a: 'go', id: 'x1' })); A.cd(0) });
+  t.ok(await ev(() => rpInfo() === null), '« Reprendre » ne le propose plus');
   t.ok(await ev(() => { const o = optMk(), v = o.xd; o.xd = day() + 60; const a = capInfo(G('x1')), z = capInfo(G('pA')); if (v == null) delete o.xd; else o.xd = v; return a === null && !!z }), 'il ne prend plus de place dans la répartition avant l\'examen suivant');
   await e.both(3);
   t.ok(await snap() === before && e.srv.log.length === n0, 'rien n\'est écrit : cartes, dates et serveur identiques', (e.srv.log.length - n0) + ' écriture(s)');
