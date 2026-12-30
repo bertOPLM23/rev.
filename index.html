@@ -259,7 +259,6 @@ html[data-ipad="1"] .sd.on{background:color-mix(in srgb,var(--acc) 16%,transpare
 .dock.sdk,.dock.g4{border-radius:22px}
 .dock .b:not(.ok):not(.dg){background:rgb(var(--g-rgb)/calc(var(--g-a)*.8));border-color:transparent}
 .dock .b{min-height:50px}.dock .g4 .b,.dock.g4 .b{border-radius:22px}
-html.lgr .dock{-webkit-backdrop-filter:url(#lg-dock) blur(calc(3px + var(--gt)*10px)) saturate(1.8);backdrop-filter:url(#lg-dock) blur(calc(3px + var(--gt)*10px)) saturate(1.8)}
 
 /* barre du haut fixe (effet de bord uniforme) */
 .tb,.hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;padding:6px 0}
@@ -446,7 +445,6 @@ html[data-dens="1"] .item.tile .main{min-height:104px;padding:12px 8px 8px}
 /* flou renforcé : barre du haut, dock, menus, feuilles */
 body::after{-webkit-backdrop-filter:blur(var(--g-blur)) saturate(2);backdrop-filter:blur(var(--g-blur)) saturate(2)}
 .dock{-webkit-backdrop-filter:blur(var(--g-blur)) saturate(2.1);backdrop-filter:blur(var(--g-blur)) saturate(2.1)}
-html.lgr .dock{-webkit-backdrop-filter:url(#lg-dock) blur(calc(6px + var(--gt)*16px)) saturate(2.1);backdrop-filter:url(#lg-dock) blur(calc(6px + var(--gt)*16px)) saturate(2.1)}
 .bk,.tb .tg,.hd .tg{-webkit-backdrop-filter:blur(var(--g-blur)) saturate(2);backdrop-filter:blur(var(--g-blur)) saturate(2)}
 .cmenu{background:rgb(var(--g-rgb)/calc(.5 + var(--gt)*.34));-webkit-backdrop-filter:blur(calc(22px + var(--gt)*26px)) saturate(2);backdrop-filter:blur(calc(22px + var(--gt)*26px)) saturate(2)}
 :is(.pvm,.pvmx){background:rgb(var(--g-rgb)/calc(.64 + var(--gt)*.2));-webkit-backdrop-filter:blur(40px) saturate(2);backdrop-filter:blur(40px) saturate(2)}
@@ -985,15 +983,10 @@ html[data-ipad="1"] #app .sd.on{background-image:linear-gradient(180deg,var(--lq
 @media (prefers-reduced-transparency:reduce){#app .menu{background-color:var(--card)}}
 
 /* ===================================================================================
-   Mac / ordinateur (html[data-desk="1"]) : souris ou trackpad, fenêtre de taille variable, matériel parfois ancien
+   Mac / ordinateur (html[data-desk="1"]) : souris ou trackpad, fenêtre de taille variable (30/12/2026 : allègements du Mac mini 2014 retirés, plus aucun effet depuis le verre du 24/12)
    =================================================================================== */
-/* ---------- 1. effets allégés (Mac mini 2014) : pas de flou en temps réel, fond immobile ---------- */
-html[data-desk="1"] *,html[data-desk="1"] *::before,html[data-desk="1"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-desk="1"] #mesh i{animation:none!important}
-/* sans flou, les surfaces qui passent au-dessus du contenu deviennent opaques pour rester lisibles */
-html[data-desk="1"] :is(.dock,:is(.pvm,.pvmx),.cmenu),html[data-desk="1"] :is(.shd,.shdx) .sh{background:var(--g-sol)}
 
-/* ---------- 2. tailles pensées pour la souris (toutes largeurs de fenêtre) ---------- */
+/* ---------- 1. tailles pensées pour la souris (toutes largeurs de fenêtre) ---------- */
 html[data-desk="1"] #app .dock .b{min-height:44px}
 html[data-desk="1"] #app .dock.g4 .b{padding-top:6px;padding-bottom:6px}
 html[data-desk="1"] #app .b.cta.liquid-btn{min-height:54px;font-size:17px;border-radius:22px}
@@ -1524,10 +1517,7 @@ html[data-nx="1"][data-fh="1"]:not([data-desk="1"]) #app #lst .nxg .nxf :is(.ic,
 html[data-nx="1"][data-fh="1"]:not([data-desk="1"]) #app #lst .nxg .item:not(.nxf) :is(.ic,.tic) svg,html[data-nx="1"][data-fh="1"]:not([data-desk="1"]) #app .cw:not(.nxf)>svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--acc) 40%,transparent))}
 /* --- C : pastilles « à réviser » (contraste renforcé en clair) --- */
 html[data-nx="1"] #app #lst .nxg .nxp,html[data-nx="1"] #app .cw em{background:var(--gp-pill);color:var(--gp-pill-ink);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--acc) 30%,transparent),inset 0 1px 0 var(--gp-pill-hi)}
-/* --- Mac (Mac mini 2014) et « réduire la transparence » : aucun flou, surfaces opaques --- */
-html[data-nx="1"][data-desk="1"] #app :is(.tb .tgs,.tb .bk,.tb>.sbt,.dock.nxd .b.nxad:not(.ok)){background:var(--g-sol);-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-nx="1"][data-desk="1"] #app .dock.nxd .b.ok{background:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/0) 55%),color-mix(in srgb,var(--acc) 85%,#000);-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-nx="1"][data-desk="1"][data-theme="dark"] #app .dock.nxd .b.ok{background:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/0) 55%),var(--acc)}
+/* --- « réduire la transparence » : aucun flou, surfaces opaques --- */
 @media (prefers-reduced-transparency:reduce){
  html[data-nx="1"] #app :is(.tb .tgs,.tb .bk,.tb>.sbt,.dock.nxd .b.nxad:not(.ok)){background:var(--g-sol);-webkit-backdrop-filter:none;backdrop-filter:none}
  html[data-nx="1"] #app .dock.nxd .b.ok{background:color-mix(in srgb,var(--acc) 85%,#000);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1556,7 +1546,7 @@ html[data-nx="1"] #app .nxsfb{position:relative}
 html[data-nx="1"] #app .nxsfb::after{content:"";position:absolute;inset:-4px -6px}
 </style>
 </head>
-<body><nav aria-label="Accès rapide"><a class="skip" href="#app" data-skip>Aller au contenu</a></nav><div id="mesh" aria-hidden="true"><i></i></div><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lg-dock" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB" filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse"><feImage id="lg-map" x="0" y="0" width="100" height="60" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="28" xChannelSelector="R" yChannelSelector="B"/></filter></svg><main><div id="app"></div></main><input type="file" id="fi" accept="image/*" hidden><input type="file" id="fb" accept="application/json,.json" hidden>
+<body><nav aria-label="Accès rapide"><a class="skip" href="#app" data-skip>Aller au contenu</a></nav><div id="mesh" aria-hidden="true"><i></i></div><main><div id="app"></div></main><input type="file" id="fi" accept="image/*" hidden><input type="file" id="fb" accept="application/json,.json" hidden>
 <script>
 const D=[
 ["Généralités","Qu'est-ce que la méiose ?","Division particulière réalisée **uniquement par les cellules germinales**, composée de **deux divisions successives** avec **une seule réplication de l'ADN**."],
@@ -3815,27 +3805,7 @@ if(typeof matchMedia=="function"){const mq=matchMedia("(prefers-color-scheme: da
   var tb=document.querySelector(".tb"),h=app.querySelector("h1");
   R.classList.toggle("hastb",!!(tb||document.querySelector(".hd")));
   if(tb&&h&&!tb.querySelector(".tbt")){var t=document.createElement("span");t.className="tbt";t.setAttribute("aria-hidden","true");t.textContent=h.textContent;var g=tb.querySelector('.tgs');g?tb.insertBefore(t,g):tb.appendChild(t)}
-  bar();refract();if((window.scrollY||0)<40)R.classList.remove("rqmin");
- }
- /* 3. réfraction des bords de la barre du bas (Chromium/Brave uniquement) */
- var ud=navigator.userAgentData,chromium=!!(ud&&ud.brands&&ud.brands.some(function(b){return/Chromium/i.test(b.brand)})),
-  calm=window.matchMedia&&matchMedia("(prefers-reduced-transparency:reduce)").matches,
-  fi=document.getElementById("lg-map"),last="";
- function refract(){
-  if(!chromium||calm||!fi||R.dataset.desk==="1")return;
-  var d=document.querySelector(".dock");if(!d)return;
-  var b=d.getBoundingClientRect(),w=Math.round(b.width),h=Math.round(b.height);
-  if(!w||!h||w+"x"+h===last)return;last=w+"x"+h;
-  var r=Math.min(34,h/2),i=12,s="<svg xmlns='http://www.w3.org/2000/svg' width='"+w+"' height='"+h+"'><defs>"+
-   "<linearGradient id='r' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='#f00'/></linearGradient>"+
-   "<linearGradient id='b' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000'/><stop offset='1' stop-color='#00f'/></linearGradient>"+
-   "<filter id='f'><feGaussianBlur stdDeviation='7'/></filter></defs>"+
-   "<rect width='"+w+"' height='"+h+"' fill='#000'/><rect width='"+w+"' height='"+h+"' fill='url(#r)'/>"+
-   "<rect width='"+w+"' height='"+h+"' fill='url(#b)' style='mix-blend-mode:difference'/>"+
-   "<rect x='"+i+"' y='"+i+"' width='"+(w-2*i)+"' height='"+(h-2*i)+"' rx='"+Math.max(r-i,4)+"' fill='rgb(128,128,128)' filter='url(#f)'/></svg>";
-  fi.setAttribute("href","data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s));
-  fi.setAttribute("width",w);fi.setAttribute("height",h);
-  R.classList.add("lgr");
+  bar();if((window.scrollY||0)<40)R.classList.remove("rqmin");
  }
  if(app&&window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(sync)}).observe(app,{childList:true});
  /* 27/10/2026 : barre du bas réduite à « Réviser » quand on descend, de retour quand on remonte (html.rqmin ; jamais pendant un glisser-déposer) */
@@ -4778,7 +4748,6 @@ html[data-theme="dark"] :is(#bbd,.bbdx) .bbj{color:#d2b273}
 :is(#bbd,.bbdx) .bbg .rqbtn{flex:1;height:40px;border-radius:22px}
 :is(#bbd,.bbdx) .rqbtn.wide{width:100%;height:42px;border-radius:22px}
 :is(#bbd,.bbdx) .bbs .bar{margin-top:8px}
-html[data-desk="1"] :is(#bbd,.bbdx) .bbm{animation:none}
 
 /* 20/10/2026 : mise en avant des dossiers = pastille teintée (choix B d'Idriss) ; le trait fin et le halo de l'icône sont remplacés */
 html[data-nx="1"][data-fh="1"] #app #lst .nxg:not(.tiles) .nxf .ic{flex:none;box-sizing:border-box;min-width:40px;width:40px;height:40px;border-radius:16px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--fc,#8e8b82) 22%,transparent)}
@@ -4949,8 +4918,7 @@ html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg)::after,html[data-nx="1"] body
  background:conic-gradient(from 210deg,rgb(255 150 150/0) 0deg,rgb(255 170 130/var(--vl-ra)) 30deg,rgb(255 235 160/0) 80deg,rgb(255 255 255/0) 160deg,rgb(120 215 255/var(--vl-ra)) 205deg,rgb(185 145 255/calc(var(--vl-ra)*.8)) 245deg,rgb(255 150 150/0) 300deg);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg)::after{inset:-1px}
-/* Mac mini et « réduire la transparence » : pas de flou, surfaces opaques */
-html[data-desk="1"][data-nx="1"] body #app .tb .tg:not(.nxtg .tg),html[data-desk="1"][data-nx="1"] body #app .tb .bk,html[data-desk="1"][data-nx="1"] body #app .nxrh .nxrbk,html[data-desk="1"][data-nx="1"] body #app .nxrh>.tg,html[data-desk="1"][data-nx="1"] body #app .tb .nxtg::before,html[data-desk="1"][data-nx="1"] body #app .dock.nxd::before,html[data-desk="1"][data-nx="1"] :is(.pvm,.pvmx),html[data-desk="1"][data-nx="1"] :is(#asd,.asdx) .sh,html[data-desk="1"][data-nx="1"] :is(#bbd,.bbdx) .bbm{background:var(--g-sol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* « réduire la transparence » et « augmenter le contraste » : pas de flou, surfaces opaques */
 @media (prefers-reduced-transparency:reduce){html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg),html[data-nx="1"] body #app .tb .bk,html[data-nx="1"] body #app .nxrh .nxrbk,html[data-nx="1"] body #app .nxrh>.tg,html[data-nx="1"] body #app .tb .nxtg::before,html[data-nx="1"] body #app .dock.nxd::before,html[data-nx="1"] :is(.pvm,.pvmx),html[data-nx="1"] :is(#asd,.asdx) .sh,html[data-nx="1"] :is(#bbd,.bbdx) .bbm{background:var(--g-sol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media (prefers-contrast:more){html[data-nx="1"] body #app .tb .tg:not(.nxtg .tg),html[data-nx="1"] body #app .tb .bk,html[data-nx="1"] body #app .nxrh .nxrbk,html[data-nx="1"] body #app .nxrh>.tg,html[data-nx="1"] body #app .tb .nxtg::before,html[data-nx="1"] body #app .dock.nxd::before,html[data-nx="1"] :is(.pvm,.pvmx),html[data-nx="1"] :is(#asd,.asdx) .sh,html[data-nx="1"] :is(#bbd,.bbdx) .bbm{background:var(--g-sol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--line)!important}}
 /* les barres en verre gonflent à l'appui ; les boutons qu'elles contiennent ne s'écrasent plus (tout le reste s'écrase comme avant) */
@@ -5668,7 +5636,7 @@ html[data-nx="1"][data-nx] body #app .sb .sdz[aria-expanded="true"] svg{rotate:9
 html.rqdg #app .sdz{pointer-events:none}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-30a";
+const BUILD="2026-12-30b";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
