@@ -46,7 +46,7 @@ async function run(b) {
   await ev(() => { AS = null; asRender() }); await wait(250); await log();
 
   // 3) choix qui glisse
-  await p.locator('#app .sb button[data-v="f1"]').click(); await wait(60); a = await log();
+  await p.locator('#app .sb .sd[data-v="f1"]').click(); await wait(60); a = await log();
   t.ok(a.length === 1 && a[0].p === '::after', 'colonne de gauche : seule la pastille glisse, la liste ouverte ne bouge pas', JSON.stringify(a));
   await ev(() => A.cd(0)); await wait(200); await ev(() => { cfg.snd = true; A.nxv('snd') }); await wait(500); await log(); await p.locator('#asd .seg button:not([disabled]):not(.on)').first().click(); await wait(60); a = await log();
   t.ok(a.some(x => x.p === '::after'), 'volume des sons : la pastille glisse', JSON.stringify(a));

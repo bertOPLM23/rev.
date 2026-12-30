@@ -1959,8 +1959,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),nid=
    (données locales au démarrage, nœuds reçus à la synchro), donc une écriture locale est toujours postérieure à ce qu'on a observé. */
 let HLCv=0;const hlc=()=>{const n=Date.now();HLCv=n>HLCv?n:HLCv+1;return HLCv},hlcSee=v=>{v=+v||0;if(v>HLCv&&v<9e15)HLCv=v};
 /* 23/10/2026 (D4) : version d'un nœud pour l'envoi = la plus grande de u (contenu) et des horodatages de drapeaux hu/pu/ou ; un drapeau modifié seul (flagSet, applyOrder) ne change pas u mais doit être envoyé. Le u envoyé au serveur reste celui du contenu (le serveur compare u : inchangé, accepté). */
-const vers=n=>Math.max(n.u||0,n.hu||0,n.pu||0,n.ou||0);
-const hlcNode=n=>{if(!n)return;hlcSee(n.u);hlcSee(n.gn);hlcSee(n.hu);hlcSee(n.pu);hlcSee(n.ou);if(n.items)n.items.forEach(i=>hlcSee(i&&i.t))};
+const vers=n=>Math.max(n.u||0,n.hu||0,n.pu||0,n.ou||0,n.zu||0);
+const hlcNode=n=>{if(!n)return;hlcSee(n.u);hlcSee(n.gn);hlcSee(n.hu);hlcSee(n.pu);hlcSee(n.ou);hlcSee(n.zu);if(n.items)n.items.forEach(i=>hlcSee(i&&i.t))};
 // anciens identifiants numériques → identifiants texte ; gid = identité de ce jeu de données (la synchro repart de zéro s'il change)
 function normS(s){if(s.nodes.some(n=>!n||typeof n!="object"))s.nodes=s.nodes.filter(n=>n&&typeof n=="object");if(s.nodes.some(n=>typeof n.id=="number")){const m={0:0};s.nodes.forEach(n=>m[n.id]=n.id<=4?"s"+n.id:uid());s.nodes.forEach(n=>{n.id=m[n.id];n.p=m[n.p]??0})}if(!s.gid)s.gid=uid();return s}
 // ---- stockage ----
@@ -2368,9 +2368,10 @@ function baseUp(sn,ko){const B=S.base||(S.base={});let ch=false;if(S.baseHv!==BH
  S.nodes.forEach(n=>{if(!isPack(n))return;ids.add(n.id);if(n.x||!n.items||PENDG.has(n.id)||(ko&&ko.has(n.id))){if(!n.items&&B[n.id]){delete B[n.id];ch=true}return}
   const m={};n.items.forEach(i=>{const k=ikey(i);m[k]=(m[k]||0)+1});if(cj(m)!==cj(B[n.id])){B[n.id]=m;ch=true}});
  Object.keys(B).forEach(id=>{if(!ids.has(id)){delete B[id];ch=true}});Object.keys(BH).forEach(id=>{if(!ids.has(id)){delete BH[id];ch=true}});if(ch)persist()}
-const FLG=[["h","hu"],["pn","pu"],["o","ou"]];
+/* 30/12/2026 : zp/zu = dossier replié dans la colonne de gauche, synchronisé comme les autres drapeaux. mFlg : un drapeau de cet appareil vient de changer à la fusion (le nœud est modifié sur place, donc « ch » ne le voyait pas et l'écran n'était pas redessiné). mDirty est posé AVANT d'écrire dans res : quand la version distante gagne, res et r sont le même objet, la comparaison faite après ne voyait plus que le serveur n'avait pas le drapeau (jamais renvoyé) */
+const FLG=[["h","hu"],["pn","pu"],["o","ou"],["zp","zu"]];let mFlg=false;
 /* 23/10/2026 : les journaux (k:"log") stockent leur historique par jour dans « h » ; ce n'est pas le drapeau « caché » : on les laisse suivre mergeNode (version la plus récente, un seul auteur par journal) */
-const fixHide=(res,l,r)=>{if(res.k=="log"||l.k=="log"||r.k=="log")return res;FLG.forEach(([f,t])=>{const src=(r[t]||0)>(l[t]||0)?r:l;if(src[f]!==undefined)res[f]=src[f];else delete res[f];if(src[t])res[t]=src[t];else delete res[t];if((l[t]||0)>(r[t]||0))mDirty=true});return res};
+const fixHide=(res,l,r)=>{if(res.k=="log"||l.k=="log"||r.k=="log")return res;FLG.forEach(([f,t])=>{const src=(r[t]||0)>(l[t]||0)?r:l;if(src===r&&r[f]!==l[f])mFlg=true;if((l[t]||0)>(r[t]||0))mDirty=true;if(src[f]!==undefined)res[f]=src[f];else delete res[f];if(src[t])res[t]=src[t];else delete res[t];});return res};
 const merge=(a,b,keep,dset)=>{const m=new Map();a.forEach(n=>m.set(n.id,n));
  b.forEach(r=>{const l=m.get(r.id);if(!l){m.set(r.id,r);return}
   const kp=keep.has(r.id),gs=gcmp(l,r);if(gs!==0){const w0=mDirty;mDirty=false;m.set(r.id,fixHide(genMerge(l,r,gs,kp),l,r));if(mDirty&&dset)dset.add(r.id);mDirty=w0||mDirty;return}
@@ -2395,8 +2396,8 @@ async function sync1(){
  busy=true;clearTimeout(tm);sm="Synchronisation…";ui();
  try{const h=await H(),r=await rpc("revis_pull",{p_hash:h}),lg=((r&&r.nodes)||[]).some(n=>n.d),rm=new Map(((r&&r.nodes)||[]).map(n=>{if(n.k=="img"&&n.d){if(!IMG.has(n.id)){IMG.set(n.id,n.d);iput(n.id,n.d)}const{d,...o}=n;n=o}return[n.id,n]})),ln=new Map(S.nodes.map(n=>[n.id,n]));
   const keep=new Set(view=="study"||view=="exam"?(deck.virt?[...deck.own.values()].map(n=>n.id):[deck.id]):view=="edit"?[ed.id]:[]);
-  ONL=h;ownSet(h);mDirty=false;S.nodes=merge(S.nodes,[...rm.values()],keep);setPull();TDv++;S.nodes.forEach(n=>{if(n.k=="img"&&n.x&&IMG.has(n.id)){IMG.delete(n.id);idel(n.id)}});
-  const ch=S.nodes.some(n=>ln.get(n.id)!==n);
+  ONL=h;ownSet(h);mDirty=mFlg=false;S.nodes=merge(S.nodes,[...rm.values()],keep);setPull();TDv++;S.nodes.forEach(n=>{if(n.k=="img"&&n.x&&IMG.has(n.id)){IMG.delete(n.id);idel(n.id)}});
+  const ch=mFlg||S.nodes.some(n=>ln.get(n.id)!==n);
   if(cur&&(!G(cur)||G(cur).x))cur=0;
   persist();
   await imgSync(h);
@@ -2446,9 +2447,9 @@ async function sync(){
    /* version locale écartée par une génération distante qui fait foi pour le contenu, ou version distante (ancien client, ancienne génération) écartée par la nôtre */
    const c=g<0&&l.items&&!l.x&&(r.gc||r.x)?recCand(l,r):g>0&&r.items&&!r.x&&(l.gc||l.x)?recCand(r,l):null;if(c)rc.push(c);const cd=keep.has(r.id)?null:cDrops(l,r,g);if(cd)rc.push(cd)}if(rc.length&&!(await recSave(rc)))throw new Error("rec")}
   const seen=+(r&&r.rev)||0,KO=new Set(),rsn=new Map();let lv=seen,oth=false;rm.forEach(n=>{if(isPack(n)&&n.items&&!n.x)rsn.set(n.id,bmap(n.items))});
-  PENDG=new Set();mDirty=false;S.nodes=merge(S.nodes,[...rm.values()],keep,dirty);const bsn=baseSnap();setPull();TDv++;S.nodes.forEach(n=>{if(n.k=="img"&&n.x&&IMG.has(n.id)){IMG.delete(n.id);idel(n.id)}});
+  PENDG=new Set();mDirty=mFlg=false;S.nodes=merge(S.nodes,[...rm.values()],keep,dirty);const bsn=baseSnap();setPull();TDv++;S.nodes.forEach(n=>{if(n.k=="img"&&n.x&&IMG.has(n.id)){IMG.delete(n.id);idel(n.id)}});
   rm.forEach(n=>{if(!PENDG.has(n.id))st.sv[n.id]=vers(n)});
-  const ch=S.nodes.some(n=>ln.get(n.id)!==n);
+  const ch=mFlg||S.nodes.some(n=>ln.get(n.id)!==n);
   if(cur&&(!G(cur)||G(cur).x))cur=0;
   persist();
   await imgSync(h);
@@ -2490,7 +2491,18 @@ const G=id=>{const a=S.nodes;if(a!==GA||a.length!==GN){GI=new Map();a.forEach((n
 const same=()=>{const s=new Set(ed.ids.map(i=>G(i).p));return s.size==1?[...s][0]:null};
 const CK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',setIp=()=>{document.documentElement.dataset.ipad=cfg.ipad?"1":"0"};
 const fcI=n=>fcol(n)||"var(--mut)";
-const side=(p,d)=>kidsS(p).filter(n=>n.k=="f").map(n=>'<button class="sd'+(n.id==cur?" on":"")+'" style="padding-left:'+(12+d*14)+'px" data-a="cd" data-drop="'+n.id+'" data-v="'+n.id+'">'+ic("f",18,fcI(n))+'<span>'+esc(n.name)+'</span>'+(cfg.srs?(k=>k?'<em><span class="vh">, à réviser : </span>'+k+'</em>':'')(cn(pks(n).filter(p=>!hidRel(p,0))).r):'')+'</button>'+side(n.id,d+1)).join("");
+/* 30/12/2026 (demande d'Idriss) : replier un dossier de la colonne. Le chevron n'existe que s'il y a des sous-dossiers ; toucher le nom ouvre toujours le dossier. Si le dossier ouvert est caché dans un dossier replié, c'est ce dernier qui est marqué. */
+const side=(p,d,up)=>{up=up||new Set(cur?path(cur).map(n=>n.id):[]);return kidsS(p).filter(n=>n.k=="f").map(n=>{const ks=kids(n.id).some(x=>x.k=="f"),z=ks&&!!n.zp,
+  b='<button class="sd'+(n.id==cur||z&&up.has(n.id)?" on":"")+'" style="padding-left:'+(12+d*14)+'px" data-a="cd" data-drop="'+n.id+'" data-v="'+n.id+'">'+ic("f",18,fcI(n))+'<span>'+esc(n.name)+'</span>'+(cfg.srs?(k=>k?'<em><span class="vh">, à réviser : </span>'+k+'</em>':'')(cn(pks(n).filter(p=>!hidRel(p,0))).r):'')+'</button>';
+  return(ks?'<div class="sdw">'+b+'<button type="button" class="sdz" data-a="sdz" data-v="'+n.id+'" aria-expanded="'+!z+'" aria-label="Sous-dossiers de '+esc(n.name)+'" title="'+(z?"Déplier":"Replier")+'">'+ic("cr",16)+'</button></div>':b)+(z?"":side(n.id,d+1,up))}).join("")};
+/* place de chaque ligne de la colonne avant et après : les lignes du dessous glissent, celles qui arrivent apparaissent, le chevron tourne */
+const sbRows=()=>{const s=document.querySelector("#app .sb");if(!s)return null;const p=s.getBoundingClientRect(),m=new Map();s.querySelectorAll(".sd").forEach(b=>{const e=b.closest(".sdw")||b;m.set(b.dataset.v,{e,y:e.getBoundingClientRect().top})});return{s,h:parseFloat(getComputedStyle(s).height)||p.height,m}};
+function sbFlip(o,id,z){const n=sbRows();if(!o||!n||!moOk())return;const D=220,c=n.m.get(id),v=c&&c.e.querySelector(".sdz svg");
+ if(v)v.animate([{rotate:z?"90deg":"0deg"},{rotate:z?"0deg":"90deg"}],{duration:D,easing:MOL});
+ if(Math.abs(o.h-n.h)>1)n.s.animate([{height:o.h+"px"},{height:n.h+"px"}],{duration:D,easing:MOL});
+ n.m.forEach((r,k)=>{const b=o.m.get(k);if(!b){if(r.y<innerHeight)r.e.animate([{opacity:0,translate:"0 -8px"},{opacity:1,translate:"0 0"}],{duration:D,easing:MOL});return}
+  const dy=b.y-r.y;if(Math.abs(dy)>1&&(r.y<innerHeight||b.y<innerHeight))r.e.animate([{translate:"0 "+dy+"px"},{translate:"0 0"}],{duration:D,easing:MOL})})}
+let SBT=0;
 const PAL=["","#d9694a","#e09a2b","#c9a227","#4aa36a","#2fa3a3","#4a86e0","#8a6fd6","#d867a6"],PN=["Par défaut","Corail","Orange","Jaune","Vert","Turquoise","Bleu","Violet","Rose"];
 const nm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 // homonyme au même endroit (même dossier parent, même type), hors corbeille
@@ -2653,6 +2665,8 @@ const A={
  spl(){if(selset.size){AS={k:'sel'};asRender()}},
  so(v){cfg.so=v;PV=null;saveCfg();render()},
  dens(){cfg.cp=!cfg.cp;saveCfg();setDens();render()},
+ sdz(id){const n=G(id);if(!n||n.x||n.k!="f")return;const z=!n.zp,o=sbRows(),k=!!document.querySelector("#app .sdz:focus-visible");if(z)n.zp=1;else delete n.zp;n.zu=hlc();save();render();sbFlip(o,n.id,z);
+  if(k){const b=document.querySelector('#app .sdz[data-v="'+CSS.escape(n.id)+'"]');if(b)b.focus({preventScroll:true})}},
  pin(id){const ns=both(id).filter(n=>!n.x);if(!ns.length)return;const val=!ns[0].pn;flagSet(ns,'pn','pu',val,val?'Épinglé sur l\'accueil':'Désépinglé')},
  spin(){const ns=[...selset].map(G).filter(n=>n&&!n.x);if(!ns.length)return;const val=!ns.every(n=>n.pn);selm=false;selset.clear();(u=>flagSet(ns,'pn','pu',val,val?u+' épinglé'+(u>1?'s':''):'Désépinglé'+(u>1?'s':'')))(cntU(ns.map(n=>n.id)))},
  mvu(id){moveStep(id,-1)},
@@ -2782,7 +2796,7 @@ const A={
   const g=hlc(),ids=new Set(R.nodes.map(n=>n.id));
   S.nodes.forEach(n=>{if(n.k!="log"&&!n.x&&!ids.has(n.id)){n.x=1;n.u=g;n.gn=g;n.gw=DEV;n.gc=1;delete n.items;if(n.k=="img"){IMG.delete(n.id);idel(n.id)}}});
   /* journaux et historique : jamais remplacés, mais repris s'ils manquent (nouvel appareil) */
-  R.nodes.forEach(b=>{if(b.k=="log"){if(!G(b.id))S.nodes.push({...b});return}const c={...b,u:g,gn:g,gw:DEV,gc:1,hu:g,pu:g,ou:g};if(isPack(c)&&c.items)c.items=c.items.map(x=>({...x,t:g,w:DEV}));if(c.k=="img"){if(c.d){IMG.set(c.id,c.d);iput(c.id,c.d)}delete c.d}const i=S.nodes.findIndex(n=>n.id==c.id);if(i>=0)S.nodes[i]=c;else S.nodes.push(c)});
+  R.nodes.forEach(b=>{if(b.k=="log"){if(!G(b.id))S.nodes.push({...b});return}const c={...b,u:g,gn:g,gw:DEV,gc:1,hu:g,pu:g,ou:g};if(c.k=="f")c.zu=g;if(isPack(c)&&c.items)c.items=c.items.map(x=>({...x,t:g,w:DEV}));if(c.k=="img"){if(c.d){IMG.set(c.id,c.d);iput(c.id,c.d)}delete c.d}const i=S.nodes.findIndex(n=>n.id==c.id);if(i>=0)S.nodes[i]=c;else S.nodes.push(c)});
   rs=null;cur=0;bm="Sauvegarde restaurée.";save();render()}finally{RSB=false}},
  /* récupération locale : export, ajout explicite comme nouveaux paquets, suppression explicite */
  rcx(k){const e=REC.find(x=>x.k===k);if(!e)return;const data={app:"mes-revisions",type:"recuperation",date:new Date(e.at).toISOString(),nature:e.kind,note:e.note,paquets:e.packs},name="recuperation-"+new Date(e.at).toISOString().slice(0,10)+".json",blob=new Blob([JSON.stringify(data)],{type:"application/json"});
@@ -3652,6 +3666,7 @@ function render0(){
  NXB=view=="browse"&&!!cfg.nx;NXS=view=="set"&&!!cfg.nx;
  if(view!="browse"&&!(cfg.nx&&PV=="more"&&view===PVV))PV=null;PVV=view;
  if(BB&&(view!="browse"||BBC!==cur))BB=null;
+ const sbO=document.querySelector("#app .sb");if(sbO)SBT=sbO.scrollTop;
  const pvOld=document.querySelector(".pvsc"),pvTop=pvOld?pvOld.scrollTop:0;
  let h="";
  if(view=="browse"){
@@ -3754,7 +3769,7 @@ function render0(){
    h+='</div><div class="dock">'+(!val&&qNoKey(it)?'<button class="b" data-a="qskip">Passer</button>':'<button class="b ok'+(val&&anp?" an":"")+'" data-a="'+(val?"next":"val")+'"'+(!val&&!qvOk()?' disabled':'')+'>'+(val?(idx+1>=n?"Voir le score":"Suivant"):"Valider")+'</button>')+'</div>'}
  }
  if(cfg.nx&&view=="stats")h=h.replace(/<div class="dock"><button class="b" data-a="cd" data-v="[^"]*">(Annuler|Fermer)<\/button><\/div>/,"");
- const ap=$("app");if(ap.dataset)ap.dataset.view=view;document.documentElement.setAttribute("data-home",view=="browse"&&!cur?"1":"0");ap.innerHTML=h;hsync();asRender();{const sc=document.querySelector(".pvsc");if(sc){pvFit();sc.scrollTop=pvTop;pvEdges(sc)}}
+ const ap=$("app");if(ap.dataset)ap.dataset.view=view;document.documentElement.setAttribute("data-home",view=="browse"&&!cur?"1":"0");ap.innerHTML=h;if(SBT){const e=document.querySelector("#app .sb");if(e)e.scrollTop=SBT}hsync();asRender();{const sc=document.querySelector(".pvsc");if(sc){pvFit();sc.scrollTop=pvTop;pvEdges(sc)}}
  if(view=="set")stoFill();
  if(document.querySelector&&val){const e=document.querySelector(".opt.ko,.opt.miss"),r=e||document.querySelector(".res");if(r&&r.scrollIntoView)r.scrollIntoView({block:e?"center":"nearest",behavior:"smooth"})}
  if(document.querySelector){const c=document.querySelector(".cr");if(c)c.scrollLeft=c.scrollWidth;const k=$("cols");if(k){const n=Math.max(2,Math.floor(k.clientWidth/236));k.style.setProperty("--cwd",(k.clientWidth/n).toFixed(2)+"px");k.scrollLeft=k.scrollWidth}}
@@ -5641,9 +5656,19 @@ html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mns{position:fixed;z-index:
 html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnc{appearance:none;position:fixed;z-index:1;margin:0;padding:0;border:0;border-radius:22px;background:none;-webkit-tap-highlight-color:transparent}
 html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop.sub .mnp :is(.mnb,.asr:not(.mno)){opacity:.5}
 html[data-nx="1"][data-nx] body .asdx .mns{opacity:0;transition:opacity .1s linear}
+/* 30/12/2026 : colonne de gauche, replier un dossier (cible de 44 px, dont 8 dans la marge du panneau) */
+html[data-nx="1"][data-nx] body #app .sb .sdw{position:relative;display:flex;flex:none}
+html[data-nx="1"][data-nx] body #app .sb .sdw>.sd{flex:1;min-width:0;padding-right:36px}
+html[data-nx="1"][data-nx] body #app .sb .sdw>.sd>span{-webkit-hyphens:auto;hyphens:auto;-webkit-hyphenate-limit-before:6;-webkit-hyphenate-limit-after:4;hyphenate-limit-chars:14 6 4}
+html[data-nx="1"][data-nx] body #app .sb .sdz{appearance:none;position:absolute;right:-8px;top:calc(50% - 22px);display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:scale .16s var(--ez-out)}
+html[data-nx="1"][data-nx] body #app .sb .sdz:active{scale:var(--pr-1)}
+html[data-nx="1"][data-nx] body #app .sb .sdz:focus-visible{outline:2px solid var(--acc);outline-offset:-6px}
+html[data-nx="1"][data-nx] body #app .sb .sdz[aria-expanded="true"] svg{rotate:90deg}
+@media (hover:hover) and (pointer:fine){html[data-nx="1"][data-nx] body #app .sb .sdz:hover{color:var(--ink)}}
+html.rqdg #app .sdz{pointer-events:none}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-29b";
+const BUILD="2026-12-30a";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
