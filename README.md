@@ -44,6 +44,7 @@ Les cartes peuvent aussi être écrites à la main et contenir des images.
 - Les données sont enregistrées sur l'appareil : l'app s'ouvre et s'utilise sans connexion après la première visite.
 - La synchronisation entre appareils est facultative. Elle passe par un code personnel.
 - Sauvegarde et restauration dans un fichier JSON, copies automatiques sur l'appareil, corbeille de 30 jours.
+- Export d'un cours ou d'un dossier : fichier pour une autre personne qui utilise l'app, PDF ou papier, Anki, Quizlet, texte.
 
 ## Lancer l'app en local
 

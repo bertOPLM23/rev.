@@ -19,7 +19,7 @@ async function run(b) {
   const d = await mk(390, 844), p = d.page, ev = (f, a) => p.evaluate(f, a);
   const id = await ev(() => document.querySelector('#app [data-a="mn"][data-v="a1"]') ? 'a1' : 'b1'), n = id.slice(1);
   await op(p, id);
-  t.ok(await cmds(p) === 'rvs,ren,mv,edit,edit,info,pin,dup,hide,kn,rz,mno,del', 'cours : toutes les commandes dans un seul menu', await cmds(p));
+  t.ok(await cmds(p) === 'rvs,ren,mv,edit,edit,info,xpo,pin,dup,hide,kn,rz,mno,del', 'cours : toutes les commandes dans un seul menu', await cmds(p));
   t.ok(await ev(() => !/Plus d.options|Retour/.test(document.getElementById('asd').textContent) && !document.querySelector('#asd .shh,#asd .shg')), 'ni « Plus d’options », ni « Retour », ni titre');
   t.ok(await ev(() => document.querySelector('#asd .sh').getAttribute('aria-label') === 'Options de Cours 1' && /rgba\(0, 0, 0, 0\)/.test(getComputedStyle(document.querySelector('#asd .shb')).backgroundColor)), 'nom lu par VoiceOver, pas de voile');
   let o = await box(p);
@@ -35,7 +35,7 @@ async function run(b) {
   await tap(p, '#asd .mno'); await tap(p, '#asd .mns [data-a="del1"]');
   t.ok(await ev(n => !!G('a' + n).x && !G('b' + n).x && !document.getElementById('asd'), n), 'supprimer les flashcards seules : les QCM restent, tout est fermé');
   // commandes
-  await op(p, 'solo'); t.ok(await cmds(p) === 'rvs,ren,mv,edit,info,pin,dup,hide,kn,rz,del', 'paquet seul : pas de sous-menu', await cmds(p));
+  await op(p, 'solo'); t.ok(await cmds(p) === 'rvs,ren,mv,edit,info,xpo,pin,dup,hide,kn,rz,del', 'paquet seul : pas de sous-menu', await cmds(p));
   await tap(p, '#asd [data-a="ren"]'); t.ok(await ev(() => document.querySelector('#asd .shh b') && document.getElementById('nmn').value === 'Paquet seul' && !document.getElementById('asd').classList.contains('pop')), 'Renommer : la feuille normale prend la suite'); await ev(() => { AS = null; asRender() });
   await op(p, 'vide'); t.ok(await cmds(p) === 'ren,mv,col,xd,info,pin,hide,del', 'dossier vide : ni « Réviser » ni remise à zéro', await cmds(p)); await ev(() => { AS = null; asRender() });
   await op(p, 'a5'); if (!await up(p)) await op(p, 'b5'); await tap(p, '#asd [data-a="pin"]'); t.ok(await ev(() => !!(G('a5').pn || G('b5').pn)), 'Épingler, au milieu du menu');
