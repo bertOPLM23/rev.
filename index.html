@@ -1634,7 +1634,6 @@ IC.img='<rect x="3.5" y="5" width="17" height="14" rx="2.4"/><circle cx="8.7" cy
 IC.txt='<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M14 12.5V11h7v1.5M17.5 11v8M16 19h3"/>';
 IC.x='<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>';
 IC.new='<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>';
-IC.snd='<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>';
 IC.cloud='<path d="M7 18.5h10.2a4.2 4.2 0 0 0 .6-8.36A6 6 0 0 0 6.3 9.4 4.6 4.6 0 0 0 7 18.5z"/>';
 IC.flag='<path d="M5.5 21V4"/><path d="M5.5 4.5h12l-2.6 4.25 2.6 4.25h-12"/>';
 IC.flame='<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.3 3.5-8.3.6 1.5 1.5 2.4 2.5 2.9.3-2.6 1.6-4.5 3.3-6.4.4 3.4 4.2 6.1 4.2 11.3 0 3.9-3 6.7-7 6.7z"/><path d="M12 21c-1.6 0-2.8-1.2-2.8-2.8 0-1.7 1.4-2.6 2.1-4 .9 1 3.5 2 3.5 4 0 1.6-1.2 2.8-2.8 2.8z"/>';
@@ -1859,7 +1858,7 @@ function moDay(){if(view!="browse"||cur)return;const e=document.querySelector("#
  const f=e.querySelector(".nxdk svg");if(f&&!o.n)f.animate([{scale:"1"},{scale:"1.35",offset:.4},{scale:"1"}],{duration:420,delay:200,easing:MOE})}
 let asHold=false;function asRender(){if(asHold&&!AS)return;let el=document.getElementById("asd");
  const html=asHTML();if(!html){AS=null;ASP=null;if(el){moOut(el,el.querySelector(".sh"),{shd:"shdx",asd:"asdx"},el.classList.contains("pop")?150:200);if(!document.querySelector(".shd:not(.asd)"))document.documentElement.classList.remove("sho")}return}
- const fresh=!el;if(!el){el=document.createElement("div");el.id="asd";el.className="shd asd";document.body.appendChild(el);el._t=performance.now();sfx("panel")}else{if(el._s===AS&&el._h===html&&performance.now()-el._t<80)return;el.classList.add("still")}
+ const fresh=!el;if(!el){el=document.createElement("div");el.id="asd";el.className="shd asd";document.body.appendChild(el);el._t=performance.now()}else{if(el._s===AS&&el._h===html&&performance.now()-el._t<80)return;el.classList.add("still")}
  const af=document.activeElement,fk=!fresh&&af&&el.contains(af)&&af.dataset&&af.dataset.a?[af.dataset.a,af.dataset.v]:null;
  if(!fresh&&el._s===AS&&/^(nam|nfd|col|xv)$/.test(AS.k)&&af&&el.contains(af)&&af.tagName=="INPUT"){document.documentElement.classList.add("sho");return}
  const sc0=el._k===AS.k?((el.querySelector(".shc")||{}).scrollTop||0):0,sb0=!!el.querySelector(".mns");
@@ -2609,16 +2608,11 @@ const A={
  unsyn(){cfg.code=null;ONL=null;syF=0;syOk=0;saveCfg();sm="";if(ws)ws.close();render()},
  ipad(){cfg.ipad=!cfg.ipad;saveCfg();setIp();render()},
  sel(){selm=!selm;om=false;PV=null;selset.clear();menu=pend=null;render()},
- pv(v){PV=PV==v?null:v;if(PV)sfx("panel");render()},
+ pv(v){PV=PV==v?null:v;render()},
  pvc(){PV=null;render()},
  rsf(){cfg.so='name';saveCfg();ft='all';fq='';fo=false;PV=null;render()},
  om(){om=!om;render()},
  nl(v){cfg.nl=+v;saveCfg();render()},
- snd(){cfg.snd=!cfg.snd;saveCfg();render();if(cfg.snd)sfx("ok")},
- sndq(){cfg.sndq=cfg.sndq===false;saveCfg();render();sfx("ok")},
- snb(){cfg.snb=cfg.snb===false;saveCfg();render();sfx("panel")},
- sndd(){cfg.sndd=cfg.sndd===false;saveCfg();render();sfx("drop")},
- sndv(v){v=+v;cfg.sndv=isFinite(v)?Math.max(0,Math.min(100,v)):60;saveCfg();render();sfx("ok")},
  rt(v){cfg.rt=+v;saveCfg();render()},
  vw(v){cfg.vw=v;colSel=null;PV=null;saveCfg();render()},
  cps(id){colSel=id;render();const c=$("cols");if(c&&c.scrollTo)c.scrollTo({left:c.scrollWidth,behavior:"smooth"})},
@@ -2711,7 +2705,7 @@ const A={
   back=false;if(!q.length&&!deck.virt){deck.last="terminé";deck.u=hlc();save()}render()},
  yes(){if(cfg.srs&&!deck.free)return A.rate(3);rpA();const i=deck.items[q[0]];if(cfg.hc<6){cfg.hc++;saveCfg()}if(!deck.free){yAdd(i,3);rec(i,true);save()}q.shift();known++;back=false;if(!q.length&&!deck.virt){deck.last="terminé";deck.u=hlc();save()}render()},
  opt(i){if(val)return;sel[i]=!sel[i];render()},
- val(){if(val||!qvOk())return;val=true;rpA();const it=deck.items[order[idx]],ok=po(it).every((o,i)=>!!sel[i]===!!o.k);sfx(ok?"ok":"ko");if(ok)score++;else wrong.push(order[idx]);if(!deck.free){yAdd(it,ok?3:1);rec(it,ok);if(cfg.srs){recR(it,ok);vprev=ok?cp(it):null;hesd=false;let p=opts(it)[ok?2:0];if(ok&&p.m)p={...p,st:2,k:null,m:0,iv:fI(p.s)};applyP(it,p)}save()}
+ val(){if(val||!qvOk())return;val=true;rpA();const it=deck.items[order[idx]],ok=po(it).every((o,i)=>!!sel[i]===!!o.k);if(ok)score++;else wrong.push(order[idx]);if(!deck.free){yAdd(it,ok?3:1);rec(it,ok);if(cfg.srs){recR(it,ok);vprev=ok?cp(it):null;hesd=false;let p=opts(it)[ok?2:0];if(ok&&p.m)p={...p,st:2,k:null,m:0,iv:fI(p.s)};applyP(it,p)}save()}
   anp=!!(cfg.an&&ok);render();if(anp){const t=++ant,i0=idx,o0=order;setTimeout(()=>{if(t===ant&&anp&&view=="study"&&val&&idx===i0&&order===o0)A.next()},1500)}},
  /* 23/12/2026 (demande d'Idriss) : pendant le passage automatique après un sans-faute, toucher l'écran (ou une touche du clavier) l'arrête, pour cette question seulement */
  anx(){if(!anp)return false;anp=false;ant++;const b=document.querySelector("#app .dock .b.ok.an");if(b){b.classList.remove("an");b.insertAdjacentHTML("beforebegin",'<span class="anst" role="status">Passage automatique arrêté</span>')}return true},
@@ -2916,9 +2910,9 @@ function dgStack(){const d=dg;if(!d||!d.on||!d.g)return;const g=document.createE
  if(d.set.length>1)g.insertAdjacentHTML("beforeend",'<b class="rqbd">'+d.set.length+'</b>');d.g.replaceWith(g);d.g=g;
  const b=g.querySelector(".rqbd");if(b&&b.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)b.animate([{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:320,easing:"cubic-bezier(.34,1.8,.5,1)"})}
 function dgKeep(id){if(!dg.cl)dg.cl=new Map();const r=dgEl(id);if(r&&!dg.cl.has(id)){const c=r.cloneNode(true);c.classList.remove("dragging","rqin","rqnew","rqhot","rqhp","over","sel");c.querySelectorAll(".rqck,.rqhv").forEach(x=>x.remove());dg.cl.set(id,c)}}
-function dgToggle(id){if(!dg||!dg.on||!id||id==dg.id||!G(id))return;const i=dg.set.indexOf(id);if(i>=0)dg.set.splice(i,1);else{dg.set.push(id);dgKeep(id);sfx("pick")}if(dg.tg&&dg.set.includes(dg.tg.dataset.drop)){dg.tg.classList.remove("over");dg.tg=null}dgMark();dgStack()}
+function dgToggle(id){if(!dg||!dg.on||!id||id==dg.id||!G(id))return;const i=dg.set.indexOf(id);if(i>=0)dg.set.splice(i,1);else{dg.set.push(id);dgKeep(id)}if(dg.tg&&dg.set.includes(dg.tg.dataset.drop)){dg.tg.classList.remove("over");dg.tg=null}dgMark();dgStack()}
 
-const dgStart=(x,y)=>{if(!dg||dg.on)return;dg.on=true;dg.set=[dg.id];dgKeep(dg.id);if(selm&&selset.has(dg.id))[...selset].forEach(i=>{if(i!=dg.id&&G(i)){dg.set.push(i);dgKeep(i)}});sfx("pick");
+const dgStart=(x,y)=>{if(!dg||dg.on)return;dg.on=true;dg.set=[dg.id];dgKeep(dg.id);if(selm&&selset.has(dg.id))[...selset].forEach(i=>{if(i!=dg.id&&G(i)){dg.set.push(i);dgKeep(i)}});
  try{document.documentElement.setPointerCapture(dg.pid)}catch(e){}
  const g=dg.it.cloneNode(true);g.className+=" ghost"+(dg.it.classList.contains("cw")?" rqcwg":"");g.style.width=(dg.it.classList.contains("tile")?dg.it.offsetWidth:Math.min(dg.it.offsetWidth,260))+"px";document.body.appendChild(g);dg.g=g;dg.it.classList.add("dragging");dgMark();if(dg.set.length>1)dgStack();dgMove(x,y)};
 const dgMove=(x,y)=>{dg.lx=x;dg.ly=y;dgPos(x,y);
@@ -2950,9 +2944,9 @@ const dgEnd=e=>{if(e&&dgIg.has(e.pointerId)){const o=dgIg.get(e.pointerId);dgIg.
   if(e.type=="pointerup"&&!o.moved&&!o.long&&dg&&dg.on){if(o.id){const n=G(o.id);if(n&&n.k=="f")dgNav(n.id);else dgToggle(o.id)}else if(o.nav){if(o.nav.dataset.a=="cd")dgNav(o.nav.dataset.v);else{A.cro();dgMove(dg.lx,dg.ly)}}}
   dgUnpark();return}if(!dg||(e&&e.pointerId!==dg.pid))return;clearTimeout(dg.tm);const d=dg;dg=null;if(!d.on)return;dd=true;setTimeout(()=>{dd=false},80);{const tr=d.tg&&!d.ro&&moOk()?d.tg.getBoundingClientRect():null,gr=tr&&d.g.getBoundingClientRect(),g=d.g;if(tr){MODG=performance.now();g.classList.remove("ghost");g.classList.add("ghostx");g.setAttribute("inert","");g.animate([{opacity:1,scale:"1",translate:"0 0"},{opacity:0,scale:".3",translate:Math.round(Math.min(tr.left+40,tr.left+tr.width/2)-gr.left-gr.width/2)+"px "+Math.round(tr.top+tr.height/2-gr.top-gr.height/2)+"px"}],{duration:220,easing:MOE,fill:"forwards"});setTimeout(()=>g.remove(),220)}else g.remove()}dgClean();d.it.classList.remove("dragging");if(d.tg)d.tg.classList.remove("over");if(d.ro)d.ro.classList.remove("ins-b","ins-a");
  const ids=d.set&&d.set.length>1?d.set:selm&&selset.has(d.id)?[...selset]:[d.id];
- if(d.ro||d.tg)sfx("drop");if(d.ro)reorderTo(d.id,dgId(d.ro),d.rp);else if(d.tg)moveIds(ids,nid(d.tg.dataset.drop));
+ if(d.ro)reorderTo(d.id,dgId(d.ro),d.rp);else if(d.tg)moveIds(ids,nid(d.tg.dataset.drop));
  else if(e&&e.type=="pointerup"&&view=="browse"){const to=cur,todo=ids.filter(i=>G(i)&&G(i).p!=to);  // lâché hors d'un dossier : dans le dossier ouvert (rien ne bouge si tout y est déjà)
-  if(todo.length){if(todo.some(i=>i!=to&&!desc(i).some(z=>z.id==to))){sfx("drop");moveIds(ids,to)}else flash("Impossible : un dossier ne peut pas aller dans lui-même")}}};
+  if(todo.length){if(todo.some(i=>i!=to&&!desc(i).some(z=>z.id==to)))moveIds(ids,to);else flash("Impossible : un dossier ne peut pas aller dans lui-même")}}};
 document.addEventListener("pointerup",dgEnd);document.addEventListener("pointercancel",dgEnd);
 // le toucher d'un 2e doigt pendant un glisser ne doit pas ouvrir l'élément touché (capture : passe avant l'écouteur de clic des actions)
 document.addEventListener("click",e=>{if((dg&&dg.on)||Date.now()-dgIgT<450){e.stopImmediatePropagation();e.preventDefault()}},true);
@@ -2964,7 +2958,7 @@ document.addEventListener("change",e=>{const t=e.target;
  else if(t.id=="fi"){const f=t.files[0];t.value="";if(!f||!pk)return;flash("Préparation de l'image…");if(pk.cb){const cb=pk.cb;pk=null;loadImg(f).then(src=>{unflash();cb(src)}).catch(()=>flash("Image illisible : essaie une photo JPEG ou PNG."));return}loadImg(f).then(src=>{const n=G(pk.id),it=n.items[pk.i];it[pk.f]=newImg(src);n.u=hlc();gc();save();render();pk=null}).catch(()=>flash("Image illisible : essaie une photo JPEG ou PNG."))}
  else if(t.id=="fr"){const f=t.files[0];t.value="";if(!f)return;f.text().then(x=>{XR=xrRead(x);AS={k:"rcv"};asRender()}).catch(e=>{XR=null;flash(typeof e=="string"?e:"Ce fichier est illisible.")})}
  else if(t.id=="fb"){const f=t.files[0];t.value="";if(!f)return;f.text().then(x=>{const o=JSON.parse(x);if(o&&o.app==="rev"&&o.type==="cours"){XR=xrRead(x);AS={k:"rcv"};asRender();return}if(!o||!Array.isArray(o.nodes)||!o.nodes.every(n=>n&&n.id!=null&&n.k))throw 0;AS={k:"nxp",w:"bk"};rs={nodes:o.nodes.filter(n=>!n.x),np:o.nodes.filter(n=>!n.x&&(n.k=="fc"||n.k=="qcm")).length,date:o.date?new Date(o.date).toLocaleDateString("fr",{day:"numeric",month:"long",year:"numeric"}):"date inconnue"};bm="";render()}).catch(()=>{bm="Ce fichier n'est pas une sauvegarde de rev.";AS={k:"nxp",w:"bk"};render()})}});
-document.addEventListener("click",e=>{if(sw||dd){sw=false;dd=false;return}const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){if(!SFXNO[t.dataset.a])sfxTap();const sv=AS,inS=!!(sv&&t.closest("#asd")),av=t.dataset.a;if(inS&&!((sv.k=="nxv"&&sv.w=="snd"||sv.k=="xv")&&av!="asc"))AS=null;asHold=inS;try{A[t.dataset.a](t.dataset.v)}finally{asHold=false}
+document.addEventListener("click",e=>{if(sw||dd){sw=false;dd=false;return}const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){const sv=AS,inS=!!(sv&&t.closest("#asd")),av=t.dataset.a;if(inS&&!(sv.k=="xv"&&av!="asc"))AS=null;asHold=inS;try{A[t.dataset.a](t.dataset.v)}finally{asHold=false}
  /* feuilles-pages (Synchronisation, Sauvegarde, Corbeille) : une action dans la feuille la laisse ouverte ; une confirmation ouverte depuis elle y revient */
  if(inS){if(sv.k=="nxp"){if(AS==null&&t.dataset.a!="asc")AS=sv;else if(AS&&AS.k=="conf")AS.back=sv}else if(AS&&(sv.k=="mov"&&AS.k=="nfd"||sv.k=="nam"&&AS.k=="conf"))AS.back=sv;else if(sv.back&&AS==null&&(av=="asc"||sv.back.k=="nxp"))AS=sv.back}
  asRender()}});
@@ -3142,22 +3136,6 @@ function nxBbRender(){let d=document.getElementById("bbd");const bye=()=>{if(d)m
  m.style.top=tp+"px";m.style.transformOrigin=Math.round(Math.max(20,Math.min(cx-l,w-20)))+"px "+Math.round(rc.top+rc.height/2-tp)+"px";m.classList.toggle("up",up);a.style.left=Math.max(20,Math.min(cx-l,w-20))+"px";
  if(fresh){if(!MOK)moIn(m,rc,220,d);try{m.focus({preventScroll:true})}catch(e){}}}
 /* 20/10/2026 (style B) : une ligne qui apparaît dans la liste monte doucement (rqnew) ; seulement si le nombre de lignes augmente sur le même écran */
-/* 25/10/2026 — effets sonores (demande d'Idriss : style « doux et discret », pas de son au retournement). Sons synthétisés avec Web Audio : aucun fichier, aucune dépendance. Désactivés par défaut (cfg.snd) ; volume cfg.sndv (0 à 100, 60 par défaut) ; trois catégories activables séparément : sndq (réponses de QCM), snb (boutons et panneaux), sndd (glisser-déposer) ; réglages synchronisés comme les autres (hors SETL). Le contexte audio n'est créé qu'après un geste de l'utilisateur (iOS). */
-let SFXC=null,SFXM=null,SFXK=0;
-const SFXNO={val:1,flip:1,snd:1,sndq:1,snb:1,sndd:1,sndv:1};  // pas de « tic » : validation de QCM (son juste/faux), retournement de carte (choix d'Idriss), réglages des sons (ils jouent leur propre essai)
-const SFXCAT={ok:"sndq",ko:"sndq",tap:"snb",panel:"snb",pick:"sndd",drop:"sndd"};
-function sfxCtx(){try{if(!SFXC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SFXC=new C();SFXM=SFXC.createGain();SFXM.connect(SFXC.destination)}if(SFXC.state!=="running")SFXC.resume();const v=+cfg.sndv;SFXM.gain.value=(isFinite(v)&&cfg.sndv!=null?Math.max(0,Math.min(100,v)):60)/100*.9;return SFXC}catch(e){return null}}
-function sfxTone(f,d,g,o={}){const c=SFXC,t=c.currentTime+(o.at||0),gn=c.createGain(),os=c.createOscillator();os.type=o.type||"sine";os.frequency.setValueAtTime(f,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+d);
- gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(g,t+.008);gn.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(gn);gn.connect(SFXM);os.start(t);os.stop(t+d+.05)}
-const SFXS={ok:()=>{sfxTone(523,.14,.14,{type:"triangle"});sfxTone(659,.22,.14,{type:"triangle",at:.09})},
- ko:()=>sfxTone(220,.24,.16,{f2:185}),
- tap:()=>sfxTone(440,.04,.08),
- panel:()=>sfxTone(300,.14,.1,{f2:520}),
- pick:()=>sfxTone(392,.06,.12,{type:"triangle"}),
- drop:()=>{sfxTone(330,.08,.14,{type:"triangle"});sfxTone(262,.14,.12,{type:"triangle",at:.07})}};
-function sfxTap(){SFXK=1;queueMicrotask(()=>{if(SFXK)sfx("tap");SFXK=0})}  // le tic part après l'action : si elle joue déjà un son (panneau, juste/faux, dépôt), un seul son
-function sfx(n){if(n!="tap")SFXK=0;try{if(!cfg.snd||cfg[SFXCAT[n]]===false||!SFXS[n])return;if(!sfxCtx())return;SFXS[n]()}catch(e){}}
-if(typeof document!="undefined")["pointerdown","pointerup","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{if(cfg.snd)sfxCtx()},{capture:true,passive:true}));  // Safari ne débloque l'audio que sur certains gestes (fin de toucher, clic, touche)
 let RQI=null,RQK="";
 function nxNew(){const it=[...document.querySelectorAll('#app #lst .item[data-id]')],k=view+"|"+cur,ids=new Set(it.map(e=>e.dataset.id));
  if(view=="browse"&&RQI&&RQK==k&&!selm&&ids.size>RQI.size)it.forEach(e=>{if(!RQI.has(e.dataset.id))e.classList.add("rqnew")});
@@ -3327,14 +3305,13 @@ function nxSetHTML(){let sp=SETP;const C=NXC;if(sp=="sync"||sp=="bk"){AS={k:"nxp
  const home="";
  /* constats 29 et 30 : tout l'affichage au même endroit, sans les options qui n'ont pas d'effet sur cet appareil ; transparence du verre et lumière sous le doigt fixées */
  const big=innerWidth>=768||Math.min(screen.width||0,screen.height||0)>=700;
- const app=grp("Affichage et sons",[val("Thème","",thL(),"nxv","th","moon",C.vio),
+ const app=grp("Affichage",[val("Thème","",thL(),"nxv","th","moon",C.vio),
   val("Taille du texte des révisions","",["Normale","Grande","Très grande"][cfg.fs||0],"nxv","fs","txt",C.gry),
   tog("Couleur des dossiers en évidence","Pastille colorée derrière chaque icône de dossier","fht",cfg.fh,"f",C.tea,"fh"),
   tog("Lignes serrées","Pour voir plus de dossiers à la fois","dens",cfg.cp,"vl",C.gry)]
   .concat(big?[tog("Mise en page grand écran","Dossiers dans une colonne à gauche","ipad",cfg.ipad,"vg",C.blu,"ipad")]:[])
   .concat([tog("Série et objectif du jour","Sur l\'accueil et dans les statistiques","sk",!cfg.nosk,"flame",C.red)])
-  .concat(cfg.srs?[tog("Révisions à venir","Graphique des 14 prochains jours, dans les statistiques","fcst",cfg.fc!==0,"st",C.vio)]:[])
-  .concat([val("Sons",cfg.snd?"Volume "+(cfg.sndv==null?60:cfg.sndv)+" %":"Réponses, boutons et glisser-déposer",cfg.snd?"Activés":"Désactivés","nxv","snd","snd",C.tea)]));
+  .concat(cfg.srs?[tog("Révisions à venir","Graphique des 14 prochains jours, dans les statistiques","fcst",cfg.fc!==0,"st",C.vio)]:[]));
  const sto=stoHTML(),stoTx=sto.slice(sto.indexOf('id="sti">')+9,sto.lastIndexOf("</p>"));
  const data=grp("Données",[val("Synchronisation",cfg.code?"Entre tes appareils, avec ton code":"Retrouve tes paquets sur tes autres appareils",!cfg.code?"Désactivée":sySt()=="err"?"Échec":"Activée","nxsp","sync","cloud",C.tea),
   val("Sauvegarde",esc(bkInfo()),"","nxsp","bk","down",C.grn),
@@ -3348,9 +3325,6 @@ function nxValHTML(){const w=AS.w,r=(a,v,l,on)=>'<button type="button" class="as
  if(w=="nl")return asShell("Nouvelles cartes par jour",'<div class="asg">'+[10,20,30,50,0].map(v=>r("nl",v,v||"Sans limite",cfg.nl==v)).join("")+'</div>'+p("Cartes et questions jamais vues proposées chaque jour, pour garder une charge régulière. "+(cfg.nl?"Il en reste "+newLeft()+" aujourd\'hui, sur tous tes appareils. ":"")+""));
  if(w=="th")return asShell("Thème",'<div class="asg">'+[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(([v,l])=>r("thm",v,l,(TH||"auto")==v)).join("")+'</div>'+p("Automatique suit le réglage clair ou sombre de l\'appareil. Ton choix s\'applique sur tous tes appareils."));
  if(w=="fs")return asShell("Taille du texte des révisions",'<div class="asg">'+[[0,"Normale"],[1,"Grande"],[2,"Très grande"]].map(([v,l])=>r("fs",v,l,(cfg.fs||0)==v)).join("")+'</div>'+p("Questions, réponses et propositions, en révision comme en examen."));
- if(w=="snd"){const t=(a,l,sb,on)=>'<button type="button" class="asr rvk" role="switch" aria-checked="'+!!on+'" data-a="'+a+'"><span class="rvl"><b>'+l+'</b><small>'+sb+'</small></span><span class="swt" aria-hidden="true"></span></button>',vo=cfg.sndv==null?60:cfg.sndv;
-  return asShell("Sons",'<div class="asg">'+t("snd","Effets sonores",cfg.snd?"Activés sur tous tes appareils":"Désactivés",cfg.snd)+'</div>'+(cfg.snd?'<span class="lbl" id="svl">Volume</span><div class="seg" role="radiogroup" aria-labelledby="svl">'+[20,40,60,80,100].map(v=>'<button type="button" role="radio" class="'+(vo==v?"on":"")+'" aria-checked="'+(vo==v)+'" data-a="sndv" data-v="'+v+'">'+v+' %</button>').join("")+'</div><span class="lbl">Quand jouer un son</span><div class="asg">'
-   +t("sndq","Réponses des QCM","Quand ta réponse est juste ou fausse",cfg.sndq!==false)+t("snb","Boutons et panneaux","Un petit tic sur les boutons, un son à l\'ouverture d\'un panneau",cfg.snb!==false)+t("sndd","Glisser-déposer","Quand tu prends puis déposes un dossier ou un paquet",cfg.sndd!==false)+'</div>'+p("Le bouton silencieux de l\'iPad ou de l\'iPhone peut couper les sons."):""))}
  if(w=="gl"&&window.glassUI)return asShell("Transparence du verre",glassUI().replace('<h2 class="h2">Liquid Glass</h2>',''));
  return ""}
 A.nxv=v=>{AS={k:"nxv",w:v};asRender()};
@@ -3436,27 +3410,29 @@ function xoRev(){const im={},ids=new Map(),gi=id=>{if(!id||!IMG.has(id))return n
   w=n=>{if(!n||n.x)return null;if(n.k=="f"){const c=kidsS(n.id).map(w).filter(Boolean);if(!c.length)return null;const o={t:"f",nom:n.name,contenu:c};if(n.c)o.couleur=n.c;return o}
    return isPack(n)&&XO[n.k]&&n.items&&n.items.length?{t:n.k,nom:n.name,cartes:n.items.map(i=>it(n.k,i))}:null};
  return{app:"rev",type:"cours",v:1,date:new Date().toISOString(),nom:xoNm(),contenu:XO.ids.map(i=>w(G(i))).filter(Boolean),images:im}}
-/* texte : exactement ce que parseAll relit ; « Q: », « E: » ou « NOTE: » en début de question et « ; » dans une question sont neutralisés */
+/* texte : exactement ce que parseAll relit ; « Q: », « E: » ou « NOTE: » en début de question et « ; » dans une question sont neutralisés ;
+   chaque proposition porte sa lettre, que l'import retire : sans elle, « E. coli » perdait son « E. » à la relecture */
 function xoText(L){const N=new Set(L.map(x=>cqB(x.p)&&pairOf(x.p)?x.p.p+"|"+nm(cqB(x.p)):x.p.id)).size,d=t=>xo1(t).replace(/^(Q|E|NOTE)\s*:/i,"$1 –"),out=[];let last=null;
- L.forEach(({p,path})=>{const t=nmU(p),k=pairOf(p)?p.p+"|"+t:p.id;if(N>1&&k!==last)out.push((out.length?"\n":"")+[...path,t].map(xo1).join(" › ").replace(/;/g,","));last=k;
+ L.forEach(({p,path})=>{const t=nmU(p),k=pairOf(p)?p.p+"|"+t:p.id;if(N>1&&k!==last)out.push((out.length?"\n":"")+d([...path,t].map(xo1).join(" › ")).replace(/;/g,","));last=k;
   p.items.forEach(i=>{if(p.k=="fc")out.push((d(i.q).replace(/\s*;/g,",")||"(image)")+" ; "+(xo1(i.a)||"(image)"));
-   else out.push("Q: "+(xo1(i.q)||"(image)"),...(i.o||[]).map(x=>{let s=d(x.t);if(!((s.match(/\*\*/g)||[]).length%2==0&&/\*\*$/.test(s)))s=s.replace(/\*+$/,"").trim();return s+(x.k?"*":"")}),"E: "+xo1(i.e))})});
+   else out.push("Q: "+(xo1(i.q)||"(image)"),...(i.o||[]).map((x,j)=>{let s=xo1(x.t);if(j>4)s=s.replace(/;/g,",");if(!((s.match(/\*\*/g)||[]).length%2==0&&/[^*]\*\*$/.test(s)))s=s.replace(/[\s*]+$/,"");return(j<8?xoL(j)+". ":"")+(s||"–")+(x.k?"*":"")}),"E: "+xo1(i.e))})});
  return out.join("\n")+"\n"}
 const xoKey=i=>(i.o||[]).map((x,j)=>x.k?xoL(j):"").filter(Boolean).join(", ")||"aucune";
 /* Anki : tabulations, HTML, 3e colonne = paquet de destination (créé s'il n'existe pas) */
 function xoAnki(L){const c=t=>fmt(String(t||"").trim()).replace(/\t/g," ").replace(/\r?\n/g,"<br>").replace(/^#/,"&#35;"),dk=x=>[...x.path,nmU(x.p)].map(n=>xo1(n).replace(/::+/g,":")).join("::");
- return"#separator:tab\n#html:true\n#deck column:3\n"+L.flatMap(x=>x.p.items.map(i=>{const o=(i.o||[]).map((y,j)=>xoL(j)+". "+c(y.t));
-  return(x.p.k=="fc"?[c(i.q),c(i.a)||"(image)"]:[c(i.q)+"<br><br>"+o.join("<br>"),"<b>"+xoKey(i)+"</b><br><br>"+(i.o||[]).map((y,j)=>y.k?o[j]:"").filter(Boolean).join("<br>")+(i.e?"<br><br>"+c(i.e):"")]).concat(dk(x).replace(/"/g,"\'")).join("\t")})).join("\n")+"\n"}
-const xoQuiz=L=>L.flatMap(x=>x.p.items.map(i=>x.p.k=="fc"?xoTx(i.q)+"\t"+(xoTx(i.a)||"(image)"):xoTx(i.q)+" "+(i.o||[]).map((y,j)=>xoL(j)+") "+xoTx(y.t)).join(" ")+"\t"+xoKey(i)+(i.e?" : "+xoTx(i.e):""))).join("\n")+"\n";
-/* impression : #prt n'existe à l'écran que caché ; html.prt ne change rien hors impression ; retiré au premier toucher suivant (iOS rend la main avant la fin) */
+ return"#separator:tab\n#html:true\n#deck column:3\n"+L.flatMap(x=>{const D=dk(x).replace(/"/g,"'");return x.p.items.map(i=>{const o=(i.o||[]).map((y,j)=>xoL(j)+". "+c(y.t));
+  return(x.p.k=="fc"?[c(i.q)||"(image)",c(i.a)||"(image)"]:[c(i.q)+"<br><br>"+o.join("<br>"),"<b>"+xoKey(i)+"</b><br><br>"+(i.o||[]).map((y,j)=>y.k?o[j]:"").filter(Boolean).join("<br>")+(i.e?"<br><br>"+c(i.e):"")]).concat(D).join("\t")})}).join("\n")+"\n"}
+const xoQuiz=L=>L.flatMap(x=>x.p.items.map(i=>x.p.k=="fc"?(xoTx(i.q)||"(image)")+"\t"+(xoTx(i.a)||"(image)"):xoTx(i.q)+" "+(i.o||[]).map((y,j)=>xoL(j)+") "+xoTx(y.t)).join(" ")+"\t"+xoKey(i)+(i.e?" : "+xoTx(i.e):""))).join("\n")+"\n";
+/* impression (classes en « pr » : « sb », « as »… existent déjà et donnaient une bande sombre) : #prt n'existe à l'écran que caché ; html.prt ne change rien hors impression ; retiré au premier toucher suivant (iOS rend la main avant la fin) */
 function xoPrintHTML(L){const im=id=>id&&IMG.has(id)?'<img src="'+IMG.get(id)+'" alt="">':"",tx=t=>fmt(String(t||"").trim()).replace(/\n/g,"<br>"),fin=XOF.r=="fin",t=xoSum(L),G0=[];
  L.forEach(x=>{const n=nmU(x.p),k=pairOf(x.p)?x.p.p+"|"+n:x.p.id,g=G0[G0.length-1];if(g&&g.k===k)g.L.push(x.p);else G0.push({k,n,path:x.path,L:[x.p]})});
  const one=G0.length==1,hd=g=>one?"":'<h2>'+(g.path.length?'<small>'+esc(g.path.join(" › "))+'</small>':"")+esc(g.n)+'</h2>',
-  q1=(p,i,j)=>p.k=="fc"?'<li class="'+(fin?"":"fc")+'"><div><i>'+(j+1)+'.</i> '+tx(i.q)+im(i.qi)+'</div>'+(fin?"":'<div>'+tx(i.a)+im(i.ai)+'</div>')+'</li>'
-   :'<li><div class="en"><i>'+(j+1)+'.</i> '+tx(i.q)+im(i.qi)+'</div><ol>'+(i.o||[]).map((o,m)=>'<li class="'+(!fin&&o.k?"v":"")+'"><i>'+xoL(m)+'</i><u>'+(!fin&&o.k?"✓":"")+'</u><span>'+tx(o.t)+'</span></li>').join("")+'</ol>'+(!fin?'<p>Réponse : <b>'+xoKey(i)+'</b>'+(i.e?". "+tx(i.e):"")+'</p>':"")+'</li>',
+  q1=(p,i,j)=>p.k=="fc"?'<li class="'+(fin?"":"prf")+'"><div><i>'+(j+1)+'.</i> '+tx(i.q)+im(i.qi)+'</div>'+(fin?"":'<div>'+tx(i.a)+im(i.ai)+'</div>')+'</li>'
+   :'<li><div class="prq"><i>'+(j+1)+'.</i> '+tx(i.q)+im(i.qi)+'</div><ol>'+(i.o||[]).map((o,m)=>'<li class="'+(!fin&&o.k?"prv":"")+'"><i>'+xoL(m)+'</i><u>'+(!fin&&o.k?"✓":"")+'</u><span>'+tx(o.t)+'</span></li>').join("")+'</ol>'+(!fin?'<p>Réponse : <b>'+xoKey(i)+'</b>'+(i.e?". "+tx(i.e):"")+'</p>':"")+'</li>',
   a1=(p,i,j)=>'<li><i>'+(j+1)+'.</i> '+(p.k=="fc"?tx(i.a)+im(i.ai):'<b>'+xoKey(i)+'</b>'+(i.e?". "+tx(i.e):""))+'</li>',
-  bl=(f,c)=>G0.map(g=>'<section>'+hd(g)+g.L.map(p=>(g.L.length>1||t.fc&&t.qcm?'<h3>'+(p.k=="fc"?"Flashcards":"QCM")+'</h3>':"")+'<ul class="'+c+" "+p.k+'">'+p.items.map((i,j)=>f(p,i,j)).join("")+'</ul>').join("")+'</section>').join("");
- return'<h1>'+esc(xoNm())+'</h1><p class="sb">'+[t.fc?xoCt(t.fc,"fc"):"",t.qcm?xoCt(t.qcm,"qcm"):""].filter(Boolean).join(" · ")+'</p>'+bl(q1,"qs")+(fin?'<h1 class="co">Corrigé</h1>'+bl(a1,"as"):"")}
+  /* titres et première carte dans un même bloc insécable : Safari ignore « break-after:avoid » et laissait un titre seul en bas de page */
+  bl=(f,c)=>G0.map(g=>'<section>'+g.L.map((p,n)=>'<div class="prk">'+(n?"":hd(g))+(g.L.length>1||t.fc&&t.qcm?'<h3>'+(p.k=="fc"?"Flashcards":"QCM")+'</h3>':"")+'<ul class="'+c+'">'+f(p,p.items[0],0)+'</ul></div>'+(p.items.length>1?'<ul class="'+c+'">'+p.items.slice(1).map((i,j)=>f(p,i,j+1)).join("")+'</ul>':"")).join("")+'</section>').join("");
+ return'<h1>'+esc(xoNm())+'</h1><p class="prs">'+[t.fc?xoCt(t.fc,"fc"):"",t.qcm?xoCt(t.qcm,"qcm"):""].filter(Boolean).join(" · ")+'</p>'+bl(q1,"prl")+(fin?'<h1 class="prc">Corrigé</h1>'+bl(a1,"pra"):"")}
 function xoPrint(L){if(typeof window.print!="function"){flash("L\'impression n\'est pas disponible ici.");return}
  const o=$("prt");if(o)o.remove();const d=document.createElement("div"),R=document.documentElement;if(!R.classList.contains("prt"))XOT=document.title;d.id="prt";d.setAttribute("aria-hidden","true");d.innerHTML=xoPrintHTML(L);document.body.appendChild(d);R.classList.add("prt");document.title=xoSafe(xoNm());
  const end=()=>{d.remove();if(!$("prt")){R.classList.remove("prt");document.title=XOT}},go=()=>{try{window.print()}catch(e){flash("L\'impression n\'est pas disponible ici.")}setTimeout(()=>document.addEventListener("pointerdown",end,{once:true,capture:true}),400)},I=[...d.querySelectorAll("img")];
@@ -3472,7 +3448,7 @@ function xrRead(x){let o;try{o=JSON.parse(x)}catch(e){throw"Ce fichier n\'est pa
   w=(n,dp)=>{if(!n||typeof n!="object"||dp>20)return null;const nom=xo1(s(n.nom,120))||"Sans nom";
    if(n.t=="f"){const c=(Array.isArray(n.contenu)?n.contenu:[]).map(y=>w(y,dp+1)).filter(Boolean);if(!c.length)return null;T.f++;return{k:"f",name:nom,c:/^#[0-9a-f]{6}$/i.test(n.couleur)?n.couleur:"",sub:c}}
    if(n.t!="fc"&&n.t!="qcm"||!Array.isArray(n.cartes))return null;
-   const L=n.cartes.map(i=>{if(!i||typeof i!="object")return null;const r={q:s(i.q)};if(n.t=="fc")r.a=s(i.a);else{r.o=(Array.isArray(i.o)?i.o:[]).slice(0,26).map(y=>({t:s(y&&y.t),k:!!(y&&y.k===true)}));if(r.o.length<2)return null}const e=s(i.e),c=s(i.c,200);if(e)r.e=e;if(c)r.c=c;["qi","ai"].forEach(f=>{const g=gi(i[f]);if(g)r[f]=g});return r.q.trim()||r.qi?r:null}).filter(Boolean);
+   const L=n.cartes.map(i=>{if(!i||typeof i!="object")return null;const r={q:s(i.q)};if(n.t=="fc")r.a=s(i.a);else{r.o=(Array.isArray(i.o)?i.o:[]).slice(0,26).map(y=>({t:s(y&&y.t),k:!!(y&&y.k===true)}));if(r.o.length<2)return null}const e=s(i.e),c=s(i.c,1000);if(e)r.e=e;if(c)r.c=c;["qi","ai"].forEach(f=>{const g=gi(i[f]);if(g)r[f]=g});return r.o||r.q.trim()||r.qi||r.a.trim()||r.ai?r:null}).filter(Boolean);
    if(!L.length)return null;T[n.t]+=L.length;return{k:n.t,name:nom,items:L}},
   C=o.contenu.map(n=>w(n,0)).filter(Boolean);
  if(!C.length)throw"Ce fichier ne contient aucune carte.";if(T.fc+T.qcm>3e4)throw"Ce fichier est trop gros pour être ajouté.";
@@ -5793,28 +5769,30 @@ html.ms.hvn[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) :is(.bk,.nxrbk,
 @media (prefers-contrast:more){html[data-nx="1"][data-nx] body #app #lst .nxg .item.item .dots.dots{opacity:1!important}}
 /* ===== 31/12/2026 — export : page imprimée (#prt), toujours en noir sur blanc ; à l'écran elle reste cachée ===== */
 #prt{display:none}
+@page{margin:14mm}
 @media print{
+ #prt .prk{break-inside:avoid}
  html.prt,html.prt body{display:block!important;position:static!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;color:#000!important;color-scheme:light}
  html.prt body::before,html.prt body::after,html.prt::before,html.prt::after{display:none!important}
  html.prt body>*:not(#prt){display:none!important}
  html.prt #prt{display:block;font:11.5pt/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;color:#000}
  #prt *{box-sizing:border-box;color:#000}
- #prt h1{margin:0;font:700 22pt/1.2 ui-serif,"New York",Georgia,serif}#prt h1.co{break-before:page;margin-bottom:12pt}
- #prt .sb{margin:3pt 0 14pt;font-size:10.5pt;color:#444}
+ #prt h1{margin:0;font:700 22pt/1.2 ui-serif,"New York",Georgia,serif}#prt h1.prc{break-before:page;margin-bottom:12pt}
+ #prt .prs{margin:3pt 0 14pt;font-size:10.5pt;color:#444}
  #prt h2{margin:20pt 0 6pt;font:700 15pt/1.25 ui-serif,"New York",Georgia,serif;break-after:avoid}#prt h2 small{display:block;font:400 9.5pt/1.3 -apple-system,system-ui,sans-serif;color:#444}
  #prt h3{margin:14pt 0 4pt;font-size:12pt;font-weight:600;break-after:avoid}
  #prt ul,#prt ol{margin:0;padding:0;list-style:none}#prt i,#prt u{font-style:normal;text-decoration:none}
  #prt ul>li{padding:7pt 0;border-top:.5pt solid #bbb;break-inside:avoid;overflow-wrap:anywhere}
- #prt ul>li.fc{display:grid;grid-template-columns:1fr 1fr;gap:16pt}#prt ul>li.fc>div:first-child,#prt .en{font-weight:600}
+ #prt ul>li.prf{display:flex;gap:16pt}#prt ul>li.prf>div{flex:1 1 0;min-width:0}#prt ul>li.prf>div:first-child,#prt .prq{font-weight:600}
  #prt ul>li i{font-variant-numeric:tabular-nums}
- #prt ol{margin:4pt 0 0}#prt ol li{display:flex;align-items:baseline;gap:7pt;padding:2pt 0}#prt ol li i{flex:none;width:11pt;font-weight:600}#prt ol li u{flex:none;align-self:center;width:10pt;height:10pt;border:.8pt solid #000;border-radius:2pt;font:700 9pt/9pt sans-serif;text-align:center}#prt ol li.v span{font-weight:700}
+ #prt ol{margin:4pt 0 0}#prt ol li{display:flex;align-items:baseline;gap:7pt;padding:2pt 0}#prt ol li i{flex:none;width:11pt;font-weight:600}#prt ol li u{flex:none;align-self:flex-start;margin-top:2.5pt;width:10pt;height:10pt;border:.8pt solid #000;border-radius:2pt;font:700 9pt/9pt sans-serif;text-align:center}#prt ol li.prv span{font-weight:700}
  #prt li p{margin:4pt 0 0;font-size:10.5pt}
- #prt .as>li{padding:4pt 0}
+ #prt .pra>li{padding:4pt 0}
  #prt img{display:block;max-width:100%;max-height:75mm;margin:5pt 0 0}
 }
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-31b";
+const BUILD="2026-12-31c";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});

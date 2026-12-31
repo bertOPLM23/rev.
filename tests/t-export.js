@@ -13,7 +13,7 @@ async function run(b) {
       { q: 'Avant ; après ?', a: 'ligne 1\nligne 2\tfin' }, { q: 'Q: piège', a: '<img src=x onerror=1> "a" & b' }] },
     { id: 'z2', p: 'f1', k: 'qcm', name: 'La méiose · QCM', u: 5001, items: [
       { q: 'Prophase I :', o: O([['Cinq stades', 1], ['Au stade **pachytène**', 1], ['Finit par une étoile*', 0], ['Sœurs séparées **ici**', 0], ['E: piège', 1]]), e: 'Anaphase II.', ...rv },
-      { q: 'Sans explication', o: O([['oui', 1], ['non', 0]]) }] },
+      { q: 'Sans explication', o: O([['E. coli', 1], ['non', 0]]) }] },
     { id: 'z3', p: 'f1', k: 'fc', name: 'Corbeille', u: 5002, x: 1, xt: Date.now(), items: [{ q: 'supprimée', a: 'non' }] },
     { id: 'z4', p: 0, k: 'f', name: 'Dossier vide', u: 5003 });
   const mk = async (sd, dev, w = 1280, touch) => { const d = await H.device(b, { seed: sd, cfg: { srs: true, nl: 5, vw: 'list' }, dev, ...(touch ? { hasTouch: true } : {}) }); await d.page.setViewportSize({ width: w, height: 844 }); d.page.setDefaultTimeout(5000); return d };
@@ -45,8 +45,8 @@ async function run(b) {
   await open(); await p.locator('#asd [data-a="xpf"][data-v="txt"]').click(); await wait(); await p.locator('#asd [data-a="xpgo"]').click(); await wait();
   const txt = await ev(() => __cp.pop()), back = await ev(x => { const r = parseAll(x); return { fc: r.fc.map(i => [i.q, i.a]), q: r.qcm.map(i => [i.q, i.o.map(y => [y.t, !!y.k]), i.e || '']), skip: r.skip } }, txt);
   t.ok(JSON.stringify(back.fc) === JSON.stringify([['Définition de la **méiose** ?', 'Deux divisions ; quatre cellules **haploïdes**'], ['Avant, après ?', 'ligne 1 ligne 2 fin'], ['Q – piège', '<img src=x onerror=1> "a" & b']]), 'texte : l’import relit les flashcards', JSON.stringify(back.fc));
-  t.ok(back.q.length === 2 && JSON.stringify(back.q[0]) === JSON.stringify(['Prophase I :', [['Cinq stades', true], ['Au stade **pachytène**', true], ['Finit par une étoile', false], ['Sœurs séparées **ici**', false], ['E – piège', true]], 'Anaphase II.']), 'texte : propositions, bonnes réponses, gras et explication gardés', JSON.stringify(back.q));
-  t.ok(back.q[1][1].length === 2 && back.q[1][2] === '', 'texte : QCM sans explication');
+  t.ok(back.q.length === 2 && JSON.stringify(back.q[0]) === JSON.stringify(['Prophase I :', [['Cinq stades', true], ['Au stade **pachytène**', true], ['Finit par une étoile', false], ['Sœurs séparées **ici**', false], ['E: piège', true]], 'Anaphase II.']), 'texte : propositions, bonnes réponses, gras et explication gardés', JSON.stringify(back.q));
+  t.ok(back.q[1][1].length === 2 && back.q[1][1][0][0] === 'E. coli' && back.q[1][2] === '', 'texte : QCM sans explication ; « E. coli » garde son « E. »');
   const all = await ev(() => { XO = { ids: ['f1'], fc: true, qcm: true }; const L = xoPk(), x = parseAll(xoText(L)), s = xoSum(L); return [x.fc.length, s.fc, x.qcm.length, s.qcm] });
   t.ok(all[0] === all[1] && all[2] === all[3], 'texte d’un dossier entier : rien de perdu ni ajouté malgré les titres', all.join());
 
@@ -65,14 +65,17 @@ async function run(b) {
   await ev(() => { window.__pr = []; window.print = () => __pr.push(document.title); });
   const pr = async r => { await open(); await p.locator('#asd [data-a="xpf"][data-v="pdf"]').click(); await wait(); await p.locator(`#asd [data-a="xpr"][data-v="${r}"]`).click(); await wait(); await p.locator('#asd [data-a="xpgo"]').click(); await p.waitForTimeout(600) };
   await pr('cote');
-  t.ok(await ev(() => __pr.length === 1 && __pr[0] === 'La méiose' && document.querySelectorAll('#prt ul>li').length === 5 && document.querySelectorAll('#prt img').length === 2 && document.querySelectorAll('#prt li.v').length === 4 && !document.querySelector('#prt .co')), 'impression : titre, toutes les cartes, images, réponses à côté');
+  t.ok(await ev(() => __pr.length === 1 && __pr[0] === 'La méiose' && document.querySelectorAll('#prt ul>li').length === 5 && document.querySelectorAll('#prt img').length === 2 && document.querySelectorAll('#prt li.prv').length === 4 && !document.querySelector('#prt .prc')), 'impression : titre, toutes les cartes, images, réponses à côté');
   t.ok(await ev(() => getComputedStyle(document.querySelector('#prt')).display === 'none' && !document.querySelector('#prt [onerror]')), 'à l’écran, la page à imprimer reste cachée ; aucun code dans les cartes');
   await ev(() => { document.documentElement.dataset.theme = 'dark' }); await p.emulateMedia({ media: 'print' });
   t.ok(await ev(() => getComputedStyle(document.querySelector('#prt')).display === 'block' && !document.querySelector('#app').getClientRects().length && getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.querySelector('#prt li')).color === 'rgb(0, 0, 0)'), 'papier : seulement le cours, noir sur blanc même en mode sombre');
+  const sty = await ev(() => [...document.querySelectorAll('#prt *')].filter(e => { const c = getComputedStyle(e); return !e.getClientRects().length || c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none' || c.boxShadow !== 'none' || c.position !== 'static' || !/^rgb\((0, 0, 0|68, 68, 68)\)$/.test(c.color) || c.opacity !== '1' }).map(e => e.outerHTML.slice(0, 60)));
+  t.ok(!sty.length, 'papier : tout est visible, aucun style de l’app ne déteint', JSON.stringify(sty));
+  t.ok(await ev(() => [...document.querySelectorAll('#prt h2,#prt h3')].every(h => { const k = h.closest('.prk'); return k && k.querySelector('ul>li') && getComputedStyle(k).breakInside === 'avoid' })), 'papier : un titre reste avec sa première carte');
   await p.emulateMedia({ media: null }); await p.mouse.click(700, 700); await wait();
   t.ok(await ev(() => !document.querySelector('#prt') && !document.documentElement.classList.contains('prt') && document.title === 'rev.'), 'ensuite : tout est remis comme avant');
   await ev(() => A.cd('f1')); await wait(); await pr('fin');
-  t.ok(await ev(() => { const x = document.querySelector('#prt'), c = x.querySelector('.co'); return c && !x.querySelector('li.v') && x.querySelectorAll('.as>li').length === 5 && !/Anaphase/.test(x.innerHTML.split('class="co"')[0]) }), 'réponses à la fin : aucune réponse avant le corrigé');
+  t.ok(await ev(() => { const x = document.querySelector('#prt'), c = x.querySelector('.prc'); return c && !x.querySelector('li.prv') && x.querySelectorAll('.pra>li').length === 5 && !/Anaphase/.test(x.innerHTML.split('class="prc"')[0]) }), 'réponses à la fin : aucune réponse avant le corrigé');
   await p.mouse.click(700, 700); await wait();
   t.ok(await ev(() => JSON.stringify(S.nodes)) === before, 'aucun export ne modifie les données');
 
