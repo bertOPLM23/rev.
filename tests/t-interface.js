@@ -52,7 +52,7 @@ async function run(b) {
   t.ok(/Copier la consigne/.test(await txt('#imd')) && await cnt('#imd .b.ok') === 1, 'un seul bouton principal : « Copier la consigne »');
   const ex = await p.evaluate(() => PR.split('<exemple>')[1].split('</exemple>')[0].trim().split('\n').slice(2).join('\n'));
   const pr = await p.evaluate(x => parseAll(x), ex);
-  t.ok(pr.fc.length === 1 && pr.qcm.length === 1 && pr.qcm[0].o.length === 5 && pr.qcm[0].o.filter(o => o.k).length === 2 && !!pr.qcm[0].e && pr.skip === 0, 'l\'exemple de la consigne est lu sans perte par l\'app', JSON.stringify([pr.fc.length, pr.qcm.length, pr.skip]));
+  t.ok(pr.fc.length === 1 && pr.qcm.length === 1 && pr.qcm[0].o.length === 5 && pr.qcm[0].o.filter(o => o.k).length === 2 && pr.qcm[0].o.every(o => o.c) && !pr.qcm[0].e && pr.skip === 0, 'l\'exemple de la consigne est lu sans perte par l\'app', JSON.stringify([pr.fc.length, pr.qcm.length, pr.skip]));
   t.ok(await p.evaluate(() => /60 flashcards et 40 QCM au maximum/.test(PR) && !/`/.test(PR)), 'plafonds 60 et 40 gardés');
   const bold = await p.evaluate(() => parseAll('Q: x\nfausse avec **gras**\nvraie **gras***\nvraie*\nfausse\nfausse\nE: y').qcm[0].o.map(o => [o.t, o.k]));
   t.ok(JSON.stringify(bold) === JSON.stringify([['fausse avec **gras**', false], ['vraie **gras**', true], ['vraie', true], ['fausse', false], ['fausse', false]]), 'une proposition fausse finissant par du gras n\'est plus lue comme vraie', JSON.stringify(bold));

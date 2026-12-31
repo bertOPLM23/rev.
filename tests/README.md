@@ -27,6 +27,7 @@ Ce dossier **ne se déploie pas** : il ne fait pas partie des 8 fichiers du site
 | `t-details.js` | Écran « Détails » des Statistiques (28/12/2026) : période, oubli prévu et réel, notes, temps, heures, seuils, retour, feuille « Ta vue », mémoire et deux appareils, aucun débordement. |
 | `t-historique.js` | Historique des réponses et solidité (28/12/2026) : une ligne par réponse, synchronisée, annulation et hésitation, délai réseau, éléments invisibles, contrôle à l’ouverture, copies automatiques, copie de secours allégée. |
 | `t-colonne.js` | Colonne de gauche (30/12/2026) : replier un dossier, synchronisé (drapeau `zp`/`zu`), hors ligne, ancienne version, restauration, défilement gardé. |
+| `t-corrections.js` | Corrections des QCM (31/12/2026) : une sous chaque proposition (révision, examen, fiche, éditeur, recherche), anciens QCM avec leur explication en bas, QCS à réponse unique, consigne « depuis un sujet », énoncés répétés, schéma à ajouter, synchronisation, ancienne version. |
 | `t-mouvement.js` | Animations (24/12/2026) : feuille fermée tout de suite pour l'app, rien d'orphelin, rien d'une carte à l'autre, rien avec « réduire les animations ». |
 | `t-verre.js`, `t-coherence.js`, `t-interface.js` | Apparence et écrans : verre, barres, feuilles, import, réglages. |
 | `t-fsrs.js` | Régression du calcul FSRS : il doit rester identique à `fsrs-reference.json`, enregistrée sur la version `1f6cb44`. Vérifie aussi les invariants sur 60 000 notes. |
