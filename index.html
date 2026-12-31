@@ -5641,9 +5641,62 @@ html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mns{position:fixed;z-index:
 html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop .mnc{appearance:none;position:fixed;z-index:1;margin:0;padding:0;border:0;border-radius:22px;background:none;-webkit-tap-highlight-color:transparent}
 html[data-nx="1"][data-nx] body :is(#asd,.asdx).pop.sub .mnp :is(.mnb,.asr:not(.mno)){opacity:.5}
 html[data-nx="1"][data-nx] body .asdx .mns{opacity:0;transition:opacity .1s linear}
+/* ===== 31/12/2026 — survol à la souris (demande d'Idriss : style « selon l'élément », trois points discrets, valeurs au survol) =====
+   html.ms = une souris ou un trackpad est utilisé en ce moment (posé par le script du calendrier, d'après pointerType) : il marche donc aussi sur iPad avec un trackpad,
+   et disparaît au premier toucher du doigt ; rien ne reste « allumé » après un toucher.
+   Règles : une ligne ou un onglet se teinte sans bouger ; un bouton rond ou une vignette se soulève ; une flèche glisse ; du texte à lire ne bouge jamais.
+   --hv est plus pâle que --sel : le survol ne doit pas ressembler à « choisi ». Mouvements seulement si « Réduire les animations » est coupé. */
+:root{--hv:color-mix(in srgb,var(--sel) 60%,transparent);--hvc:color-mix(in srgb,var(--sel) 50%,var(--card));--hvt:.16s var(--ez-out)}
+/* lignes, onglets, menus : fond teinté */
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app #lst .nxg:not(.tiles) .item:hover{filter:none}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app #lst .nxg:not(.tiles) .item:not(.sel):not(.over):not(.dragging):not(.ins-a):not(.ins-b):has(>.main:hover:not(:active)){background-color:var(--hv)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app :is(.sb .sd,.cw,.xn,.xc):not(.on):not(.chip):hover,html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(.pvm .pvr,.cmenu button:not(:disabled)):hover,html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#asd,.asdx):not(.pop) .asr:not(:disabled):hover,html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) button.nxsr:not(.on):not(:disabled):hover,html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) :is(.seg,.nxsg2) button:not(.on):not(:disabled):hover,html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .nxog>.opt[aria-pressed="false"]:not(:disabled):hover{background-color:var(--hv)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .nxog>.opt:hover{filter:none}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) :is(.sb .sd,.cw,.xn,.asr,.nxsr,.opt,.sxli,.nxsq,.nxsqx,.nxsqa,.nxsfb,.dots,.nxvb):not(:active),html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(.pvm .pvr,.cmenu button):not(:active),html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) :is(.seg,.nxsg2) button:not(:active){transition:scale var(--pr-out),translate var(--hvt),background-color var(--hvt),color var(--hvt),opacity var(--hvt),box-shadow var(--hvt)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .sxli:hover{opacity:1;background:var(--hv);box-shadow:-10px 0 0 var(--hv),10px 0 0 var(--hv)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .nxday:hover{background-color:var(--hv);border-radius:12px}
+/* panneaux entiers qui se touchent */
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app :is(.xhk button:not(.on),.xvl,.rpl:not(:disabled)):not(:active){transition:scale var(--pr-out),background-color var(--hvt),border-color var(--hvt)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app :is(.xhk button:not(.on),.xvl,.rpl:not(:disabled)):hover{background-color:var(--hvc);border-color:var(--selb)}
+/* boutons ronds sans fond, liens, interrupteurs, couleurs */
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) :is(.nxvb,.nxsqx,.nxsqa,.nxsfb,.rqinfo):hover,html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) .nxsq:hover{background-color:var(--hv);color:var(--ink)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) .lnk:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) .swt{outline:0 solid var(--hv);transition:outline-width var(--hvt)}html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) button:not(:disabled):hover>.swt{outline-width:5px}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#asd,.asdx) .pc:not(.cur):hover{background-color:var(--hvc);border-color:var(--selb)}
+/* retour : même fond net que les autres boutons du haut */
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app :is(.bk,.nxrbk):hover{background-color:var(--card)}
+/* flashcard : seule l'ombre se renforce ; la question d'un QCM ne se touche pas, elle ne réagit plus */
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .card.liquid-card:not([data-sw]):not(:active){transition:scale var(--pr-out),transform var(--pr-out),border-radius .2s var(--ez-out),box-shadow .22s var(--ez-out)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .card.liquid-card:not([data-sw]):not(:active):hover{box-shadow:inset 0 1px 0 var(--lq-inner-hi),inset 0 22px 32px -26px var(--lq-inner-hi),inset 0 -18px 30px -24px var(--lq-inner-lo),0 0 0 1px var(--selb),0 26px 50px -20px color-mix(in srgb,var(--lq-drop),rgb(0 0 0/.34) 45%)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .qb,html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .qb:hover{translate:none}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app #lst .nxg.tiles .item.item:not(.sel):not(.over):not(.ins-a):not(.ins-b):not(.dragging):hover{box-shadow:0 14px 26px -14px color-mix(in srgb,var(--lq-drop),rgb(0 0 0/.34) 45%)!important;border-color:var(--selb)!important}
+/* trois points : pâles au repos (contraste d'au moins 3 pour 1), nets quand la souris est sur la ligne ; au doigt, rien ne change */
+html:is([data-desk="1"],.ms)[data-nx="1"][data-nx] body #app #lst .nxg .item:not(:hover):not(:focus-within) .dots{opacity:.66}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app #lst .nxg .item:hover .dots{opacity:1;color:var(--ink)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app #lst .nxg .item .dots:hover{background-color:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:14px}
+/* ce que le Mac avait déjà, étendu au trackpad de l'iPad */
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) .b:not(.an):not(.rb):not(:disabled):hover::before,html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app :is(.tg,.chip):hover::before{opacity:.42}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .cqb:hover{background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body #bbd .rqbtn:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#asd,.asdx) .shx:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#asd,.asdx).pop :is(.mnb,.asr):not(:disabled):hover{background:var(--sel)}
+@media (prefers-reduced-motion:no-preference){
+ html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) .b:not(:disabled):hover,html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app :is(.tg,.chip,.bk,.nxrbk,.rqbadge):hover{translate:0 -1px}
+ html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app :is(.bk,.nxrbk):not(:active){transition:scale var(--pr-out),translate var(--hvt),background-color var(--hvt),border-radius .2s var(--ez-out)}
+ html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app #lst .item.tile:not(:active){transition:scale var(--pr-out),translate .2s var(--ez-out),box-shadow .2s var(--ez-out),border-radius .2s var(--ez-out)}
+ html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) :is(.bk,.nxrbk,.cw .chv,.nxsc,.sxli,.rpl) svg,html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#asd,.asdx) .pc svg{transition:translate .2s var(--ez-out),scale .2s var(--ez-out)}
+ html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app :is(.bk,.nxrbk):hover>svg:first-child{translate:-2px 0}
+ html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .cw:hover .chv svg,html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) button.nxsv:hover .nxsc svg,html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .sxli:hover>svg:last-child{translate:3px 0}
+ html.ms:not(.rqdg)[data-nx="1"][data-nx] body #app .rpl:not(:disabled):hover .rpp svg{scale:1.12}
+ html.ms:not(.rqdg)[data-nx="1"][data-nx] body :is(#asd,.asdx) .pc:not(.cur):hover svg{scale:1.12}
+}
+/* html.hvn = l'écran vient d'être redessiné : l'élément neuf sous la souris prend son aspect tout de suite, sinon il clignoterait à chaque clic et à chaque synchronisation */
+html.ms.hvn[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) :is(button,.item,.card.liquid-card):hover{transition:scale var(--pr-out),transform var(--pr-out)!important}
+html.ms.hvn[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) :is(.bk,.nxrbk,.cw,.nxsv,.sxli,.rpl,.pc):hover svg,html.ms.hvn[data-nx="1"][data-nx] body :is(#app,:is(#asd,.asdx)) .item:hover .dots{transition:none!important}
+@media (prefers-contrast:more){html[data-nx="1"][data-nx] body #app #lst .nxg .item.item .dots.dots{opacity:1!important}}
 </style>
 <script>/* BUILD : À CHANGER À CHAQUE PUBLICATION. Il sert à repérer et installer la nouvelle version (voir sw.js). */
-const BUILD="2026-12-29b";
+const BUILD="2026-12-31a";
 (function(){
  if(!("serviceWorker"in navigator)||!window.isSecureContext)return;
  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
@@ -5685,6 +5738,18 @@ const BUILD="2026-12-29b";
  function end(e){if(!hm)return;var c=cur,h=hm;hm=null;cur=null;
   if(e.type==="pointerup"&&c&&(moved||!(e.target&&e.target.closest&&e.target.closest('i[data-a="hmd"]')))&&h.isConnected)c.click()}
  document.addEventListener("pointerup",end,true);document.addEventListener("pointercancel",end,true);
+ /* 31/12/2026 — à la souris : le jour survolé s'affiche sans cliquer ; en sortant du calendrier, le jour choisi revient. */
+ var mh=null,mo=null,mt="",mc=null;
+ function out(){if(mh&&mh.isConnected){if(mc)mc.classList.remove("on");if(mo)mo.classList.add("on");var w=mh.closest(".sxcal"),p=w&&w.querySelector(".hmd");if(p)p.textContent=mt}mh=mo=mc=null}
+ function over(e){
+  var h=e.target&&e.target.closest&&e.target.closest(".sxcal .hm");if(h!==mh){out();if(h){mh=h;mo=h.querySelector("i.on");var p=h.closest(".sxcal").querySelector(".hmd");mt=p?p.textContent:""}}
+  if(!h||hm)return;hm=h;var c=near(e.clientX,e.clientY);cur=null;show(c);mc=c;hm=null;cur=null}
+ /* html.ms : la souris ou le trackpad est utilisé en ce moment (réactions au survol, fin de rev-dec) */
+ var de=document.documentElement,lp=null,ht=0;   /* lp : dernière position ; un vrai déplacement est exigé, le navigateur envoie aussi des mouvements immobiles */
+ document.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"){var k=e.clientX+","+e.clientY;if(lp!==null&&lp!==k&&!de.classList.contains("ms"))de.classList.add("ms");lp=k;if(!e.buttons)over(e)}},{passive:true});
+ if(window.MutationObserver){var mu=new MutationObserver(function(){if(!de.classList.contains("ms"))return;de.classList.add("hvn");clearTimeout(ht);ht=setTimeout(function(){de.classList.remove("hvn")},140)}),ap=document.getElementById("app");if(ap)mu.observe(ap,{childList:true});mu.observe(document.body,{childList:true})}
+ document.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")de.classList.remove("ms")},{capture:true,passive:true});
+ de.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")out()});
 })();
 </script>
 <script>
